@@ -1,6 +1,7 @@
 /**
  * Staff side: an admin must enrol 2FA on first sign-in; a future author turns
  * on 2FA in the studio before having a role, so the admin can grant it; the
+ * admin builds a track, course, chapter and topic in the content tree; the
  * admin locks a parent's account with a reason, and the change appears in the
  * audit log; then asks for a refund of the parent's Payme payment.
  */
@@ -68,6 +69,31 @@ test('an admin enrols 2FA, locks an account, reads the audit log and asks for a 
   await page.getByRole('button', { name: 'Saqlash' }).click();
   await expect(page.getByRole('status').getByText('Saqlandi.')).toBeVisible();
   await signInAsStaff(browser, authorPhone, password, authorSecret);
+
+  // Build a course from the tree: track, course, chapter, then a topic that
+  // opens in the editor with its first draft.
+  const tag = adminPhone.slice(-6);
+  await page.getByRole('link', { name: 'Kontent', exact: true }).click();
+  await page.getByRole('button', { name: 'Yo‘nalish qo‘shish' }).click();
+  await page.getByLabel('Nomi (o‘zbekcha)').fill(`E2E yo‘nalish ${tag}`);
+  await expect(page.getByLabel('Qisqa nom (havola uchun)')).toHaveValue(`e2e-yonalish-${tag}`);
+  await page.getByRole('button', { name: 'Yaratish' }).click();
+  const track = page.locator('section.track', {
+    has: page.getByRole('heading', { name: `E2E yo‘nalish ${tag}` }),
+  });
+  await track.getByRole('button', { name: 'Kurs qo‘shish' }).click();
+  await page.getByLabel('Nomi (o‘zbekcha)').fill(`E2E kurs ${tag}`);
+  await page.getByLabel('Sinf').fill('6');
+  await page.getByRole('button', { name: 'Yaratish' }).click();
+  await track.getByRole('button', { name: 'Bob qo‘shish' }).click();
+  await page.getByLabel('Nomi (o‘zbekcha)').fill('O‘nli kasrlar');
+  await page.getByRole('button', { name: 'Yaratish' }).click();
+  await expectAccessible(page);
+  await track.getByRole('button', { name: 'Mavzu qo‘shish' }).click();
+  await page.getByLabel('Nomi (o‘zbekcha)').fill('O‘nli kasrni o‘qish');
+  await page.getByRole('button', { name: 'Yaratish' }).click();
+  await page.waitForURL('**/topics/**');
+  await expect(page.getByText('1-versiya').first()).toBeVisible();
 
   await page.getByRole('link', { name: 'Foydalanuvchilar' }).click();
   await page.getByLabel('Telefon, ism yoki ID').fill(parentPhone);

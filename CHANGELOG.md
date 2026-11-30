@@ -14,6 +14,13 @@ project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- Studio: build the catalogue in the content tree. Authors add courses,
+  chapters and topics (as drafts; a new topic opens in the editor with its
+  first version); reviewers and admins also add tracks, rename, reorder,
+  publish or archive courses and chapters, hide tracks and make topics free.
+  New API: `POST /studio/{tracks,courses,chapters,topics}` and `PATCH` on each.
+  A track appears in the learner catalogue only once it has a published course.
+
 - Design documents: PRD, architecture overview, ADR 0001–0009, database schema,
   OpenAPI contract, STRIDE threat model, security plan and UX specification.
 - pnpm + Turborepo monorepo with strict TypeScript, ESLint (with security rules),

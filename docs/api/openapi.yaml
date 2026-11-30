@@ -1697,6 +1697,156 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/StudioTree' }
 
+  /studio/tracks:
+    post:
+      tags: [Studio]
+      operationId: createTrack
+      summary: Add a track (for example "Maktab"). It shows in the catalogue once it has a published course.
+      x-permission: content:publish
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/TrackInput' }
+      responses:
+        '201': { $ref: '#/components/responses/StudioNodeCreated' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+
+  /studio/tracks/{trackId}:
+    parameters:
+      - $ref: '#/components/parameters/TrackId'
+    patch:
+      tags: [Studio]
+      operationId: updateTrack
+      summary: Rename, reorder, hide or show a track.
+      x-permission: content:publish
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/TrackChange' }
+      responses:
+        '200': { $ref: '#/components/responses/StudioNodeUpdated' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+
+  /studio/courses:
+    post:
+      tags: [Studio]
+      operationId: createCourse
+      summary: Add a course under a track. It starts as a draft, hidden from learners.
+      x-permission: content:author
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CourseInput' }
+      responses:
+        '201': { $ref: '#/components/responses/StudioNodeCreated' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+
+  /studio/courses/{courseId}:
+    parameters:
+      - $ref: '#/components/parameters/CourseId'
+    patch:
+      tags: [Studio]
+      operationId: updateCourse
+      summary: Rename, reorder, publish or archive a course.
+      x-permission: content:publish
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CourseChange' }
+      responses:
+        '200': { $ref: '#/components/responses/StudioNodeUpdated' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+
+  /studio/chapters:
+    post:
+      tags: [Studio]
+      operationId: createChapter
+      summary: Add a chapter under a course. It starts as a draft, hidden from learners.
+      x-permission: content:author
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ChapterInput' }
+      responses:
+        '201': { $ref: '#/components/responses/StudioNodeCreated' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+
+  /studio/chapters/{chapterId}:
+    parameters:
+      - $ref: '#/components/parameters/ChapterId'
+    patch:
+      tags: [Studio]
+      operationId: updateChapter
+      summary: Rename, reorder, publish or archive a chapter.
+      x-permission: content:publish
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ChapterChange' }
+      responses:
+        '200': { $ref: '#/components/responses/StudioNodeUpdated' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+
+  /studio/topics:
+    post:
+      tags: [Studio]
+      operationId: createTopic
+      summary: Add a topic under a chapter, with its first draft (version 1) carrying the title.
+      description: Learners see the topic once that draft is reviewed and published.
+      x-permission: content:author
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/TopicInput' }
+      responses:
+        '201':
+          description: Created.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/StudioNode'
+                  - type: object
+                    required: [versionId]
+                    properties:
+                      versionId: { $ref: '#/components/schemas/Id' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+
+  /studio/topics/{topicId}:
+    parameters:
+      - $ref: '#/components/parameters/TopicId'
+    patch:
+      tags: [Studio]
+      operationId: updateTopic
+      summary: Make a topic free or paid, or move it within its chapter.
+      x-permission: content:publish
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/TopicChange' }
+      responses:
+        '200': { $ref: '#/components/responses/StudioNodeUpdated' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+
   /studio/topics/{topicId}/versions:
     parameters:
       - $ref: '#/components/parameters/TopicId'
@@ -2469,6 +2619,21 @@ components:
         oneOf:
           - $ref: '#/components/schemas/Id'
           - { type: string, const: me }
+    TrackId:
+      name: trackId
+      in: path
+      required: true
+      schema: { $ref: '#/components/schemas/Id' }
+    ChapterId:
+      name: chapterId
+      in: path
+      required: true
+      schema: { $ref: '#/components/schemas/Id' }
+    CourseId:
+      name: courseId
+      in: path
+      required: true
+      schema: { $ref: '#/components/schemas/Id' }
     TopicId:
       name: topicId
       in: path
@@ -2521,6 +2686,16 @@ components:
       content:
         application/problem+json:
           schema: { $ref: '#/components/schemas/Problem' }
+    StudioNodeCreated:
+      description: Created.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/StudioNode' }
+    StudioNodeUpdated:
+      description: Updated.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/StudioNode' }
     Conflict:
       description: State conflict (duplicate, wrong state transition).
       content:
@@ -3504,6 +3679,86 @@ components:
                 difficulty: { type: integer }
                 stem: { $ref: '#/components/schemas/LocalizedText' }
 
+    StudioNode:
+      type: object
+      required: [id, slug]
+      properties:
+        id: { $ref: '#/components/schemas/Id' }
+        slug: { type: string }
+    StructureSlug:
+      type: string
+      description: Short name used in links; lowercase letters, digits and hyphens, unique among siblings (409 `SLUG_TAKEN`).
+      pattern: '^[a-z0-9-]{2,60}$'
+    StructureTitle:
+      allOf:
+        - $ref: '#/components/schemas/LocalizedText'
+      description: Must include the Uzbek (`uz-Latn`) text.
+    TrackInput:
+      type: object
+      additionalProperties: false
+      required: [slug, title]
+      properties:
+        slug: { type: string, pattern: '^[a-z0-9-]{2,40}$' }
+        title: { $ref: '#/components/schemas/StructureTitle' }
+    TrackChange:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        title: { $ref: '#/components/schemas/StructureTitle' }
+        sort: { type: integer, minimum: 0, maximum: 32767 }
+        isActive: { type: boolean }
+    CourseInput:
+      type: object
+      additionalProperties: false
+      required: [trackId, slug, title]
+      properties:
+        trackId: { $ref: '#/components/schemas/Id' }
+        slug: { $ref: '#/components/schemas/StructureSlug' }
+        grade: { type: [integer, 'null'], minimum: 1, maximum: 11 }
+        title: { $ref: '#/components/schemas/StructureTitle' }
+        description: { $ref: '#/components/schemas/LocalizedText' }
+    CourseChange:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        title: { $ref: '#/components/schemas/StructureTitle' }
+        description: { $ref: '#/components/schemas/LocalizedText' }
+        grade: { type: [integer, 'null'], minimum: 1, maximum: 11 }
+        sort: { type: integer, minimum: 0, maximum: 32767 }
+        status: { type: string, enum: [draft, published, archived] }
+    ChapterInput:
+      type: object
+      additionalProperties: false
+      required: [courseId, slug, title]
+      properties:
+        courseId: { $ref: '#/components/schemas/Id' }
+        slug: { $ref: '#/components/schemas/StructureSlug' }
+        title: { $ref: '#/components/schemas/StructureTitle' }
+    ChapterChange:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        title: { $ref: '#/components/schemas/StructureTitle' }
+        sort: { type: integer, minimum: 0, maximum: 32767 }
+        status: { type: string, enum: [draft, published, archived] }
+    TopicInput:
+      type: object
+      additionalProperties: false
+      required: [chapterId, slug, title]
+      properties:
+        chapterId: { $ref: '#/components/schemas/Id' }
+        slug: { $ref: '#/components/schemas/StructureSlug' }
+        title: { $ref: '#/components/schemas/StructureTitle' }
+    TopicChange:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        isFree: { type: boolean }
+        sort: { type: integer, minimum: 0, maximum: 32767 }
     StudioTree:
       type: object
       required: [tracks]
@@ -3512,11 +3767,12 @@ components:
           type: array
           items:
             type: object
-            required: [id, slug, title, courses]
+            required: [id, slug, title, isActive, courses]
             properties:
               id: { $ref: '#/components/schemas/Id' }
               slug: { type: string }
               title: { $ref: '#/components/schemas/LocalizedText' }
+              isActive: { type: boolean, description: Inactive tracks are hidden from the catalogue. }
               courses:
                 type: array
                 items:

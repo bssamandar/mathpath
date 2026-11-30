@@ -707,3 +707,26 @@ input.code {
   height: 220px;
   max-width: 100%;
 }
+
+/* Content tree: headings with their actions on one line */
+.node-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--space) * 2);
+}
+.node-head h2,
+.node-head h3,
+.node-head h4 {
+  margin: 0;
+}
+.node-actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: calc(var(--space) * 3);
+  font-size: 0.9rem;
+}
+.structure-form {
+  max-width: 32rem;
+  margin-bottom: calc(var(--space) * 4);
+}
