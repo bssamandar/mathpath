@@ -17,3 +17,4 @@ overrides:
   postcss: 8.5.23 # via next and vite (high/moderate advisories)
   glob: 14.0.2 # via @vitest/coverage-v8 (moderate advisory)
   minimatch: 11.0.1 # via typescript-eslint (moderate advisory)
+  cross-spawn: 7.1.2 # via eslint, lint-staged and others (critical advisory GHSA-ghv9-86vm-4v8m)
