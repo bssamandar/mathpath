@@ -1,0 +1,67 @@
+# Database tasks for the cloud staging deploy (docs/guides/staging-cloud.md):
+# migrations and the demo catalogue, run against STAGING_DATABASE_URL (Neon).
+#
+# - On a push to develop that changes a migration (or this file): migrates,
+#   then loads the demo catalogue. The seed is idempotent, so repeats are safe.
+# - By hand from the Actions tab: "Staging database" → Run workflow, choosing
+#   `migrate` or `seed`. GitHub shows that button only once this file is on
+#   the default branch (main); until then, re-run the last run instead.
+#
+# The repository is public, so nothing here prints data from the database.
+# The first admin is granted in Neon's SQL editor instead (the guide shows how).
+name: Staging database
+
+on:
+  workflow_dispatch:
+    inputs:
+      task:
+        description: What to run
+        type: choice
+        options: [migrate, seed]
+        default: migrate
+  push:
+    branches: [develop]
+    paths: ['packages/db/src/migrations/**', '.github/workflows/staging-db.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: staging-db
+  cancel-in-progress: false
+
+jobs:
+  db:
+    name: ${{ inputs.task || 'seed' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      DATABASE_URL: ${{ secrets.STAGING_DATABASE_URL }}
+    steps:
+      - name: Check the secret
+        run: |
+          if [ -z "$DATABASE_URL" ]; then
+            echo "::warning::STAGING_DATABASE_URL is not set: nothing to do (docs/guides/staging-cloud.md)."
+            echo "SKIP=1" >> "$GITHUB_ENV"
+          fi
+      - if: env.SKIP != '1'
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - if: env.SKIP != '1'
+        uses: pnpm/action-setup@a7487c7e89a18df4991f7f222e4898a00d66ddda # v4.1.0
+      - if: env.SKIP != '1'
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - if: env.SKIP != '1'
+        run: pnpm install --frozen-lockfile --filter "@mathpath/db..."
+      - if: env.SKIP != '1'
+        run: pnpm --filter "@mathpath/db..." build
+      - name: Migrate
+        if: env.SKIP != '1'
+        run: node packages/db/dist/cli.js latest
+      - name: Load the demo catalogue
+        if: env.SKIP != '1' && (github.event_name == 'push' || inputs.task == 'seed')
+        env:
+          NODE_ENV: staging
+        run: node packages/db/dist/cli.js seed

@@ -101,7 +101,7 @@ async function bootstrap(): Promise<void> {
       link: new URL('/parent', env.WEB_ORIGIN).toString(),
       now: () => new Date(),
       recipients: (weekStart, limit) =>
-        weeklySmsRules.audience === 'off'
+        weeklySmsRules.audience === 'off' || env.SMS_PROVIDER === 'off'
           ? Promise.resolve([])
           : weeklyReportRecipients(db, {
               weekStart,

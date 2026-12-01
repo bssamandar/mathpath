@@ -20,7 +20,9 @@ const workerEnvSchema = z
     // Prometheus metrics on the private network; 0 turns them off.
     WORKER_METRICS_PORT: z.coerce.number().int().min(0).max(65535).default(9465),
     // The Sunday report SMS (config/reports.yaml); same settings as the API.
-    SMS_PROVIDER: z.enum(['log', 'eskiz']).default('log'),
+    // `off` sends no report SMS at all: for a staging deploy without an Eskiz
+    // account yet (the API then sends sign-in codes through Telegram).
+    SMS_PROVIDER: z.enum(['log', 'eskiz', 'off']).default('log'),
     ESKIZ_EMAIL: optional(z.string().min(3)),
     ESKIZ_PASSWORD: optional(z.string().min(1)),
     ESKIZ_SENDER: z.string().min(1).max(11).default('4546'),
