@@ -4,6 +4,9 @@ How a release gets from a Git tag to the production server (architecture
 §2, §7.8; security plan C-35, C-37, C-44). Backups and restores have their
 own guide: [backups.md](backups.md). Monitoring: [monitoring.md](monitoring.md).
 
+A staging copy that follows `develop` on Vercel, Railway, Neon and R2 (no
+server to run) is described in [staging-cloud.md](staging-cloud.md).
+
 ## The pieces
 
 | Piece            | File                                              | What it does                                                                                                                                          |
