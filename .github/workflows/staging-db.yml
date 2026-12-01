@@ -1,9 +1,11 @@
 # Database tasks for the cloud staging deploy (docs/guides/staging-cloud.md):
 # migrations and the demo catalogue, run against STAGING_DATABASE_URL (Neon).
 #
-# - Runs `migrate` by itself when a push to develop adds or changes a migration.
-# - Run it by hand from the Actions tab: "Staging database" → Run workflow,
-#   choosing `migrate` or `seed` (seed also migrates first).
+# - On a push to develop that changes a migration (or this file): migrates,
+#   then loads the demo catalogue. The seed is idempotent, so repeats are safe.
+# - By hand from the Actions tab: "Staging database" → Run workflow, choosing
+#   `migrate` or `seed`. GitHub shows that button only once this file is on
+#   the default branch (main); until then, re-run the last run instead.
 #
 # The repository is public, so nothing here prints data from the database.
 # The first admin is granted in Neon's SQL editor instead (the guide shows how).
@@ -19,7 +21,7 @@ on:
         default: migrate
   push:
     branches: [develop]
-    paths: ['packages/db/src/migrations/**']
+    paths: ['packages/db/src/migrations/**', '.github/workflows/staging-db.yml']
 
 permissions:
   contents: read
@@ -30,7 +32,7 @@ concurrency:
 
 jobs:
   db:
-    name: ${{ inputs.task || 'migrate' }}
+    name: ${{ inputs.task || 'seed' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     env:
@@ -59,7 +61,7 @@ jobs:
         if: env.SKIP != '1'
         run: node packages/db/dist/cli.js latest
       - name: Load the demo catalogue
-        if: env.SKIP != '1' && inputs.task == 'seed'
+        if: env.SKIP != '1' && (github.event_name == 'push' || inputs.task == 'seed')
         env:
           NODE_ENV: staging
         run: node packages/db/dist/cli.js seed
