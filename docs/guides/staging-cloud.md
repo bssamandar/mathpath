@@ -37,8 +37,8 @@ API (`API_ORIGIN` in `next.config.ts`), so session cookies stay first-party.
 - `infra/railway/api.json`, `infra/railway/worker.json`: Railway
   config-as-code (Dockerfile, health check, watch paths). Set each service's
   config file path to one of them.
-- `.github/workflows/staging-db.yml`: runs migrations against Neon (by itself
-  when a migration changes on `develop`) and loads the demo catalogue on demand.
+- `.github/workflows/staging-db.yml`: runs migrations and the (idempotent) demo
+  catalogue against Neon on every push to `develop` that changes a migration.
 - Worker `SMS_PROVIDER=off`: no Sunday report SMS until Eskiz is set up.
 
 ## Variables
@@ -55,6 +55,7 @@ lines (multi-line values are fine on Railway).
 | Variable                                   | Value                                             |
 | ------------------------------------------ | ------------------------------------------------- |
 | `NODE_ENV`                                 | `production`                                      |
+| `PORT`                                     | `4000` (the domain's target port)                 |
 | `METRICS_PORT`                             | `0`                                               |
 | `TRUST_PROXY_HOPS`                         | `2` (Vercel, then Railway's edge)                 |
 | `CORS_ORIGINS`                             | `WEB,STUDIO`                                      |
