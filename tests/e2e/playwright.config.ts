@@ -34,7 +34,7 @@ export default defineConfig({
     {
       name: 'web',
       testMatch: /web\..*spec\.ts/,
-      testIgnore: /web\.activities\.spec\.ts/,
+      testIgnore: /web\.(activities|qa-recheck)\.spec\.ts/,
       use: { ...devices['Pixel 7'] },
     },
     { name: 'studio', testMatch: /studio\..*spec\.ts/, use: { ...devices['Desktop Chrome'] } },
@@ -52,5 +52,23 @@ export default defineConfig({
       dependencies: ['activities-setup'],
       use: { ...device },
     })),
+    // Re-check of the independent QA on real reviewed content (QA_CONTENT_DIR set; local database only).
+    ...(process.env.QA_CONTENT_DIR
+      ? [
+          { name: 'qa-setup', testMatch: /qa\.setup\.ts/ },
+          ...(
+            [
+              ['qa-desktop', devices['Desktop Chrome']],
+              ['qa-tablet', devices['Galaxy Tab S4']],
+              ['qa-mobile', devices['Pixel 7']],
+            ] as const
+          ).map(([name, device]) => ({
+            name,
+            testMatch: /web\.qa-recheck\.spec\.ts/,
+            dependencies: ['qa-setup'],
+            use: { ...device },
+          })),
+        ]
+      : []),
   ],
 });

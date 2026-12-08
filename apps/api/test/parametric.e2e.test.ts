@@ -163,9 +163,9 @@ describe('generated exercise check', () => {
     expect(codes({ bindings: [{ path: '/base', expr: 'q' }] })).toContain(
       'BINDING_UNKNOWN_VARIABLE',
     );
-    expect(
-      codes({ component: 'geometry_3d', config: { cubes: [[0, 0, 0]], view: 'front' } }),
-    ).toContain('ANSWER_COMPONENT');
+    expect(codes({ component: 'ratio_bar', config: { parts: [2, 3], unitValue: 4 } })).toContain(
+      'ANSWER_COMPONENT',
+    );
     // handoff 1 knows none of these fields
     expect(errorCodes(ctx, sidecar([triangle()], 1))).toContain('UNKNOWN_FIELD');
   });
