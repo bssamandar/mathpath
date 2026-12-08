@@ -107,6 +107,13 @@ async function setup() {
           config: { a: 1, b: 4, c: 1, d: 2, operation: 'add' },
           expectedAnswer: { value: 0.75 },
         }),
+        asset({
+          externalRef: 'cube-001',
+          component: 'cube_volume',
+          mode: 'answer',
+          config: { length: 2, width: 3, height: 4, unit: 'cm' },
+          expectedAnswer: { value: 24, unit: 'cm3' },
+        }),
       ],
     },
     's.json',
@@ -141,6 +148,15 @@ const attempt = (auth: string, id: string, body: object) =>
   http().post(`/api/v1/activities/${id}/attempts`).set('Authorization', auth).send(body);
 
 describe('grading', () => {
+  it('grades a fraction answer typed as a fraction', async () => {
+    turnOn();
+    const { admin, ids } = await setup();
+    await publish(admin.auth, ids['frac-op-001']!).expect(200);
+    const student = await userWith(['student']);
+    expect(
+      (await attempt(student.auth, ids['frac-op-001']!, { value: '3/4' }).expect(200)).body,
+    ).toMatchObject({ correct: true });
+  });
   it('compares exactly and accepts fractions, decimals and a comma', () => {
     const want = { value: 0.75 };
     expect(gradeAnswer(want, { value: '3/4' }).correct).toBe(true);
@@ -170,10 +186,11 @@ describe('interactive exercises', () => {
     const student = await userWith(['student']);
     expect((await list(student.auth, topicId).expect(200)).body.items).toEqual([]);
 
-    for (const ref of ['tri-area-001', 'line-001', 'frac-model-001', 'frac-op-001'])
+    for (const ref of ['tri-area-001', 'line-001', 'frac-model-001', 'frac-op-001', 'cube-001'])
       await publish(admin.auth, ids[ref]!).expect(200);
     const { items } = (await list(student.auth, topicId).expect(200)).body;
     expect(items.map((i: { ref: string }) => i.ref).sort()).toEqual([
+      'cube-001',
       'frac-model-001',
       'frac-op-001',
       'line-001',
@@ -181,7 +198,8 @@ describe('interactive exercises', () => {
     ]);
     const tri = items.find((i: { ref: string }) => i.ref === 'tri-area-001');
     expect(tri).toMatchObject({ supported: true, unit: 'cm2', mode: 'answer', done: false });
-    expect(items.find((i: { ref: string }) => i.ref === 'frac-op-001').supported).toBe(false);
+    expect(items.find((i: { ref: string }) => i.ref === 'frac-op-001').supported).toBe(true);
+    expect(items.find((i: { ref: string }) => i.ref === 'cube-001').supported).toBe(false);
     expect(JSON.stringify(items)).not.toContain('expected');
     expect(items[0].prompt).toBe('Savol');
   });
@@ -212,13 +230,13 @@ describe('interactive exercises', () => {
     turnOn();
     const { admin, ids } = await setup();
     await publish(admin.auth, ids['frac-model-001']!).expect(200);
-    await publish(admin.auth, ids['frac-op-001']!).expect(200);
+    await publish(admin.auth, ids['cube-001']!).expect(200);
     const student = await userWith(['student']);
     expect((await attempt(student.auth, ids['frac-model-001']!, {}).expect(200)).body.correct).toBe(
       null,
     );
     await attempt(student.auth, ids['line-001']!, { value: '7' }).expect(404); // draft
-    await attempt(student.auth, ids['frac-op-001']!, { value: '0.75' }).expect(404); // no renderer yet
+    await attempt(student.auth, ids['cube-001']!, { value: '24', unit: 'cm3' }).expect(404); // no renderer yet
   });
 
   it('limits tries per day', async () => {

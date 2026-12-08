@@ -22,7 +22,17 @@ import { pickText } from '../content/documents';
 import type { StudioActor } from '../content/studio.service';
 
 /** Components the learner screens can draw and grade today (grows with each phase). */
-export const SUPPORTED = ['triangle_area', 'number_line', 'fraction_model'] as const;
+export const SUPPORTED = [
+  'triangle_area',
+  'number_line',
+  'fraction_model',
+  'place_value',
+  'fraction_operation',
+  'decimal_grid',
+  'percentage_grid',
+  'step_solver',
+  'average_balance',
+] as const;
 const supported = (c: string): boolean => (SUPPORTED as readonly string[]).includes(c);
 
 export interface LearnerActivity {

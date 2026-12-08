@@ -45,7 +45,7 @@ Har bosqichda: eski v1 import va mavjud testlar regressiyasiz o'tadi, yangi test
 
 Ishlaydi va testdan o'tgan (API, 8 test): `GET /topics/{id}/activities` (javob kaliti yo'q), `POST /activities/{revisionId}/attempts` (serverda aniq arifmetika bilan baholash, kuniga urinish limiti, format xatosi urinishga sanalmaydi), studio'da `POST /studio/visual-revisions/{id}/publish` (oldingi nashr arxivlanadi, audit yoziladi). Funksiya `config/content.yaml` dagi `interactive.enabled` bilan boshqariladi, standart `false`.
 
-Chizish: `triangle_area`, `number_line`, `fraction_model` (SVG). Boshqa komponentlar ro'yxatda `supported: false` bilan keladi va o'quvchiga "keyingi yangilanishda" deb ko'rsatiladi. Birlik testlari faqat yordamchi funksiyalarni qamraydi (`lib/activities.ts`); brauzerda to'liq ko'rib chiqish va E2E hali qilinmagan.
+Chizish (9/19): `triangle_area`, `number_line`, `fraction_model`, va P3a dan: `place_value`, `fraction_operation`, `decimal_grid`, `percentage_grid`, `step_solver`, `average_balance`. Boshqa komponentlar ro'yxatda `supported: false` bilan keladi va o'quvchiga "keyingi yangilanishda" deb ko'rsatiladi. Birlik testlari faqat yordamchi funksiyalarni qamraydi (`lib/activities.ts`); brauzerda to'liq ko'rib chiqish va E2E hali qilinmagan.
 
 Hali yo'q (keyingi bosqichlar): "issued instance" (P4, parametrli mashqlar bilan birga kerak), qolgan 16 komponent (P3), Studio'da ko'rib chiqish va preview (P6). Nashr hozir `content:publish` huquqi bilan bitta bosqichda; to'rt ko'z qoidasi P6 da qo'shiladi.
 

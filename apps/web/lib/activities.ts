@@ -72,3 +72,57 @@ export function triangleLayout(base: number, height: number, apexOffset: number)
     foot: { x: bx(apexOffset), y: y0 },
   };
 }
+
+/** Digits of a whole number with the place each one stands in (0 = ones). */
+export function placeDigits(n: number): { digit: number; place: number }[] {
+  const digits = String(Math.trunc(n)).split('');
+  return digits.map((d, i) => ({ digit: Number(d), place: digits.length - 1 - i }));
+}
+
+/** "3000 + 400 + 5": the non-zero places, largest first. */
+export function expandedForm(n: number): string {
+  return placeDigits(n)
+    .filter((p) => p.digit !== 0)
+    .map((p) => String(p.digit * 10 ** p.place))
+    .join(' + ');
+}
+
+/**
+ * Cells of a decimal or percent grid. `parts` of 10 gives one row of 10;
+ * 100 gives 10 x 10; 1000 also shows 100 cells, each worth 10 parts, so a
+ * cell can be partly filled (0..1).
+ */
+export function gridCells(filled: number, parts: number): number[] {
+  const cells = Math.min(parts, 100);
+  const per = parts / cells;
+  return Array.from({ length: cells }, (_, i) =>
+    Math.max(0, Math.min(1, (filled - i * per) / per)),
+  );
+}
+
+/** The expression as a learner reads it: × ÷ and a real minus sign. */
+export function prettyExpression(expression: string): string {
+  return expression.replace(/\*/g, '×').replace(/\//g, '÷').replace(/-/g, '−').replace(/\s+/g, ' ');
+}
+
+/** LaTeX of "a/b ∘ c/d" for the fraction exercise. */
+export function fractionOperationTex(
+  a: number,
+  b: number,
+  c: number,
+  d: number,
+  operation: string,
+): string {
+  const sign: Record<string, string> = {
+    add: '+',
+    subtract: '-',
+    multiply: '\\times',
+    divide: '\\div',
+  };
+  return `\\frac{${a}}{${b}} ${sign[operation] ?? '+'} \\frac{${c}}{${d}}`;
+}
+
+/** The mean of the values, as the level the bars would settle at. */
+export function mean(values: readonly number[]): number {
+  return values.reduce((s, v) => s + v, 0) / values.length;
+}

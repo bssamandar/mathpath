@@ -1,5 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { lineTicks, slicePath, triangleLayout, unitLabel } from './activities';
+import {
+  expandedForm,
+  fractionOperationTex,
+  gridCells,
+  lineTicks,
+  mean,
+  placeDigits,
+  prettyExpression,
+  slicePath,
+  triangleLayout,
+  unitLabel,
+} from './activities';
 
 describe('activities', () => {
   it('shows squared and cubed units', () => {
@@ -23,5 +34,28 @@ describe('activities', () => {
     const obtuse = triangleLayout(4, 3, 7);
     expect(obtuse.apex.x).toBeGreaterThan(obtuse.b.x);
     expect(obtuse.a.x).toBeGreaterThanOrEqual(30);
+  });
+  it('splits a number into places and writes its expanded form', () => {
+    expect(placeDigits(3405)).toEqual([
+      { digit: 3, place: 3 },
+      { digit: 4, place: 2 },
+      { digit: 0, place: 1 },
+      { digit: 5, place: 0 },
+    ]);
+    expect(expandedForm(3405)).toBe('3000 + 400 + 5');
+  });
+  it('fills grids by cell, partly for thousandths', () => {
+    expect(gridCells(35, 100).filter((c) => c === 1)).toHaveLength(35);
+    expect(gridCells(3, 10)).toEqual([1, 1, 1, 0, 0, 0, 0, 0, 0, 0]);
+    const g = gridCells(15, 1000);
+    expect(g).toHaveLength(100);
+    expect(g[0]).toBe(1);
+    expect(g[1]).toBeCloseTo(0.5);
+    expect(g[2]).toBe(0);
+  });
+  it('writes expressions for reading', () => {
+    expect(prettyExpression('12 + 3*4 - 6/2')).toBe('12 + 3×4 − 6÷2');
+    expect(fractionOperationTex(1, 4, 1, 2, 'divide')).toBe('\\frac{1}{4} \\div \\frac{1}{2}');
+    expect(mean([2, 4, 9])).toBe(5);
   });
 });
