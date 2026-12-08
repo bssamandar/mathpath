@@ -25,8 +25,18 @@ const PLACES: MessageKey[] = [
 const n = (config: Record<string, unknown>, key: string): number => Number(config[key]);
 
 /** A number in a place value table, with its expanded form when asked. */
-export function PlaceValue({ config }: { config: Record<string, unknown> }) {
+export function PlaceValue({
+  config,
+  answering = false,
+}: {
+  config: Record<string, unknown>;
+  answering?: boolean;
+}) {
   const { t } = useI18n();
+  // To be written as one number: only the expanded form is shown, never the digits.
+  if (answering) {
+    return <p className="expression">{expandedForm(n(config, 'number'))} = ?</p>;
+  }
   const digits = placeDigits(n(config, 'number'));
   return (
     <figure>

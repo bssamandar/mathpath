@@ -48,16 +48,58 @@ const SUPPORTED = [
   'protractor',
   'cube_volume',
   'geometry_3d',
+  'drag_drop',
+  'matching_pairs',
+  'geometry_constructor',
 ];
+
+type Text = Record<string, string>;
+/** What the server sends: the config of a sorting, matching or construction exercise has its key removed. */
+function learnerConfig(s: Sample): Record<string, unknown> {
+  const c = s.config as never as Record<string, never>;
+  if (s.component === 'drag_drop') {
+    const d = c as unknown as {
+      items: { id: string; text: Text }[];
+      targets: { id: string; text: Text }[];
+    };
+    return {
+      items: d.items.map((i) => ({ id: i.id, text: i.text['uz-Latn'] })),
+      targets: d.targets.map((t) => ({ id: t.id, text: t.text['uz-Latn'] })),
+    };
+  }
+  if (s.component === 'matching_pairs') {
+    const m = c as unknown as { pairs: { left: Text; right: Text }[] };
+    return {
+      lefts: m.pairs.map((p) => p.left['uz-Latn']),
+      rights: m.pairs.map((p) => p.right['uz-Latn']).reverse(),
+    };
+  }
+  if (s.component === 'geometry_constructor') {
+    const g = c as unknown as { shape: string; points: unknown[] };
+    return { shape: g.shape, pointCount: g.points.length, grid: 12 };
+  }
+  return s.config;
+}
+const kindOf = (s: Sample): Activity['kind'] =>
+  s.component === 'drag_drop'
+    ? 'drag_drop'
+    : s.component === 'matching_pairs'
+      ? 'matching'
+      : s.component === 'geometry_constructor'
+        ? 'construct'
+        : s.mode === 'answer'
+          ? 'number'
+          : 'explore';
 
 const asActivity = (s: Sample): Activity => ({
   revisionId: s.externalRef,
   ref: s.externalRef,
   component: s.component,
   mode: s.mode === 'answer' ? 'answer' : 'explore',
+  kind: kindOf(s),
   supported: true,
   prompt: s.prompt['uz-Latn']!,
-  config: s.config,
+  config: learnerConfig(s),
   unit: s.expectedAnswer?.unit ?? null,
   done: false,
 });
@@ -81,14 +123,37 @@ describe('learner drawings', () => {
       for (const locale of ['uz-Latn', 'ru'] as const) {
         const html = render(asActivity(sample), locale);
         expect(html, `${component} ${locale}`).toMatch(
-          /<(svg|table|p class="math-text"|p class="expression")/,
+          /<(svg|table|select|p class="math-text"|p class="expression")/,
         );
         // Every drawing names itself for screen readers and no text key is left unresolved.
-        expect(html).toMatch(/aria-label="[^"]+"|<table|math-text|expression/);
+        expect(html).toMatch(/aria-label="[^"]+"|<table|<select|math-text|expression/);
         expect(html).not.toMatch(/activity\.|place\.\d|undefined|NaN/);
       }
     });
   }
+
+  it('lets the learner act on sorting, matching and construction exercises', () => {
+    for (const [component, marker] of [
+      ['drag_drop', '<select'],
+      ['matching_pairs', '<select'],
+      ['geometry_constructor', 'aria-label="Point 1'],
+    ] as const) {
+      const sample = samples.find((s) => s.component === component)!;
+      expect(render(asActivity(sample), 'uz-Latn')).toContain(
+        marker === '<select' ? marker : '-nuqta',
+      );
+    }
+  });
+
+  it('shows a place value number only in expanded form when it has to be written', () => {
+    const base = samples.find((x) => x.component === 'place_value')!;
+    const html = render(
+      asActivity({ ...base, mode: 'answer', expectedAnswer: { value: 1 } }),
+      'uz-Latn',
+    );
+    expect(html).not.toContain('<table');
+    expect(html).toContain('= ?');
+  });
 
   it('never writes the measure of an angle that has to be read', () => {
     const angle = {

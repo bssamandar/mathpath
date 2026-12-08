@@ -106,6 +106,13 @@ export const ru: Messages = {
   'activity.view.front': 'Фигура спереди: {count} квадратов.',
   'activity.view.top': 'Фигура сверху: {count} квадратов.',
   'activity.view.side': 'Фигура сбоку: {count} квадратов.',
+  'activity.choose': 'Выберите…',
+  'activity.point': 'Точка {n}',
+  'activity.reset': 'Начать заново',
+  'activity.construct':
+    'Нажмите на сетку или введите координаты {count} точек, чтобы построить фигуру: {shape}.',
+  'activity.grid2': 'Квадратная сетка от 0 до {size} по обеим осям.',
+  'activity.shape.triangle': 'Треугольник',
   'place.0': 'Единицы',
   'place.1': 'Десятки',
   'place.2': 'Сотни',

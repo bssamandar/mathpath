@@ -8,6 +8,7 @@ export interface Activity {
   ref: string;
   component: string;
   mode: 'explore' | 'answer';
+  kind: 'number' | 'drag_drop' | 'matching' | 'construct' | 'explore';
   supported: boolean;
   prompt: string;
   config: Record<string, unknown>;

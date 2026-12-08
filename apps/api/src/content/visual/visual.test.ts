@@ -207,6 +207,35 @@ describe('answers are recomputed, not trusted', () => {
     ).toContain('CUTOUT_OUTSIDE');
   });
 
+  it('place value: the answer is the number itself and is now recomputed', () => {
+    const c = { number: 7004035, showExpanded: true };
+    expect(answer('place_value', c, 7004035)).toEqual([]);
+    expect(answer('place_value', c, 7004053)).toEqual(['ANSWER_MISMATCH']);
+    const warnings = checkSidecar(
+      {
+        handoffVersion: 1,
+        trackSlug: 'school-maths',
+        courseSlug: 'grade-5',
+        chapterSlug: 'demo',
+        assets: [
+          {
+            externalRef: 'demo-place-value',
+            topicSlug: 'demo-topic',
+            placement: 'topic_activity',
+            prompt: bi('Savol', 'Вопрос'),
+            mode: 'answer',
+            component: 'place_value',
+            config: c,
+            expectedAnswer: { value: 7004035 },
+          },
+        ],
+      },
+      'x.visual.json',
+      null,
+    ).issues.filter((i) => i.code === 'ANSWER_NOT_VERIFIED');
+    expect(warnings).toEqual([]);
+  });
+
   it('cube volume, including 1x1x1 and 10x10x10', () => {
     expect(answer('cube_volume', { length: 1, width: 1, height: 1, unit: 'm' }, 1, 'm3')).toEqual(
       [],

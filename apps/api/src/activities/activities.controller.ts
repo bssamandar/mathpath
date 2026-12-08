@@ -9,11 +9,9 @@ import { readerLocale } from '../content/content.controller';
 import type { AuthedRequest } from '../identity/auth.guard';
 import { Access } from '../identity/permissions';
 import { ActivitiesService } from './activities.service';
+import { answerBody } from './grading';
 
 const id = z.uuid();
-const attemptBody = z
-  .object({ value: z.string().max(60).optional(), unit: z.string().max(10).optional() })
-  .strict();
 
 @Controller()
 export class ActivitiesController {
@@ -51,7 +49,7 @@ export class ActivitiesController {
     return this.activities.attempt(
       req.auth!.userId,
       parseInput(id, revisionId),
-      parseInput(attemptBody, raw ?? {}),
+      parseInput(answerBody, raw ?? {}),
     );
   }
 

@@ -103,6 +103,13 @@ export const en = {
   'activity.view.front': 'The solid from the front: {count} squares.',
   'activity.view.top': 'The solid from above: {count} squares.',
   'activity.view.side': 'The solid from the side: {count} squares.',
+  'activity.choose': 'Choose…',
+  'activity.point': 'Point {n}',
+  'activity.reset': 'Start again',
+  'activity.construct':
+    'Tap the grid or type the coordinates of {count} points to make a figure of this kind: {shape}.',
+  'activity.grid2': 'A square grid from 0 to {size} in both directions.',
+  'activity.shape.triangle': 'triangle',
   'place.0': 'Ones',
   'place.1': 'Tens',
   'place.2': 'Hundreds',
