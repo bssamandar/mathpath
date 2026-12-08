@@ -10,6 +10,7 @@ import {
   polygonCorners,
   scaleTo,
 } from '../lib/activity-data';
+import { formatNumber, unitLabel } from '../lib/activities';
 import { rayEnd } from '../lib/activity-geometry';
 import type { MessageKey } from '../lib/i18n';
 import { useI18n } from './i18n-provider';
@@ -17,11 +18,11 @@ import { useI18n } from './i18n-provider';
 type Config = Record<string, unknown>;
 type Label = Record<string, string>;
 const COLOURS = ['#2a6fdb', '#d9822b', '#2f9e6e', '#b1459a', '#6b7280', '#c0392b'];
-const fmt = (v: number) => String(Number(v.toFixed(3)));
 
 /** Bar, line or picture chart of a few categories. The question is in the prompt. */
 export function DataChart({ config }: { config: Config }) {
   const { t, locale } = useI18n();
+  const fmt = (v: number) => formatNumber(v, locale);
   const cats = config.categories as { label: Label; value: number }[];
   const kind = String(config.chart);
   const icon = Number(config.iconValue ?? 1);
@@ -164,7 +165,8 @@ export function DataChart({ config }: { config: Config }) {
 
 /** A coordinate plane with labelled points. */
 export function CoordinatePlot({ config }: { config: Config }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
+  const fmt = (v: number) => formatNumber(v, locale);
   const [xMin, xMax, yMin, yMax] = ['xMin', 'xMax', 'yMin', 'yMax'].map((k) => Number(config[k]));
   const points = config.points as { label: string; x: number; y: number }[];
   const unit = Math.min(260 / (xMax! - xMin!), 220 / (yMax! - yMin!));
@@ -267,7 +269,8 @@ export function CoordinatePlot({ config }: { config: Config }) {
 
 /** Two angles that share a vertex, one known and one to find. */
 export function AngleRelationships({ config }: { config: Config }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
+  const fmt = (v: number) => formatNumber(v, locale);
   const angle = Number(config.angle);
   const pair = anglePair(String(config.relation), angle);
   const o = { x: 150, y: 100 };
@@ -344,7 +347,8 @@ export function AngleRelationships({ config }: { config: Config }) {
 
 /** A polygon with its angles named; one is a question mark when it is the one to find. */
 export function PolygonAngles({ config }: { config: Config }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
+  const fmt = (v: number) => formatNumber(v, locale);
   const sides = Number(config.sides);
   const kind = String(config.kind);
   const known = (config.knownAngles as number[] | undefined) ?? [];
@@ -400,9 +404,10 @@ export function PolygonAngles({ config }: { config: Config }) {
 
 /** "From" and "to" with the scale between them. The answer is worked out on the server. */
 export function UnitConversion({ config }: { config: Config }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
+  const fmt = (v: number) => formatNumber(v, locale);
   const value = Number(config.value);
-  const [from, to] = [String(config.from), String(config.to)];
+  const [from, to] = [unitLabel(String(config.from), locale), unitLabel(String(config.to), locale)];
   return (
     <figure>
       <svg
@@ -467,6 +472,7 @@ export function UnitConversion({ config }: { config: Config }) {
 /** A two-column table of quantity and total; an empty cell is the one to find. */
 export function RateTable({ config }: { config: Config }) {
   const { t, locale } = useI18n();
+  const fmt = (v: number) => formatNumber(v, locale);
   const rows = config.rows as { quantity: number; total: number | null }[];
   const q = pickLabel(config.quantityLabel as Label, locale);
   const tot = pickLabel(config.totalLabel as Label, locale);
@@ -494,13 +500,14 @@ export function RateTable({ config }: { config: Config }) {
 
 /** A measuring container with a scale and the liquid level. */
 export function LiquidVolume({ config }: { config: Config }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
+  const fmt = (v: number) => formatNumber(v, locale);
   const [capacity, filled, ticks] = [
     Number(config.capacity),
     Number(config.filled),
     Number(config.ticks),
   ];
-  const unit = String(config.unit);
+  const unit = unitLabel(String(config.unit), locale);
   const beaker = config.shape === 'beaker';
   const [x, y, w, h] = [100, 14, 80, 160];
   const level = fillFraction(filled, capacity);

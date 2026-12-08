@@ -14,6 +14,7 @@ import {
   viewCells,
   type Pt,
 } from '../lib/activity-geometry';
+import { unitLabel } from '../lib/activities';
 import { useI18n } from './i18n-provider';
 
 type Config = Record<string, unknown>;
@@ -25,13 +26,13 @@ const STRONG = 'var(--color-accent, #c0392b)';
 
 /** A rectangle with a triangle on top, or with one cut out of it. */
 export function CompositeArea({ config }: { config: Config }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const [w, h, th] = [
     n(config, 'rectangleWidth'),
     n(config, 'rectangleHeight'),
     n(config, 'triangleHeight'),
   ];
-  const unit = String(config.unit);
+  const unit = unitLabel(String(config.unit), locale);
   const cutout = config.layout === 'cutout';
   const shape = compositeShape(w, h, th, cutout ? 'cutout' : 'attached');
   const all = [...shape.outline, { x: 0, y: 0 }, { x: w, y: h }];
@@ -349,9 +350,9 @@ function IsoCubes({
 
 /** A box of unit cubes: the learner finds its volume. */
 export function CubeVolume({ config }: { config: Config }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const [l, w, h] = [n(config, 'length'), n(config, 'width'), n(config, 'height')];
-  const unit = String(config.unit);
+  const unit = unitLabel(String(config.unit), locale);
   return (
     <figure>
       <IsoCubes cubes={boxCubes(l, w, h)} label={t('activity.cube', { l, w, h, unit })} />

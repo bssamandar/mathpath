@@ -150,7 +150,7 @@ function Exercise({ activity: first, onChange }: { activity: Activity; onChange(
             onChange={(e) => setValue(e.target.value)}
             disabled={done}
           />
-          {activity.unit && <span aria-hidden="true">{unitLabel(activity.unit)}</span>}
+          {activity.unit && <span aria-hidden="true">{unitLabel(activity.unit, locale)}</span>}
           <Button type="submit" busy={busy} disabled={done || value.trim() === ''}>
             {t('activity.check')}
           </Button>
@@ -261,10 +261,10 @@ export function Drawing({ activity }: { activity: Activity }) {
 }
 
 function TriangleArea({ config }: { config: Record<string, unknown> }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const base = num(config, 'base');
   const height = num(config, 'height');
-  const unit = String(config.unit);
+  const unit = unitLabel(String(config.unit), locale);
   const l = triangleLayout(base, height, num(config, 'apexOffset'));
   const grid = [];
   if (config.showGrid === true) {

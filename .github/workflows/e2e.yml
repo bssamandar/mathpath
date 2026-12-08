@@ -4,8 +4,12 @@
 # Starts Postgres, Redis and SeaweedFS, builds everything, runs the API, web
 # and studio as in production (tests/e2e/start-stack.sh), then:
 # - Playwright on a phone (web) and a desktop (studio), with axe on every
-#   screen it visits (WCAG 2.1 AA, serious and critical issues fail);
-# - a one-minute k6 smoke load: 20 students practising at once.
+#   screen it visits (WCAG 2.1 AA, serious and critical issues fail), with
+#   interactive exercises off as shipped;
+# - a one-minute k6 smoke load: 20 students practising at once;
+# - the API restarted with interactive exercises on, and every exercise
+#   component tried by a learner on a desktop, a tablet and a phone, in Uzbek
+#   and Russian (tests/e2e/specs/web.activities.spec.ts).
 # The full peak load test runs against staging from load.yml.
 name: E2E
 
@@ -29,7 +33,7 @@ jobs:
   e2e:
     name: Browser, accessibility and load smoke
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 40
     services:
       postgres:
         image: postgres:16.15-bookworm@sha256:5264710be20f409750ac6dc4e5706dcef929c87e241605463f0f9aefa932a8d9
@@ -94,6 +98,14 @@ jobs:
           docker run --rm --network host -v "$PWD/tests/load:/load:ro" "$K6_IMAGE" run \
             -e BASE_URL=http://127.0.0.1:4000 -e FAMILY_CODE="$code" \
             -e PIN="$(jq -r .pin <<<"$family")" -e PROFILE=smoke /load/student-journey.js
+      - name: Interactive exercises on desktop, tablet and phone (feature on)
+        env:
+          E2E_INTERACTIVE: 'on'
+          E2E_RESTART_API: '1'
+        run: |
+          tests/e2e/start-stack.sh
+          pnpm --filter @mathpath/e2e e2e --project activities-desktop \
+            --project activities-tablet --project activities-mobile
       - name: Upload the report and logs
         if: failure()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2

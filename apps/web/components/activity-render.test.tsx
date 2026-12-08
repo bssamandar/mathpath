@@ -270,6 +270,6 @@ describe('choice, ordering and explore exercises', () => {
     expect(html).toContain('type="range"');
     expect(html).toContain('min="3"');
     expect(html).toContain('Yuza');
-    expect(html).toContain('cm²');
+    expect(html).toContain('12 sm²');
   });
 });

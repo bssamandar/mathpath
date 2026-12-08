@@ -5,14 +5,15 @@ How MathPath is tested before a change reaches production (security plan
 
 ## The layers
 
-| Layer                | Where                                       | Runs                            | What it proves                                                                                                      |
-| -------------------- | ------------------------------------------- | ------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| Unit and integration | `*.test.ts` next to the code (Vitest)       | CI on every PR; fails under 80% | Rules, services and SQL, with PGlite, real Redis and SeaweedFS                                                      |
-| End-to-end (browser) | `tests/e2e` (Playwright)                    | `E2E` workflow on every PR      | The built apps work together through a real browser: sign-up, consent by SMS, child sign-in, practice, studio admin |
-| Accessibility        | `expectAccessible()` in every e2e screen    | With the e2e tests              | No serious or critical WCAG 2.1 A/AA issue (axe) on any screen the journeys visit                                   |
-| Security headers     | `tests/e2e/specs/web.public.spec.ts`        | With the e2e tests              | CSP `frame-ancestors`, `nosniff`, `X-Frame-Options`, no `X-Powered-By` on the built web app                         |
-| Load smoke           | `tests/load/student-journey.js` (k6), smoke | `E2E` workflow on every PR      | The student flow holds 20 students at once with no errors                                                           |
-| Peak load            | the same script, `peak` profile             | `Load test` workflow, by hand   | Twice the 5k concurrent-student target on staging within the latency budget (C-36)                                  |
+| Layer                 | Where                                       | Runs                                              | What it proves                                                                                                                                                           |
+| --------------------- | ------------------------------------------- | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Unit and integration  | `*.test.ts` next to the code (Vitest)       | CI on every PR; fails under 80%                   | Rules, services and SQL, with PGlite, real Redis and SeaweedFS                                                                                                           |
+| End-to-end (browser)  | `tests/e2e` (Playwright)                    | `E2E` workflow on every PR                        | The built apps work together through a real browser: sign-up, consent by SMS, child sign-in, practice, studio admin                                                      |
+| Interactive exercises | `tests/e2e/specs/web.activities.spec.ts`    | `E2E` workflow, API restarted with the feature on | Every exercise component on a desktop, tablet and phone in Uzbek and Russian: drawn from its config, graded on the server, no key sent to the browser, progress recorded |
+| Accessibility         | `expectAccessible()` in every e2e screen    | With the e2e tests                                | No serious or critical WCAG 2.1 A/AA issue (axe) on any screen the journeys visit                                                                                        |
+| Security headers      | `tests/e2e/specs/web.public.spec.ts`        | With the e2e tests                                | CSP `frame-ancestors`, `nosniff`, `X-Frame-Options`, no `X-Powered-By` on the built web app                                                                              |
+| Load smoke            | `tests/load/student-journey.js` (k6), smoke | `E2E` workflow on every PR                        | The student flow holds 20 students at once with no errors                                                                                                                |
+| Peak load             | the same script, `peak` profile             | `Load test` workflow, by hand                     | Twice the 5k concurrent-student target on staging within the latency budget (C-36)                                                                                       |
 
 ### Decisions
 
@@ -66,6 +67,28 @@ In CI, the report and the server logs are uploaded as the `e2e-report` artifact.
 - Use `smsCode(phone)` for codes and `newPhone()` for a fresh number; never fixed
   numbers, so runs do not collide.
 - Files named `web.*.spec.ts` run on a phone (Pixel 7), `studio.*.spec.ts` on a desktop.
+
+### Interactive exercises
+
+Learners see interactive exercises only when `interactive.enabled` is on; the
+shipped config has it off. The default run checks that published exercises stay
+hidden (`web.activities-off.spec.ts`). To try them as a learner, restart only
+the API with the feature on, then run the three screen-size projects:
+
+```sh
+E2E_INTERACTIVE=on E2E_RESTART_API=1 DATABASE_URL=... REDIS_URL=... S3_ENDPOINT=... \
+  tests/e2e/start-stack.sh
+E2E_INTERACTIVE=on DATABASE_URL=... E2E_API_LOG=/tmp/mathpath-e2e/api.log \
+  pnpm --filter @mathpath/e2e e2e --project activities-desktop \
+  --project activities-tablet --project activities-mobile
+```
+
+The `activities-setup` project imports `tests/e2e/activities-fixture.ts` with
+the real import CLI: one topic per component sample from
+`docs/contracts/examples/components`, plus a generated task, a choice, an
+ordering and a slider explorer. It publishes them straight in the database (the
+review screens have their own test). Each viewport and language gets a new
+learner. Phones and tablets answer by tapping; the desktop uses the keyboard.
 
 ## Load tests
 
