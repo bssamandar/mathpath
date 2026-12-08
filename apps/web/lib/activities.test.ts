@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
   expandedForm,
+  formatNumber,
+  gridPointAt,
   fractionOperationTex,
   gridCells,
   lineTicks,
@@ -17,6 +19,28 @@ describe('activities', () => {
     expect(unitLabel('cm2')).toBe('cm²');
     expect(unitLabel('m3')).toBe('m³');
     expect(unitLabel('degree')).toBe('°');
+  });
+  it('names units the way each language writes them', () => {
+    expect(unitLabel('cm2', 'uz-Latn')).toBe('sm²');
+    expect(unitLabel('cm2', 'ru')).toBe('см²');
+    expect(unitLabel('ml', 'ru')).toBe('мл');
+    expect(unitLabel('km', 'uz-Latn')).toBe('km');
+    expect(unitLabel('degree', 'ru')).toBe('°');
+    expect(unitLabel('cm3', 'en')).toBe('cm³');
+  });
+  it('finds the grid point under a tap, with y growing upwards', () => {
+    // A 12-cell grid drawn with one cell of margin: 14 cells across.
+    expect(gridPointAt(1 / 14, 13 / 14, 12)).toEqual([0, 0]);
+    expect(gridPointAt(5 / 14, 10 / 14, 12)).toEqual([4, 3]);
+    expect(gridPointAt(13 / 14, 1 / 14, 12)).toEqual([12, 12]);
+    expect(gridPointAt(5.6 / 14, 9.2 / 14, 12)).toEqual([4.5, 4]);
+    expect(gridPointAt(0, 1, 12)).toEqual([0, 0]);
+  });
+  it('writes decimals with a comma in Uzbek and Russian', () => {
+    expect(formatNumber(2.5, 'uz-Latn')).toBe('2,5');
+    expect(formatNumber(2.5, 'ru')).toBe('2,5');
+    expect(formatNumber(2.5, 'en')).toBe('2.5');
+    expect(formatNumber(0.1 + 0.2, 'ru')).toBe('0,3');
   });
   it('spaces number line ticks evenly', () => {
     const t = lineTicks(0, 1, 10);

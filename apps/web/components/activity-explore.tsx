@@ -62,11 +62,11 @@ export function ExploreControls({
             max={p.max}
             step={p.step}
             value={values[p.name]}
-            aria-valuetext={`${values[p.name]}${p.unit ? ' ' + unitLabel(p.unit) : ''}`}
+            aria-valuetext={`${values[p.name]}${p.unit ? ' ' + unitLabel(p.unit, locale) : ''}`}
             onChange={(e) => setValues((v) => ({ ...v, [p.name]: Number(e.target.value) }))}
           />
           <output>
-            {values[p.name]} {p.unit ? unitLabel(p.unit) : ''}
+            {values[p.name]} {p.unit ? unitLabel(p.unit, locale) : ''}
           </output>
         </label>
       ))}
@@ -75,7 +75,7 @@ export function ExploreControls({
           <div key={i} className="row">
             <dt>{r.label}</dt>
             <dd>
-              {r.value} {r.unit ? unitLabel(r.unit) : ''}
+              {r.value} {r.unit ? unitLabel(r.unit, locale) : ''}
             </dd>
           </div>
         ))}

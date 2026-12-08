@@ -49,9 +49,43 @@ export interface Grade {
   triesLeft: number;
 }
 
-/** "cm2" is shown as "cm²", "m3" as "m³". */
-export function unitLabel(unit: string): string {
-  return unit.replace(/2$/, '²').replace(/3$/, '³').replace('degree', '°');
+/**
+ * Unit names as a pupil reads them: Uzbek schools write "sm", Russian ones
+ * "см". Content stores the international code (cm, ml, ...); English and any
+ * unknown code are shown as stored.
+ */
+const UNIT_NAMES: Partial<Record<string, Record<string, string>>> = {
+  'uz-Latn': { cm: 'sm', h: 'soat', s: 'sek' },
+  ru: {
+    mm: 'мм',
+    cm: 'см',
+    dm: 'дм',
+    m: 'м',
+    km: 'км',
+    g: 'г',
+    kg: 'кг',
+    t: 'т',
+    ml: 'мл',
+    l: 'л',
+    s: 'с',
+    min: 'мин',
+    h: 'ч',
+  },
+};
+
+/** "cm2" is shown as "cm²" ("sm²" in Uzbek, "см²" in Russian), "degree" as "°". */
+export function unitLabel(unit: string, locale = 'en'): string {
+  if (unit === 'degree') return '°';
+  const power = /([23])$/.exec(unit)?.[1];
+  const base = power ? unit.slice(0, -1) : unit;
+  const name = UNIT_NAMES[locale]?.[base] ?? base;
+  return name + (power === '2' ? '²' : power === '3' ? '³' : '');
+}
+
+/** A number as written in the reader's language: 2,5 in Uzbek and Russian, 2.5 in English. */
+export function formatNumber(value: number, locale = 'en'): string {
+  const text = String(Number(value.toFixed(3)));
+  return locale === 'en' ? text : text.replace('.', ',');
 }
 
 /** Positions of the ticks of a number line, from 0 (left) to 1 (right), with their values. */
@@ -153,4 +187,15 @@ export function fractionOperationTex(
 /** The mean of the values, as the level the bars would settle at. */
 export function mean(values: readonly number[]): number {
   return values.reduce((s, v) => s + v, 0) / values.length;
+}
+
+/**
+ * The grid point under a tap on the construction grid, from where the tap is
+ * in the picture (0..1 across and down). The picture has one empty cell of
+ * margin on each side, rows grow upwards, and points snap to half cells.
+ */
+export function gridPointAt(fx: number, fy: number, size: number): [number, number] {
+  const cells = size + 2;
+  const snap = (v: number) => Math.max(0, Math.min(size, Math.round(v * 2) / 2));
+  return [snap(fx * cells - 1), snap(cells - 1 - fy * cells)];
 }

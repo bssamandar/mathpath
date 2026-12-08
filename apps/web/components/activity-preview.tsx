@@ -11,7 +11,7 @@ import { useI18n } from './i18n-provider';
  * connected to nothing (Studio's live preview). It never calls the API.
  */
 export function ActivityPreview({ activity }: { activity: Activity }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const shared = { busy: false, done: false, onSubmit: () => undefined };
   return (
     <section className="exercise" aria-label={activity.prompt}>
@@ -22,13 +22,13 @@ export function ActivityPreview({ activity }: { activity: Activity }) {
           {activity.explore.parameters.map((p) => (
             <li key={p.name}>
               {p.label}: {p.value}
-              {p.unit ? ` ${unitLabel(p.unit)}` : ''} ({p.min}–{p.max})
+              {p.unit ? ` ${unitLabel(p.unit, locale)}` : ''} ({p.min}–{p.max})
             </li>
           ))}
           {activity.explore.readouts.map((r) => (
             <li key={r.label}>
               {r.label}: {r.value}
-              {r.unit ? ` ${unitLabel(r.unit)}` : ''}
+              {r.unit ? ` ${unitLabel(r.unit, locale)}` : ''}
             </li>
           ))}
         </ul>
@@ -39,7 +39,7 @@ export function ActivityPreview({ activity }: { activity: Activity }) {
             {t('activity.answer')}
           </label>
           <input id={`p-${activity.ref}`} className="input" inputMode="decimal" readOnly />
-          {activity.unit && <span aria-hidden="true">{unitLabel(activity.unit)}</span>}
+          {activity.unit && <span aria-hidden="true">{unitLabel(activity.unit, locale)}</span>}
         </div>
       ) : activity.kind === 'choice' || activity.kind === 'multi' ? (
         <ChoiceList

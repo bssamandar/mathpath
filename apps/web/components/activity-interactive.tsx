@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { gridPointAt } from '../lib/activities';
 import { useI18n } from './i18n-provider';
 import { Button } from './ui';
 
@@ -104,7 +105,6 @@ export function MatchingPairs({
   );
 }
 
-const STEP = 0.5;
 const CELL = 24;
 
 /**
@@ -136,12 +136,11 @@ export function Construct({
   const place = (e: React.MouseEvent<SVGSVGElement>) => {
     if (done) return;
     const box = e.currentTarget.getBoundingClientRect();
-    const sx = ((e.clientX - box.left) / box.width) * (size * CELL + 2 * CELL) - CELL;
-    const sy = ((e.clientY - box.top) / box.height) * (size * CELL + 2 * CELL) - CELL;
-    const snap = (v: number) =>
-      String(Math.max(0, Math.min(size, Math.round(v / CELL / STEP) * STEP)));
-    const x = snap(sx);
-    const y = String(size - Number(snap(size * CELL - sy)));
+    const [x, y] = gridPointAt(
+      (e.clientX - box.left) / box.width,
+      (e.clientY - box.top) / box.height,
+      size,
+    ).map(String) as [string, string];
     const next = set.findIndex((s) => !s);
     if (next === -1) return;
     setPoints((p) => p.map((pt, i) => (i === next ? [x, y] : pt)));

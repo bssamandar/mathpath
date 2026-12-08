@@ -42,7 +42,10 @@ test('an admin builds a generated exercise, previews 20 variants, reviews and pu
   // Make it a generated exercise (format 2): numbers are drawn per learner.
   await page.getByLabel('Format').selectOption('2');
   await page.getByLabel('Rejim').selectOption('answer');
-  await page.getByLabel('Mashq kodi (kichik harf, raqam, chiziqcha)').fill('tri-generated');
+  // A new code each run, so the test also passes against a database it used before.
+  await page
+    .getByLabel('Mashq kodi (kichik harf, raqam, chiziqcha)')
+    .fill(`tri-generated-${Date.now().toString(36)}`);
   await page
     .getByLabel('Savol matni (o‘zbekcha)')
     .fill('Asosi {b} sm, balandligi {h} sm. Yuzini toping.');

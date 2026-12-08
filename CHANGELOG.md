@@ -8,11 +8,18 @@ project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
+- Interactive exercises: pictures name units as each language writes them
+  ("sm" in Uzbek, "см", "мл" in Russian, not "cm") and write decimals with a
+  comma; tapping the construction grid no longer flips the y coordinate.
 - Studio: a person who is to become an author or admin can now sign in to the
   studio without a role and turn on 2FA, so an admin can grant the staff role.
   Before, the studio turned them away and the role could never be granted.
 
 ### Added
+
+- Browser tests for every interactive exercise component on a desktop, a
+  tablet and a phone in Uzbek and Russian (`tests/e2e/specs/web.activities.spec.ts`),
+  run by the E2E workflow with the API restarted with the feature on.
 
 - Studio: build the catalogue in the content tree. Authors add courses,
   chapters and topics (as drafts; a new topic opens in the editor with its
