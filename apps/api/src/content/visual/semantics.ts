@@ -8,7 +8,7 @@ import { calc, ExpressionError, Rational } from '@mathpath/questions';
 import type { z } from 'zod';
 import { dist, parallel, type Point, polygonProblems } from './geometry';
 import type { CONFIGS } from './handoff-v1';
-import { type ComponentName, type VisualAsset } from './handoff-v1';
+import { type ComponentName, UNIT_TABLE, type VisualAsset } from './handoff-v1';
 
 export interface Problem {
   /** JSON Pointer relative to the asset, for example `/config/target`. */
@@ -108,6 +108,86 @@ export function expectedFor(a: VisualAsset): Expected | null {
       return { value: R((a.config as Config<'angle_explorer'>).angle), unit: 'degree' };
     case 'place_value':
       return { value: ri((a.config as Config<'place_value'>).number) };
+    case 'data_chart': {
+      const c = a.config as Config<'data_chart'>;
+      const vs = c.categories.map((x) => R(x.value));
+      const k = c.ask?.category;
+      const o = c.ask?.other;
+      const pick = (i: number | undefined) => (i === undefined ? undefined : vs[i]);
+      switch (c.ask?.type) {
+        case 'value':
+          return pick(k) ? { value: pick(k)! } : null;
+        case 'total':
+          return { value: vs.reduce((s, x) => s.add(x), ri(0)) };
+        case 'max':
+          return { value: vs.reduce((m, x) => (x.compare(m) > 0 ? x : m)) };
+        case 'min':
+          return { value: vs.reduce((m, x) => (x.compare(m) < 0 ? x : m)) };
+        case 'range': {
+          const hi = vs.reduce((m, x) => (x.compare(m) > 0 ? x : m));
+          const lo = vs.reduce((m, x) => (x.compare(m) < 0 ? x : m));
+          return { value: hi.sub(lo) };
+        }
+        case 'mean':
+          return { value: vs.reduce((s, x) => s.add(x), ri(0)).div(ri(vs.length)) };
+        case 'difference':
+          return pick(k) && pick(o) ? { value: pick(k)!.sub(pick(o)!) } : null;
+        default:
+          return null;
+      }
+    }
+    case 'coordinate_plot': {
+      const c = a.config as Config<'coordinate_plot'>;
+      const p = c.ask ? c.points[c.ask.point] : undefined;
+      const q = c.ask?.other === undefined ? undefined : c.points[c.ask.other];
+      if (!c.ask || !p) return null;
+      if (c.ask.type === 'x') return { value: R(p.x) };
+      if (c.ask.type === 'y') return { value: R(p.y) };
+      if (!q) return null;
+      const d = c.ask.type === 'distance_x' ? R(p.x).sub(R(q.x)) : R(p.y).sub(R(q.y));
+      return { value: d.compare(ri(0)) < 0 ? d.neg() : d };
+    }
+    case 'angle_relationships': {
+      const c = a.config as Config<'angle_relationships'>;
+      const x = R(c.angle);
+      const v =
+        c.relation === 'complementary'
+          ? ri(90).sub(x)
+          : c.relation === 'supplementary' || c.relation === 'vertical_adjacent'
+            ? ri(180).sub(x)
+            : x;
+      return { value: v, unit: 'degree' };
+    }
+    case 'polygon_angles': {
+      const c = a.config as Config<'polygon_angles'>;
+      const sum = ri((c.sides - 2) * 180);
+      if (c.kind === 'sum') return { value: sum, unit: 'degree' };
+      if (c.kind === 'regular') return { value: sum.div(ri(c.sides)), unit: 'degree' };
+      if (!c.knownAngles) return null;
+      return {
+        value: sum.sub(c.knownAngles.reduce((s, x) => s.add(R(x)), ri(0))),
+        unit: 'degree',
+      };
+    }
+    case 'unit_conversion': {
+      const c = a.config as Config<'unit_conversion'>;
+      const table = UNIT_TABLE[c.quantity] as Record<string, number>;
+      const f = table[c.from];
+      const t = table[c.to];
+      if (f === undefined || t === undefined) return null;
+      return { value: R(c.value).mul(ri(f)).div(ri(t)), unit: c.to };
+    }
+    case 'rate_table': {
+      const c = a.config as Config<'rate_table'>;
+      const known = c.rows.find((r) => r.total !== null);
+      const blank = c.rows.filter((r) => r.total === null);
+      if (!known || blank.length !== 1) return null;
+      return { value: R(blank[0]!.quantity).mul(R(known.total!)).div(R(known.quantity)) };
+    }
+    case 'liquid_volume': {
+      const c = a.config as Config<'liquid_volume'>;
+      return { value: R(c.filled), unit: c.unit };
+    }
     default:
       return null;
   }
@@ -288,6 +368,150 @@ export function semanticProblems(a: VisualAsset): Problem[] {
             'offset² + height² must equal base² for a rhombus',
           );
       }
+      break;
+    }
+    case 'data_chart': {
+      const c = a.config as Config<'data_chart'>;
+      const n = c.categories.length;
+      const at = (i: number | undefined, key: string) => {
+        if (i === undefined) add(`/config/ask/${key}`, 'ASK_INCOMPLETE', `ask.${key} is needed`);
+        else if (i >= n) add(`/config/ask/${key}`, 'ASK_OUT_OF_RANGE', `no category ${i}`);
+      };
+      if (a.mode === 'answer' && !c.ask)
+        add('/config/ask', 'ASK_REQUIRED', 'an answer exercise says what it asks');
+      if (a.mode !== 'answer' && c.ask)
+        add('/config/ask', 'ASK_ONLY_ANSWER', 'ask only belongs to answer mode');
+      if (c.ask?.type === 'value') at(c.ask.category, 'category');
+      if (c.ask?.type === 'difference') {
+        at(c.ask.category, 'category');
+        at(c.ask.other, 'other');
+      }
+      if (c.chart === 'pictogram') {
+        if (c.iconValue === undefined)
+          add('/config/iconValue', 'ICON_VALUE_REQUIRED', 'a pictogram needs iconValue');
+        else
+          c.categories.forEach((x, i) => {
+            const k = R(x.value).div(R(c.iconValue!));
+            if (!k.isInteger() || k.toNumber() > 20)
+              add(
+                `/config/categories/${i}/value`,
+                'ICON_COUNT',
+                'a pictogram value is a whole number of icons (at most 20)',
+              );
+          });
+      } else if (c.iconValue !== undefined)
+        add('/config/iconValue', 'ICON_VALUE_NOT_ALLOWED', 'iconValue only applies to a pictogram');
+      break;
+    }
+    case 'coordinate_plot': {
+      const c = a.config as Config<'coordinate_plot'>;
+      if (c.xMin >= c.xMax || c.yMin >= c.yMax)
+        add('/config/xMax', 'RANGE_INVALID', 'the window needs min < max on both axes');
+      c.points.forEach((p, i) => {
+        if (p.x < c.xMin || p.x > c.xMax || p.y < c.yMin || p.y > c.yMax)
+          add(`/config/points/${i}`, 'POINT_OUTSIDE', `point ${p.label} lies outside the window`);
+      });
+      const labels = new Set<string>();
+      c.points.forEach((p, i) => {
+        if (labels.has(p.label))
+          add(`/config/points/${i}/label`, 'DUPLICATE_LABEL', `label ${p.label} is used twice`);
+        labels.add(p.label);
+      });
+      if (c.connect && c.points.length < 3)
+        add('/config/connect', 'CONNECT_NEEDS_3', 'a polygon needs at least 3 points');
+      if (a.mode === 'answer' && !c.ask)
+        add('/config/ask', 'ASK_REQUIRED', 'an answer exercise says what it asks');
+      if (a.mode !== 'answer' && c.ask)
+        add('/config/ask', 'ASK_ONLY_ANSWER', 'ask only belongs to answer mode');
+      if (c.ask) {
+        if (c.ask.point >= c.points.length)
+          add('/config/ask/point', 'ASK_OUT_OF_RANGE', `no point ${c.ask.point}`);
+        const two = c.ask.type === 'distance_x' || c.ask.type === 'distance_y';
+        if (two && (c.ask.other === undefined || c.ask.other >= c.points.length))
+          add('/config/ask/other', 'ASK_INCOMPLETE', 'a distance needs a second point (ask.other)');
+        if (!two && c.ask.other !== undefined)
+          add('/config/ask/other', 'ASK_OTHER_NOT_ALLOWED', 'other only applies to a distance');
+      }
+      break;
+    }
+    case 'angle_relationships': {
+      const c = a.config as Config<'angle_relationships'>;
+      if (c.relation === 'complementary' && c.angle >= 90)
+        add('/config/angle', 'ANGLE_TOO_BIG', 'a complementary pair needs an angle below 90');
+      break;
+    }
+    case 'polygon_angles': {
+      const c = a.config as Config<'polygon_angles'>;
+      if (c.kind === 'missing') {
+        if (!c.knownAngles || c.knownAngles.length !== c.sides - 1)
+          add('/config/knownAngles', 'KNOWN_ANGLES_COUNT', `give ${c.sides - 1} known angles`);
+        else {
+          const rest = (c.sides - 2) * 180 - c.knownAngles.reduce((s, x) => s + x, 0);
+          if (!(rest > 0 && rest < 180))
+            add(
+              '/config/knownAngles',
+              'MISSING_ANGLE_INVALID',
+              `the missing angle would be ${rest}: it must be between 0 and 180`,
+            );
+        }
+      } else if (c.knownAngles !== undefined)
+        add(
+          '/config/knownAngles',
+          'KNOWN_ANGLES_NOT_ALLOWED',
+          'knownAngles only applies to kind "missing"',
+        );
+      break;
+    }
+    case 'unit_conversion': {
+      const c = a.config as Config<'unit_conversion'>;
+      const table = UNIT_TABLE[c.quantity] as Record<string, number>;
+      for (const key of ['from', 'to'] as const)
+        if (table[c[key]] === undefined)
+          add(
+            `/config/${key}`,
+            'UNIT_UNKNOWN',
+            `${c[key]} is not a ${c.quantity} unit (${Object.keys(table).join(', ')})`,
+          );
+      if (c.from === c.to) add('/config/to', 'SAME_UNIT', 'from and to are the same unit');
+      break;
+    }
+    case 'rate_table': {
+      const c = a.config as Config<'rate_table'>;
+      const known = c.rows.filter((r) => r.total !== null);
+      const blank = c.rows.filter((r) => r.total === null);
+      if (a.mode === 'answer' && blank.length !== 1)
+        add('/config/rows', 'ONE_BLANK', 'an answer exercise leaves exactly one total empty');
+      if (a.mode !== 'answer' && blank.length > 0)
+        add('/config/rows', 'BLANK_ONLY_ANSWER', 'only an answer exercise has an empty total');
+      if (known.length === 0)
+        add('/config/rows', 'NO_KNOWN_ROW', 'at least one row needs its total');
+      else {
+        const rate = R(known[0]!.total!).div(R(known[0]!.quantity));
+        c.rows.forEach((r, i) => {
+          if (r.total !== null && !R(r.total).div(R(r.quantity)).equals(rate))
+            add(
+              `/config/rows/${i}/total`,
+              'NOT_PROPORTIONAL',
+              'the rows must have the same rate (total / quantity)',
+            );
+        });
+      }
+      break;
+    }
+    case 'liquid_volume': {
+      const c = a.config as Config<'liquid_volume'>;
+      if (c.filled > c.capacity)
+        add('/config/filled', 'OVERFILLED', 'filled is more than capacity');
+      else if (
+        !R(c.filled)
+          .div(R(c.capacity).div(ri(c.ticks)))
+          .isInteger()
+      )
+        add(
+          '/config/filled',
+          'LEVEL_OFF_TICK',
+          'the level must sit on a tick mark (capacity / ticks)',
+        );
       break;
     }
     default:

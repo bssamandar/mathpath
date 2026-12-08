@@ -135,6 +135,99 @@ const quadrilateral_explorer = z.strictObject({
   topBase: positive.optional(),
 });
 
+/**
+ * Components added with handoff format 2. They are not in format 1: a v1 file that
+ * names one is refused (`COMPONENT_NEEDS_V2`), so v1 stays exactly what it was.
+ */
+export const V2_ONLY = [
+  'data_chart',
+  'coordinate_plot',
+  'angle_relationships',
+  'polygon_angles',
+  'unit_conversion',
+  'rate_table',
+  'liquid_volume',
+] as const;
+
+/** Units of each quantity with their size in the smallest unit (exact integers). */
+export const UNIT_TABLE = {
+  length: { mm: 1, cm: 10, dm: 100, m: 1000, km: 1_000_000 },
+  mass: { g: 1, kg: 1000, t: 1_000_000 },
+  volume: { ml: 1, l: 1000 },
+  time: { s: 1, min: 60, h: 3600 },
+} as const satisfies Record<string, Record<string, number>>;
+export type Quantity = keyof typeof UNIT_TABLE;
+
+const nonNegative = z.number().min(0).max(LIMIT);
+const data_chart = z.strictObject({
+  chart: z.enum(['bar', 'line', 'pictogram']),
+  categories: z
+    .array(z.strictObject({ label: bilingual, value: nonNegative }))
+    .min(2)
+    .max(12),
+  /** Pictogram: what one icon stands for. */
+  iconValue: positive.optional(),
+  /** What the exercise asks; needed in answer mode. */
+  ask: z
+    .strictObject({
+      type: z.enum(['value', 'total', 'max', 'min', 'range', 'mean', 'difference']),
+      category: z.number().int().min(0).max(11).optional(),
+      other: z.number().int().min(0).max(11).optional(),
+    })
+    .optional(),
+});
+const coordinate_plot = z.strictObject({
+  xMin: z.number().int().min(-20).max(0),
+  xMax: z.number().int().min(1).max(20),
+  yMin: z.number().int().min(-20).max(0),
+  yMax: z.number().int().min(1).max(20),
+  showGrid: z.boolean(),
+  connect: z.boolean(),
+  points: z
+    .array(z.strictObject({ label: z.string().min(1).max(4), x: num, y: num }))
+    .min(1)
+    .max(10),
+  ask: z
+    .strictObject({
+      type: z.enum(['x', 'y', 'distance_x', 'distance_y']),
+      point: z.number().int().min(0).max(9),
+      other: z.number().int().min(0).max(9).optional(),
+    })
+    .optional(),
+});
+const angle_relationships = z.strictObject({
+  relation: z.enum(['complementary', 'supplementary', 'vertical_opposite', 'vertical_adjacent']),
+  angle: z.number().gt(0).lt(180),
+  showMeasure: z.boolean(),
+});
+const polygon_angles = z.strictObject({
+  kind: z.enum(['missing', 'regular', 'sum']),
+  sides: z.number().int().min(3).max(8),
+  /** `missing`: the sides - 1 angles that are given. */
+  knownAngles: z.array(z.number().gt(0).lt(180)).max(7).optional(),
+});
+const unit_conversion = z.strictObject({
+  quantity: z.enum(['length', 'mass', 'volume', 'time']),
+  from: z.string().min(1).max(4),
+  to: z.string().min(1).max(4),
+  value: positive,
+});
+const rate_table = z.strictObject({
+  quantityLabel: bilingual,
+  totalLabel: bilingual,
+  rows: z
+    .array(z.strictObject({ quantity: positive, total: positive.nullable() }))
+    .min(2)
+    .max(6),
+});
+const liquid_volume = z.strictObject({
+  shape: z.enum(['cylinder', 'beaker']),
+  capacity: positive,
+  filled: nonNegative,
+  unit: z.enum(['ml', 'l']),
+  ticks: z.number().int().min(2).max(20),
+});
+
 export const CONFIGS = {
   place_value,
   number_line,
@@ -155,6 +248,13 @@ export const CONFIGS = {
   protractor,
   geometry_constructor,
   quadrilateral_explorer,
+  data_chart,
+  coordinate_plot,
+  angle_relationships,
+  polygon_angles,
+  unit_conversion,
+  rate_table,
+  liquid_volume,
 } as const;
 export type ComponentName = keyof typeof CONFIGS;
 export const COMPONENTS = Object.keys(CONFIGS) as ComponentName[];
@@ -173,6 +273,7 @@ export const NUMERIC_ANSWER = [
   'average_balance',
   'angle_explorer',
   'protractor',
+  ...V2_ONLY,
 ] as const satisfies readonly ComponentName[];
 
 const expectedAnswer = z.strictObject({

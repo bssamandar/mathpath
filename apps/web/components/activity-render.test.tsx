@@ -22,14 +22,13 @@ interface Sample {
   config: Record<string, unknown>;
   expectedAnswer?: { value: number; unit?: string };
 }
-const samples = (
-  JSON.parse(
-    readFileSync(
-      resolve(__dirname, '../../../docs/guides/examples/all-components.visual.json'),
-      'utf8',
-    ),
-  ) as { assets: Sample[] }
-).assets;
+const load = (name: string) =>
+  (
+    JSON.parse(readFileSync(resolve(__dirname, '../../../docs/guides/examples', name), 'utf8')) as {
+      assets: Sample[];
+    }
+  ).assets;
+const samples = [...load('all-components.visual.json'), ...load('extra-components.visual.json')];
 
 const SUPPORTED = [
   'triangle_area',
@@ -51,6 +50,13 @@ const SUPPORTED = [
   'drag_drop',
   'matching_pairs',
   'geometry_constructor',
+  'data_chart',
+  'coordinate_plot',
+  'angle_relationships',
+  'polygon_angles',
+  'unit_conversion',
+  'rate_table',
+  'liquid_volume',
 ];
 
 type Text = Record<string, string>;
