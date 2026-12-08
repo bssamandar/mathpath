@@ -1,0 +1,28 @@
+{
+  "handoffVersion": 1,
+  "trackSlug": "school-maths",
+  "courseSlug": "grade-5",
+  "chapterSlug": "components-demo",
+  "assets": [
+    {
+      "externalRef": "demo-number-line",
+      "topicSlug": "demo-topic",
+      "component": "number_line",
+      "placement": "topic_activity",
+      "prompt": {
+        "uz-Latn": "Savol matni.",
+        "ru": "Текст задания."
+      },
+      "config": {
+        "min": 0,
+        "max": 10,
+        "ticks": 10,
+        "target": 7
+      },
+      "mode": "answer",
+      "expectedAnswer": {
+        "value": 7
+      }
+    }
+  ]
+}

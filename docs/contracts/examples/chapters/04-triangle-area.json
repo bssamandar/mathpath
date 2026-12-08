@@ -1,0 +1,93 @@
+{
+  "schemaVersion": 1,
+  "track": {
+    "slug": "school-maths",
+    "title": {
+      "uz-Latn": "Maktab matematikasi",
+      "ru": "Школьная математика"
+    }
+  },
+  "course": {
+    "slug": "grade-5",
+    "grade": 5,
+    "title": {
+      "uz-Latn": "5-sinf matematika",
+      "ru": "Математика, 5 класс"
+    }
+  },
+  "chapter": {
+    "slug": "triangle-area",
+    "title": {
+      "uz-Latn": "Uchburchakning yuzi",
+      "ru": "Площадь треугольника"
+    }
+  },
+  "topics": [
+    {
+      "slug": "find-triangle-area",
+      "title": {
+        "uz-Latn": "Uchburchakning yuzini topish",
+        "ru": "Нахождение площади треугольника"
+      },
+      "isFree": false,
+      "summary": {
+        "uz-Latn": "Uchburchak yuzi asos va balandlik ko'paytmasining yarmiga teng.",
+        "ru": "Площадь треугольника равна половине произведения основания на высоту."
+      },
+      "explanation": {
+        "uz-Latn": "Uchburchakni to'g'ri to'rtburchak ichiga joylashtiring: u to'rtburchak yuzining yarmini egallaydi.",
+        "ru": "Поместите треугольник в прямоугольник: он занимает половину его площади."
+      },
+      "steps": [
+        {
+          "type": "video",
+          "mediaId": null,
+          "required": true
+        },
+        {
+          "type": "practice",
+          "minCorrect": 4,
+          "prompt": {}
+        },
+        {
+          "type": "mastery_test"
+        }
+      ],
+      "questions": [
+        {
+          "role": "practice",
+          "type": "numeric",
+          "difficulty": 2,
+          "skills": ["triangle_area"],
+          "externalRef": "g5-find-triangle-area-q-001",
+          "body": {
+            "variables": {
+              "b": {
+                "int": [4, 14]
+              },
+              "h": {
+                "int": [3, 12]
+              }
+            },
+            "constraints": ["mod(b * h, 2) == 0"],
+            "stem": {
+              "uz-Latn": "Uchburchakning asosi {b} sm, balandligi {h} sm. Uning yuzini toping (sm²).",
+              "ru": "Основание треугольника {b} см, высота {h} см. Найдите его площадь (см²)."
+            },
+            "answer": {
+              "kind": "number",
+              "expr": "b * h / 2"
+            },
+            "hints": [
+              {
+                "uz-Latn": "Yuza = asos × balandlik : 2",
+                "ru": "Площадь = основание × высота : 2"
+              }
+            ]
+          }
+        }
+      ],
+      "notes": "Namuna (sintaksis uchun), darslik 96-bet. To'liq mavzu uchun kamida 17 savol kerak (prompt v4)."
+    }
+  ]
+}

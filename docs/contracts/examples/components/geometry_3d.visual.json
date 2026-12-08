@@ -1,0 +1,28 @@
+{
+  "handoffVersion": 1,
+  "trackSlug": "school-maths",
+  "courseSlug": "grade-5",
+  "chapterSlug": "components-demo",
+  "assets": [
+    {
+      "externalRef": "demo-geometry-3d",
+      "topicSlug": "demo-topic",
+      "component": "geometry_3d",
+      "placement": "topic_activity",
+      "prompt": {
+        "uz-Latn": "Savol matni.",
+        "ru": "Текст задания."
+      },
+      "config": {
+        "cubes": [
+          [0, 0, 0],
+          [1, 0, 0],
+          [0, 1, 0],
+          [0, 0, 1]
+        ],
+        "view": "isometric"
+      },
+      "mode": "explore"
+    }
+  ]
+}

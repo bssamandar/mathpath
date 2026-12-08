@@ -1,0 +1,25 @@
+{
+  "handoffVersion": 1,
+  "trackSlug": "school-maths",
+  "courseSlug": "grade-5",
+  "chapterSlug": "components-demo",
+  "assets": [
+    {
+      "externalRef": "demo-step-solver",
+      "topicSlug": "demo-topic",
+      "component": "step_solver",
+      "placement": "topic_activity",
+      "prompt": {
+        "uz-Latn": "Savol matni.",
+        "ru": "Текст задания."
+      },
+      "config": {
+        "expression": "2 + 3 * (4 - 1)"
+      },
+      "mode": "answer",
+      "expectedAnswer": {
+        "value": 11
+      }
+    }
+  ]
+}

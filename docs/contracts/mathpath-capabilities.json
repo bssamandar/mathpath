@@ -1,0 +1,641 @@
+{
+  "capabilitiesVersion": 4,
+  "formats": {
+    "chapterFile": {
+      "schemaVersion": [1],
+      "schema": "chapter-v1.schema.json"
+    },
+    "visualSidecar": {
+      "handoffVersion": [1, 2],
+      "schemas": ["visual-sidecar-v1.schema.json", "visual-sidecar-v2.schema.json"]
+    },
+    "assetsIndex": {
+      "assetsIndexVersion": [1],
+      "schema": "assets-index.schema.json"
+    }
+  },
+  "placements": ["topic_activity", "question_visual", "video_visual"],
+  "responseSpecTypes": [
+    {
+      "type": "numeric",
+      "status": "implemented",
+      "component": "any component without its own key",
+      "evidence": "apps/api/test/parametric.e2e.test.ts"
+    },
+    {
+      "type": "fraction",
+      "status": "implemented",
+      "component": "any component without its own key",
+      "evidence": "apps/api/test/parametric.e2e.test.ts"
+    },
+    {
+      "type": "single_choice",
+      "status": "implemented",
+      "component": "any component without its own key",
+      "evidence": "apps/api/test/parametric.e2e.test.ts"
+    },
+    {
+      "type": "multiple_choice",
+      "status": "implemented",
+      "component": "any component without its own key",
+      "evidence": "apps/api/test/parametric.e2e.test.ts"
+    },
+    {
+      "type": "ordering",
+      "status": "implemented",
+      "component": "any component without its own key",
+      "evidence": "apps/api/test/parametric.e2e.test.ts"
+    },
+    {
+      "type": "matching",
+      "status": "implemented",
+      "component": "matching_pairs",
+      "evidence": "apps/api/test/parametric.e2e.test.ts"
+    },
+    {
+      "type": "drag_drop",
+      "status": "implemented",
+      "component": "drag_drop",
+      "evidence": "apps/api/test/parametric.e2e.test.ts"
+    },
+    {
+      "type": "geometry_construction",
+      "status": "implemented",
+      "component": "geometry_constructor",
+      "evidence": "apps/api/test/parametric.e2e.test.ts"
+    }
+  ],
+  "explore": {
+    "status": "implemented",
+    "note": "sliders (parameters) and read-outs; the server rebuilds the picture through the bindings",
+    "evidence": "apps/api/test/parametric.e2e.test.ts"
+  },
+  "interactiveFeatureFlag": {
+    "config": "config/content.yaml interactive.enabled",
+    "default": false,
+    "note": "learners see exercises only when it is on; switching it on is the owner’s decision"
+  },
+  "review": {
+    "status": "implemented",
+    "note": "draft → in_review → approved → published; four-eyes unless adminSelfReview; interactive.requireReview",
+    "evidence": "apps/api/test/studio-visuals.e2e.test.ts"
+  },
+  "masteryContribution": {
+    "status": "decided_off",
+    "note": "interactive exercises move a topic to \"learning\" only; mastery comes from tests (owner’s decision 2026-12-08)"
+  },
+  "components": [
+    {
+      "name": "place_value",
+      "handoffVersions": [1, 2],
+      "status": "implemented",
+      "modes": ["display", "explore", "answer"],
+      "placements": ["topic_activity", "question_visual", "video_visual"],
+      "bindablePaths": ["/number"],
+      "responseSpecTypes": ["numeric", "fraction", "single_choice", "multiple_choice", "ordering"],
+      "v1ExpectedAnswer": true,
+      "notImplemented": [],
+      "evidence": {
+        "schemaAndMeaning": "apps/api/src/content/visual/visual.test.ts",
+        "serverGrading": "apps/api/test/activities.e2e.test.ts",
+        "learnerRenderer": "apps/web/components/activity-render.test.tsx",
+        "browser": "tests/e2e/specs/web.activities.spec.ts",
+        "sample": "docs/contracts/examples/components/place_value.visual.json"
+      }
+    },
+    {
+      "name": "number_line",
+      "handoffVersions": [1, 2],
+      "status": "implemented",
+      "modes": ["display", "explore", "answer"],
+      "placements": ["topic_activity", "question_visual", "video_visual"],
+      "bindablePaths": ["/min", "/max", "/ticks", "/target"],
+      "responseSpecTypes": ["numeric", "fraction", "single_choice", "multiple_choice", "ordering"],
+      "v1ExpectedAnswer": true,
+      "notImplemented": [],
+      "evidence": {
+        "schemaAndMeaning": "apps/api/src/content/visual/visual.test.ts",
+        "serverGrading": "apps/api/test/activities.e2e.test.ts",
+        "learnerRenderer": "apps/web/components/activity-render.test.tsx",
+        "browser": "tests/e2e/specs/web.activities.spec.ts",
+        "sample": "docs/contracts/examples/components/number_line.visual.json"
+      }
+    },
+    {
+      "name": "fraction_model",
+      "handoffVersions": [1, 2],
+      "status": "implemented_with_limits",
+      "modes": ["display", "explore"],
+      "placements": ["topic_activity", "question_visual", "video_visual"],
+      "bindablePaths": ["/parts", "/target/0", "/target/1"],
+      "responseSpecTypes": ["numeric", "fraction", "single_choice", "multiple_choice", "ordering"],
+      "v1ExpectedAnswer": false,
+      "notImplemented": ["improper fractions and mixed numbers over several wholes"],
+      "evidence": {
+        "schemaAndMeaning": "apps/api/src/content/visual/visual.test.ts",
+        "serverGrading": "apps/api/test/activities.e2e.test.ts",
+        "learnerRenderer": "apps/web/components/activity-render.test.tsx",
+        "browser": "tests/e2e/specs/web.activities.spec.ts",
+        "sample": "docs/contracts/examples/components/fraction_model.visual.json"
+      }
+    },
+    {
+      "name": "fraction_operation",
+      "handoffVersions": [1, 2],
+      "status": "implemented",
+      "modes": ["display", "explore", "answer"],
+      "placements": ["topic_activity", "question_visual", "video_visual"],
+      "bindablePaths": ["/a", "/b", "/c", "/d"],
+      "responseSpecTypes": ["numeric", "fraction", "single_choice", "multiple_choice", "ordering"],
+      "v1ExpectedAnswer": true,
+      "notImplemented": [],
+      "evidence": {
+        "schemaAndMeaning": "apps/api/src/content/visual/visual.test.ts",
+        "serverGrading": "apps/api/test/activities.e2e.test.ts",
+        "learnerRenderer": "apps/web/components/activity-render.test.tsx",
+        "browser": "tests/e2e/specs/web.activities.spec.ts",
+        "sample": "docs/contracts/examples/components/fraction_operation.visual.json"
+      }
+    },
+    {
+      "name": "decimal_grid",
+      "handoffVersions": [1, 2],
+      "status": "implemented",
+      "modes": ["display", "explore", "answer"],
+      "placements": ["topic_activity", "question_visual", "video_visual"],
+      "bindablePaths": ["/filled", "/parts"],
+      "responseSpecTypes": ["numeric", "fraction", "single_choice", "multiple_choice", "ordering"],
+      "v1ExpectedAnswer": true,
+      "notImplemented": [],
+      "evidence": {
+        "schemaAndMeaning": "apps/api/src/content/visual/visual.test.ts",
+        "serverGrading": "apps/api/test/activities.e2e.test.ts",
+        "learnerRenderer": "apps/web/components/activity-render.test.tsx",
+        "browser": "tests/e2e/specs/web.activities.spec.ts",
+        "sample": "docs/contracts/examples/components/decimal_grid.visual.json"
+      }
+    },
+    {
+      "name": "step_solver",
+      "handoffVersions": [1, 2],
+      "status": "implemented",
+      "modes": ["display", "explore", "answer"],
+      "placements": ["topic_activity", "question_visual", "video_visual"],
+      "bindablePaths": [],
+      "responseSpecTypes": ["numeric", "fraction", "single_choice", "multiple_choice", "ordering"],
+      "v1ExpectedAnswer": true,
+      "notImplemented": [],
+      "evidence": {
+        "schemaAndMeaning": "apps/api/src/content/visual/visual.test.ts",
+        "serverGrading": "apps/api/test/activities.e2e.test.ts",
+        "learnerRenderer": "apps/web/components/activity-render.test.tsx",
+        "browser": "tests/e2e/specs/web.activities.spec.ts",
+        "sample": "docs/contracts/examples/components/step_solver.visual.json"
+      }
+    },
+    {
+      "name": "drag_drop",
+      "handoffVersions": [1, 2],
+      "status": "implemented",
+      "modes": ["explore (graded: the learner sorts, matches or builds)"],
+      "placements": ["topic_activity", "question_visual", "video_visual"],
+      "bindablePaths": [],
+      "responseSpecTypes": ["drag_drop"],
+      "v1ExpectedAnswer": false,
+      "notImplemented": [],
+      "evidence": {
+        "schemaAndMeaning": "apps/api/src/content/visual/visual.test.ts",
+        "serverGrading": "apps/api/test/activities.e2e.test.ts",
+        "learnerRenderer": "apps/web/components/activity-render.test.tsx",
+        "browser": "tests/e2e/specs/web.activities.spec.ts",
+        "sample": "docs/contracts/examples/components/drag_drop.visual.json"
+      }
+    },
+    {
+      "name": "matching_pairs",
+      "handoffVersions": [1, 2],
+      "status": "implemented",
+      "modes": ["explore (graded: the learner sorts, matches or builds)"],
+      "placements": ["topic_activity", "question_visual", "video_visual"],
+      "bindablePaths": [],
+      "responseSpecTypes": ["matching"],
+      "v1ExpectedAnswer": false,
+      "notImplemented": [],
+      "evidence": {
+        "schemaAndMeaning": "apps/api/src/content/visual/visual.test.ts",
+        "serverGrading": "apps/api/test/activities.e2e.test.ts",
+        "learnerRenderer": "apps/web/components/activity-render.test.tsx",
+        "browser": "tests/e2e/specs/web.activities.spec.ts",
+        "sample": "docs/contracts/examples/components/matching_pairs.visual.json"
+      }
+    },
+    {
+      "name": "triangle_area",
+      "handoffVersions": [1, 2],
+      "status": "implemented",
+      "modes": ["display", "explore", "answer"],
+      "placements": ["topic_activity", "question_visual", "video_visual"],
+      "bindablePaths": ["/base", "/height", "/apexOffset"],
+      "responseSpecTypes": ["numeric", "fraction", "single_choice", "multiple_choice", "ordering"],
+      "v1ExpectedAnswer": true,
+      "notImplemented": [],
+      "evidence": {
+        "schemaAndMeaning": "apps/api/src/content/visual/visual.test.ts",
+        "serverGrading": "apps/api/test/activities.e2e.test.ts",
+        "learnerRenderer": "apps/web/components/activity-render.test.tsx",
+        "browser": "tests/e2e/specs/web.activities.spec.ts",
+        "sample": "docs/contracts/examples/components/triangle_area.visual.json"
+      }
+    },
+    {
+      "name": "composite_area",
+      "handoffVersions": [1, 2],
+      "status": "implemented",
+      "modes": ["display", "explore", "answer"],
+      "placements": ["topic_activity", "question_visual", "video_visual"],
+      "bindablePaths": ["/rectangleWidth", "/rectangleHeight", "/triangleHeight"],
+      "responseSpecTypes": ["numeric", "fraction", "single_choice", "multiple_choice", "ordering"],
+      "v1ExpectedAnswer": true,
+      "notImplemented": [],
+      "evidence": {
+        "schemaAndMeaning": "apps/api/src/content/visual/visual.test.ts",
+        "serverGrading": "apps/api/test/activities.e2e.test.ts",
+        "learnerRenderer": "apps/web/components/activity-render.test.tsx",
+        "browser": "tests/e2e/specs/web.activities.spec.ts",
+        "sample": "docs/contracts/examples/components/composite_area.visual.json"
+      }
+    },
+    {
+      "name": "cube_volume",
+      "handoffVersions": [1, 2],
+      "status": "implemented",
+      "modes": ["display", "explore", "answer"],
+      "placements": ["topic_activity", "question_visual", "video_visual"],
+      "bindablePaths": ["/length", "/width", "/height"],
+      "responseSpecTypes": ["numeric", "fraction", "single_choice", "multiple_choice", "ordering"],
+      "v1ExpectedAnswer": true,
+      "notImplemented": [],
+      "evidence": {
+        "schemaAndMeaning": "apps/api/src/content/visual/visual.test.ts",
+        "serverGrading": "apps/api/test/activities.e2e.test.ts",
+        "learnerRenderer": "apps/web/components/activity-render.test.tsx",
+        "browser": "tests/e2e/specs/web.activities.spec.ts",
+        "sample": "docs/contracts/examples/components/cube_volume.visual.json"
+      }
+    },
+    {
+      "name": "geometry_3d",
+      "handoffVersions": [1, 2],
+      "status": "implemented_with_limits",
+      "modes": ["display", "explore"],
+      "placements": ["topic_activity", "question_visual", "video_visual"],
+      "bindablePaths": [],
+      "responseSpecTypes": ["numeric", "fraction", "single_choice", "multiple_choice", "ordering"],
+      "v1ExpectedAnswer": false,
+      "notImplemented": [
+        "adding or removing cubes by the learner",
+        "drawing projections by the learner"
+      ],
+      "evidence": {
+        "schemaAndMeaning": "apps/api/src/content/visual/visual.test.ts",
+        "serverGrading": "apps/api/test/activities.e2e.test.ts",
+        "learnerRenderer": "apps/web/components/activity-render.test.tsx",
+        "browser": "tests/e2e/specs/web.activities.spec.ts",
+        "sample": "docs/contracts/examples/components/geometry_3d.visual.json"
+      }
+    },
+    {
+      "name": "ratio_bar",
+      "handoffVersions": [1, 2],
+      "status": "implemented",
+      "modes": ["display", "explore"],
+      "placements": ["topic_activity", "question_visual", "video_visual"],
+      "bindablePaths": ["/unitValue", "/parts/0", "/parts/1", "/parts/2"],
+      "responseSpecTypes": ["numeric", "fraction", "single_choice", "multiple_choice", "ordering"],
+      "v1ExpectedAnswer": false,
+      "notImplemented": [],
+      "evidence": {
+        "schemaAndMeaning": "apps/api/src/content/visual/visual.test.ts",
+        "serverGrading": "apps/api/test/activities.e2e.test.ts",
+        "learnerRenderer": "apps/web/components/activity-render.test.tsx",
+        "browser": "tests/e2e/specs/web.activities.spec.ts",
+        "sample": "docs/contracts/examples/components/ratio_bar.visual.json"
+      }
+    },
+    {
+      "name": "percentage_grid",
+      "handoffVersions": [1, 2],
+      "status": "implemented_with_limits",
+      "modes": ["display", "explore", "answer"],
+      "placements": ["topic_activity", "question_visual", "video_visual"],
+      "bindablePaths": ["/percent"],
+      "responseSpecTypes": ["numeric", "fraction", "single_choice", "multiple_choice", "ordering"],
+      "v1ExpectedAnswer": true,
+      "notImplemented": ["percentages above 100"],
+      "evidence": {
+        "schemaAndMeaning": "apps/api/src/content/visual/visual.test.ts",
+        "serverGrading": "apps/api/test/activities.e2e.test.ts",
+        "learnerRenderer": "apps/web/components/activity-render.test.tsx",
+        "browser": "tests/e2e/specs/web.activities.spec.ts",
+        "sample": "docs/contracts/examples/components/percentage_grid.visual.json"
+      }
+    },
+    {
+      "name": "average_balance",
+      "handoffVersions": [1, 2],
+      "status": "implemented",
+      "modes": ["display", "explore", "answer"],
+      "placements": ["topic_activity", "question_visual", "video_visual"],
+      "bindablePaths": [
+        "/values/0",
+        "/values/1",
+        "/values/2",
+        "/values/3",
+        "/values/4",
+        "/values/5",
+        "/values/6",
+        "/values/7",
+        "/values/8",
+        "/values/9",
+        "/values/10",
+        "/values/11"
+      ],
+      "responseSpecTypes": ["numeric", "fraction", "single_choice", "multiple_choice", "ordering"],
+      "v1ExpectedAnswer": true,
+      "notImplemented": [],
+      "evidence": {
+        "schemaAndMeaning": "apps/api/src/content/visual/visual.test.ts",
+        "serverGrading": "apps/api/test/activities.e2e.test.ts",
+        "learnerRenderer": "apps/web/components/activity-render.test.tsx",
+        "browser": "tests/e2e/specs/web.activities.spec.ts",
+        "sample": "docs/contracts/examples/components/average_balance.visual.json"
+      }
+    },
+    {
+      "name": "angle_explorer",
+      "handoffVersions": [1, 2],
+      "status": "implemented_with_limits",
+      "modes": ["display", "explore", "answer"],
+      "placements": ["topic_activity", "question_visual", "video_visual"],
+      "bindablePaths": ["/angle"],
+      "responseSpecTypes": ["numeric", "fraction", "single_choice", "multiple_choice", "ordering"],
+      "v1ExpectedAnswer": true,
+      "notImplemented": ["reflex angles (over 180°)"],
+      "evidence": {
+        "schemaAndMeaning": "apps/api/src/content/visual/visual.test.ts",
+        "serverGrading": "apps/api/test/activities.e2e.test.ts",
+        "learnerRenderer": "apps/web/components/activity-render.test.tsx",
+        "browser": "tests/e2e/specs/web.activities.spec.ts",
+        "sample": "docs/contracts/examples/components/angle_explorer.visual.json"
+      }
+    },
+    {
+      "name": "protractor",
+      "handoffVersions": [1, 2],
+      "status": "implemented",
+      "modes": ["display", "explore", "answer"],
+      "placements": ["topic_activity", "question_visual", "video_visual"],
+      "bindablePaths": ["/angle"],
+      "responseSpecTypes": ["numeric", "fraction", "single_choice", "multiple_choice", "ordering"],
+      "v1ExpectedAnswer": true,
+      "notImplemented": [],
+      "evidence": {
+        "schemaAndMeaning": "apps/api/src/content/visual/visual.test.ts",
+        "serverGrading": "apps/api/test/activities.e2e.test.ts",
+        "learnerRenderer": "apps/web/components/activity-render.test.tsx",
+        "browser": "tests/e2e/specs/web.activities.spec.ts",
+        "sample": "docs/contracts/examples/components/protractor.visual.json"
+      }
+    },
+    {
+      "name": "geometry_constructor",
+      "handoffVersions": [1, 2],
+      "status": "implemented_with_limits",
+      "modes": ["explore (graded: the learner sorts, matches or builds)"],
+      "placements": ["topic_activity", "question_visual", "video_visual"],
+      "bindablePaths": [
+        "/tolerance",
+        "/points/0/0",
+        "/points/0/1",
+        "/points/1/0",
+        "/points/1/1",
+        "/points/2/0",
+        "/points/2/1",
+        "/points/3/0",
+        "/points/3/1"
+      ],
+      "responseSpecTypes": ["geometry_construction"],
+      "v1ExpectedAnswer": false,
+      "notImplemented": [
+        "construction from conditions (for example any triangle with three given sides); the learner copies a given shape, checked by its invariants and area"
+      ],
+      "evidence": {
+        "schemaAndMeaning": "apps/api/src/content/visual/visual.test.ts",
+        "serverGrading": "apps/api/test/activities.e2e.test.ts",
+        "learnerRenderer": "apps/web/components/activity-render.test.tsx",
+        "browser": "tests/e2e/specs/web.activities.spec.ts",
+        "sample": "docs/contracts/examples/components/geometry_constructor.visual.json"
+      }
+    },
+    {
+      "name": "quadrilateral_explorer",
+      "handoffVersions": [1, 2],
+      "status": "implemented",
+      "modes": ["display", "explore"],
+      "placements": ["topic_activity", "question_visual", "video_visual"],
+      "bindablePaths": ["/base", "/height", "/offset", "/topBase"],
+      "responseSpecTypes": ["numeric", "fraction", "single_choice", "multiple_choice", "ordering"],
+      "v1ExpectedAnswer": false,
+      "notImplemented": [],
+      "evidence": {
+        "schemaAndMeaning": "apps/api/src/content/visual/visual.test.ts",
+        "serverGrading": "apps/api/test/activities.e2e.test.ts",
+        "learnerRenderer": "apps/web/components/activity-render.test.tsx",
+        "browser": "tests/e2e/specs/web.activities.spec.ts",
+        "sample": "docs/contracts/examples/components/quadrilateral_explorer.visual.json"
+      }
+    },
+    {
+      "name": "data_chart",
+      "handoffVersions": [2],
+      "status": "implemented",
+      "modes": ["display", "explore", "answer"],
+      "placements": ["topic_activity", "question_visual", "video_visual"],
+      "bindablePaths": [
+        "/categories/0/value",
+        "/categories/1/value",
+        "/categories/2/value",
+        "/categories/3/value",
+        "/categories/4/value",
+        "/categories/5/value",
+        "/categories/6/value",
+        "/categories/7/value",
+        "/categories/8/value",
+        "/categories/9/value",
+        "/categories/10/value",
+        "/categories/11/value"
+      ],
+      "responseSpecTypes": ["numeric", "fraction", "single_choice", "multiple_choice", "ordering"],
+      "v1ExpectedAnswer": false,
+      "notImplemented": [],
+      "evidence": {
+        "schemaAndMeaning": "apps/api/src/content/visual/extra-components.test.ts",
+        "serverGrading": "apps/api/test/activities.e2e.test.ts",
+        "learnerRenderer": "apps/web/components/activity-render.test.tsx",
+        "browser": "tests/e2e/specs/web.activities.spec.ts",
+        "sample": "docs/contracts/examples/components/data_chart.visual.json"
+      }
+    },
+    {
+      "name": "coordinate_plot",
+      "handoffVersions": [2],
+      "status": "implemented_with_limits",
+      "modes": ["display", "explore", "answer"],
+      "placements": ["topic_activity", "question_visual", "video_visual"],
+      "bindablePaths": [
+        "/points/0/x",
+        "/points/0/y",
+        "/points/1/x",
+        "/points/1/y",
+        "/points/2/x",
+        "/points/2/y",
+        "/points/3/x",
+        "/points/3/y",
+        "/points/4/x",
+        "/points/4/y",
+        "/points/5/x",
+        "/points/5/y",
+        "/points/6/x",
+        "/points/6/y",
+        "/points/7/x",
+        "/points/7/y",
+        "/points/8/x",
+        "/points/8/y",
+        "/points/9/x",
+        "/points/9/y"
+      ],
+      "responseSpecTypes": ["numeric", "fraction", "single_choice", "multiple_choice", "ordering"],
+      "v1ExpectedAnswer": false,
+      "notImplemented": ["graphs of functions"],
+      "evidence": {
+        "schemaAndMeaning": "apps/api/src/content/visual/extra-components.test.ts",
+        "serverGrading": "apps/api/test/activities.e2e.test.ts",
+        "learnerRenderer": "apps/web/components/activity-render.test.tsx",
+        "browser": "tests/e2e/specs/web.activities.spec.ts",
+        "sample": "docs/contracts/examples/components/coordinate_plot.visual.json"
+      }
+    },
+    {
+      "name": "angle_relationships",
+      "handoffVersions": [2],
+      "status": "implemented",
+      "modes": ["display", "explore", "answer"],
+      "placements": ["topic_activity", "question_visual", "video_visual"],
+      "bindablePaths": ["/angle"],
+      "responseSpecTypes": ["numeric", "fraction", "single_choice", "multiple_choice", "ordering"],
+      "v1ExpectedAnswer": false,
+      "notImplemented": [],
+      "evidence": {
+        "schemaAndMeaning": "apps/api/src/content/visual/extra-components.test.ts",
+        "serverGrading": "apps/api/test/activities.e2e.test.ts",
+        "learnerRenderer": "apps/web/components/activity-render.test.tsx",
+        "browser": "tests/e2e/specs/web.activities.spec.ts",
+        "sample": "docs/contracts/examples/components/angle_relationships.visual.json"
+      }
+    },
+    {
+      "name": "polygon_angles",
+      "handoffVersions": [2],
+      "status": "implemented",
+      "modes": ["display", "explore", "answer"],
+      "placements": ["topic_activity", "question_visual", "video_visual"],
+      "bindablePaths": [
+        "/sides",
+        "/knownAngles/0",
+        "/knownAngles/1",
+        "/knownAngles/2",
+        "/knownAngles/3",
+        "/knownAngles/4",
+        "/knownAngles/5",
+        "/knownAngles/6"
+      ],
+      "responseSpecTypes": ["numeric", "fraction", "single_choice", "multiple_choice", "ordering"],
+      "v1ExpectedAnswer": false,
+      "notImplemented": [],
+      "evidence": {
+        "schemaAndMeaning": "apps/api/src/content/visual/extra-components.test.ts",
+        "serverGrading": "apps/api/test/activities.e2e.test.ts",
+        "learnerRenderer": "apps/web/components/activity-render.test.tsx",
+        "browser": "tests/e2e/specs/web.activities.spec.ts",
+        "sample": "docs/contracts/examples/components/polygon_angles.visual.json"
+      }
+    },
+    {
+      "name": "unit_conversion",
+      "handoffVersions": [2],
+      "status": "implemented_with_limits",
+      "modes": ["display", "explore", "answer"],
+      "placements": ["topic_activity", "question_visual", "video_visual"],
+      "bindablePaths": ["/value"],
+      "responseSpecTypes": ["numeric", "fraction", "single_choice", "multiple_choice", "ordering"],
+      "v1ExpectedAnswer": false,
+      "notImplemented": ["area and volume units (cm², cm³, dm³); capacity is ml and l only"],
+      "evidence": {
+        "schemaAndMeaning": "apps/api/src/content/visual/extra-components.test.ts",
+        "serverGrading": "apps/api/test/activities.e2e.test.ts",
+        "learnerRenderer": "apps/web/components/activity-render.test.tsx",
+        "browser": "tests/e2e/specs/web.activities.spec.ts",
+        "sample": "docs/contracts/examples/components/unit_conversion.visual.json"
+      }
+    },
+    {
+      "name": "rate_table",
+      "handoffVersions": [2],
+      "status": "implemented",
+      "modes": ["display", "explore", "answer"],
+      "placements": ["topic_activity", "question_visual", "video_visual"],
+      "bindablePaths": [
+        "/rows/0/quantity",
+        "/rows/0/total",
+        "/rows/1/quantity",
+        "/rows/1/total",
+        "/rows/2/quantity",
+        "/rows/2/total",
+        "/rows/3/quantity",
+        "/rows/3/total",
+        "/rows/4/quantity",
+        "/rows/4/total",
+        "/rows/5/quantity",
+        "/rows/5/total"
+      ],
+      "responseSpecTypes": ["numeric", "fraction", "single_choice", "multiple_choice", "ordering"],
+      "v1ExpectedAnswer": false,
+      "notImplemented": [],
+      "evidence": {
+        "schemaAndMeaning": "apps/api/src/content/visual/extra-components.test.ts",
+        "serverGrading": "apps/api/test/activities.e2e.test.ts",
+        "learnerRenderer": "apps/web/components/activity-render.test.tsx",
+        "browser": "tests/e2e/specs/web.activities.spec.ts",
+        "sample": "docs/contracts/examples/components/rate_table.visual.json"
+      }
+    },
+    {
+      "name": "liquid_volume",
+      "handoffVersions": [2],
+      "status": "implemented",
+      "modes": ["display", "explore", "answer"],
+      "placements": ["topic_activity", "question_visual", "video_visual"],
+      "bindablePaths": ["/capacity", "/filled", "/ticks"],
+      "responseSpecTypes": ["numeric", "fraction", "single_choice", "multiple_choice", "ordering"],
+      "v1ExpectedAnswer": false,
+      "notImplemented": [],
+      "evidence": {
+        "schemaAndMeaning": "apps/api/src/content/visual/extra-components.test.ts",
+        "serverGrading": "apps/api/test/activities.e2e.test.ts",
+        "learnerRenderer": "apps/web/components/activity-render.test.tsx",
+        "browser": "tests/e2e/specs/web.activities.spec.ts",
+        "sample": "docs/contracts/examples/components/liquid_volume.visual.json"
+      }
+    }
+  ]
+}

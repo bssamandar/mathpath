@@ -1,0 +1,24 @@
+{
+  "handoffVersion": 1,
+  "trackSlug": "school-maths",
+  "courseSlug": "grade-5",
+  "chapterSlug": "components-demo",
+  "assets": [
+    {
+      "externalRef": "demo-fraction-model",
+      "topicSlug": "demo-topic",
+      "component": "fraction_model",
+      "placement": "topic_activity",
+      "prompt": {
+        "uz-Latn": "Savol matni.",
+        "ru": "Текст задания."
+      },
+      "config": {
+        "shape": "circle",
+        "parts": 8,
+        "target": [3, 8]
+      },
+      "mode": "explore"
+    }
+  ]
+}

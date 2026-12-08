@@ -1,0 +1,156 @@
+{
+  "handoffVersion": 2,
+  "trackSlug": "school-maths",
+  "courseSlug": "grade-5",
+  "chapterSlug": "natural-numbers",
+  "assets": [
+    {
+      "externalRef": "g5-numbers-to-one-million-visual-001",
+      "topicSlug": "numbers-to-one-million",
+      "component": "place_value",
+      "placement": "topic_activity",
+      "mode": "answer",
+      "prompt": {
+        "uz-Latn": "Xona birliklari jadvalidagi sonni raqamlar bilan yozing.",
+        "ru": "Запишите цифрами число из таблицы разрядов."
+      },
+      "config": {
+        "number": 305020,
+        "showExpanded": true
+      },
+      "variables": {
+        "a": {
+          "int": [1, 9]
+        },
+        "b": {
+          "int": [0, 9]
+        },
+        "c": {
+          "int": [1, 9]
+        }
+      },
+      "bindings": [
+        {
+          "path": "/number",
+          "expr": "a * 100000 + b * 1000 + c * 10"
+        }
+      ],
+      "responseSpec": {
+        "type": "numeric",
+        "expr": "a * 100000 + b * 1000 + c * 10"
+      }
+    },
+    {
+      "externalRef": "g5-numbers-to-one-million-visual-002",
+      "topicSlug": "numbers-to-one-million",
+      "component": "place_value",
+      "placement": "question_visual",
+      "mode": "display",
+      "questionRef": "g5-numbers-to-one-million-q-001",
+      "prompt": {
+        "uz-Latn": "Xona birliklari jadvali",
+        "ru": "Таблица разрядов"
+      },
+      "config": {
+        "number": 305020,
+        "showExpanded": false
+      },
+      "bindings": [
+        {
+          "path": "/number",
+          "expr": "th * 1000 + u"
+        }
+      ]
+    },
+    {
+      "externalRef": "g5-numbers-to-one-million-visual-003",
+      "topicSlug": "numbers-to-one-million",
+      "component": "data_chart",
+      "placement": "topic_activity",
+      "mode": "answer",
+      "prompt": {
+        "uz-Latn": "Qaysi shaharda aholi eng ko'p? Uning aholisini yozing (ming kishi).",
+        "ru": "В каком городе больше всего жителей? Запишите их число (тыс. человек)."
+      },
+      "config": {
+        "chart": "bar",
+        "categories": [
+          {
+            "label": {
+              "uz-Latn": "Samarqand",
+              "ru": "Самарканд"
+            },
+            "value": 580
+          },
+          {
+            "label": {
+              "uz-Latn": "Buxoro",
+              "ru": "Бухара"
+            },
+            "value": 290
+          },
+          {
+            "label": {
+              "uz-Latn": "Namangan",
+              "ru": "Наманган"
+            },
+            "value": 680
+          }
+        ],
+        "ask": {
+          "type": "max"
+        }
+      },
+      "expectedAnswer": {
+        "value": 680
+      }
+    },
+    {
+      "externalRef": "g5-numbers-to-one-million-visual-004",
+      "topicSlug": "numbers-to-one-million",
+      "component": "place_value",
+      "placement": "topic_activity",
+      "mode": "answer",
+      "prompt": {
+        "uz-Latn": "{n} sonidagi yuz mingliklar xonasidagi raqamni tanlang.",
+        "ru": "Выберите цифру разряда сотен тысяч в числе {n}."
+      },
+      "config": {
+        "number": 305020,
+        "showExpanded": false
+      },
+      "variables": {
+        "n": {
+          "int": [100000, 999999]
+        }
+      },
+      "bindings": [
+        {
+          "path": "/number",
+          "expr": "n"
+        }
+      ],
+      "responseSpec": {
+        "type": "single_choice",
+        "options": [
+          {
+            "id": "hundred-thousands",
+            "text": {
+              "uz-Latn": "{floor(n / 100000)}",
+              "ru": "{floor(n / 100000)}"
+            },
+            "correct": true
+          },
+          {
+            "id": "thousands",
+            "text": {
+              "uz-Latn": "{mod(floor(n / 1000), 10)}",
+              "ru": "{mod(floor(n / 1000), 10)}"
+            },
+            "correct": false
+          }
+        ]
+      }
+    }
+  ]
+}

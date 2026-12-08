@@ -1,0 +1,29 @@
+{
+  "handoffVersion": 1,
+  "trackSlug": "school-maths",
+  "courseSlug": "grade-5",
+  "chapterSlug": "components-demo",
+  "assets": [
+    {
+      "externalRef": "demo-cube-volume",
+      "topicSlug": "demo-topic",
+      "component": "cube_volume",
+      "placement": "topic_activity",
+      "prompt": {
+        "uz-Latn": "Savol matni.",
+        "ru": "Текст задания."
+      },
+      "config": {
+        "length": 4,
+        "width": 3,
+        "height": 2,
+        "unit": "cm"
+      },
+      "mode": "answer",
+      "expectedAnswer": {
+        "value": 24,
+        "unit": "cm3"
+      }
+    }
+  ]
+}

@@ -1,0 +1,165 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "assetsIndexVersion": {
+      "type": "number",
+      "const": 1
+    },
+    "trackSlug": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 80,
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+    },
+    "courseSlug": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 80,
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+    },
+    "chapterSlug": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 80,
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+    },
+    "assets": {
+      "minItems": 1,
+      "maxItems": 300,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "assetRef": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 80,
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+          },
+          "fileName": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,98}$"
+          },
+          "contentType": {
+            "type": "string",
+            "enum": ["image/svg+xml", "image/png", "image/jpeg", "image/webp", "video/mp4"]
+          },
+          "sizeBytes": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "alt": {
+            "type": "object",
+            "properties": {
+              "uz-Latn": {
+                "type": "string",
+                "minLength": 3,
+                "maxLength": 300
+              },
+              "ru": {
+                "type": "string",
+                "minLength": 3,
+                "maxLength": 300
+              }
+            },
+            "required": ["uz-Latn", "ru"],
+            "additionalProperties": false
+          },
+          "caption": {
+            "type": "object",
+            "properties": {
+              "uz-Latn": {
+                "type": "string",
+                "minLength": 3,
+                "maxLength": 300
+              },
+              "ru": {
+                "type": "string",
+                "minLength": 3,
+                "maxLength": 300
+              }
+            },
+            "additionalProperties": false
+          },
+          "links": {
+            "minItems": 1,
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "const": "topic"
+                    },
+                    "topicSlug": {
+                      "type": "string",
+                      "minLength": 3,
+                      "maxLength": 80,
+                      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                    }
+                  },
+                  "required": ["type", "topicSlug"],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "const": "question"
+                    },
+                    "questionRef": {
+                      "type": "string",
+                      "minLength": 3,
+                      "maxLength": 80,
+                      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                    }
+                  },
+                  "required": ["type", "questionRef"],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "const": "video_scene"
+                    },
+                    "videoAssetRef": {
+                      "type": "string",
+                      "minLength": 3,
+                      "maxLength": 80,
+                      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                    },
+                    "sceneStartSecond": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 36000
+                    }
+                  },
+                  "required": ["type", "videoAssetRef", "sceneStartSecond"],
+                  "additionalProperties": false
+                }
+              ]
+            }
+          }
+        },
+        "required": ["assetRef", "fileName", "contentType", "sizeBytes", "sha256", "alt", "links"],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": ["assetsIndexVersion", "trackSlug", "courseSlug", "chapterSlug", "assets"],
+  "additionalProperties": false,
+  "title": "MathPath assets index, version 1",
+  "description": "Pictures and videos of a chapter with their hashes and links. Shape only. Run `node dist/cli/import-content.js --check` for the checks a schema cannot express."
+}

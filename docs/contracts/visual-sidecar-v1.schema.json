@@ -1,0 +1,2273 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "handoffVersion": {
+      "type": "number",
+      "const": 1
+    },
+    "trackSlug": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+    },
+    "courseSlug": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+    },
+    "chapterSlug": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+    },
+    "assets": {
+      "minItems": 1,
+      "maxItems": 500,
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "externalRef": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "topicSlug": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "placement": {
+                "type": "string",
+                "enum": ["topic_activity", "question_visual", "video_visual"]
+              },
+              "questionRef": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "sceneStartSecond": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "prompt": {
+                "type": "object",
+                "properties": {
+                  "uz-Latn": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  },
+                  "ru": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  }
+                },
+                "required": ["uz-Latn", "ru"],
+                "additionalProperties": false
+              },
+              "mode": {
+                "type": "string",
+                "enum": ["explore", "answer", "display"]
+              },
+              "expectedAnswer": {
+                "type": "object",
+                "properties": {
+                  "value": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "minimum": -1000000,
+                        "maximum": 1000000
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ]
+                  },
+                  "unit": {
+                    "type": "string",
+                    "maxLength": 20
+                  }
+                },
+                "required": ["value"],
+                "additionalProperties": false
+              },
+              "notes": {
+                "type": "string",
+                "maxLength": 2000
+              },
+              "component": {
+                "type": "string",
+                "const": "place_value"
+              },
+              "config": {
+                "type": "object",
+                "properties": {
+                  "number": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 10000000
+                  },
+                  "showExpanded": {
+                    "type": "boolean"
+                  }
+                },
+                "required": ["number", "showExpanded"],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "externalRef",
+              "topicSlug",
+              "placement",
+              "prompt",
+              "mode",
+              "component",
+              "config"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "externalRef": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "topicSlug": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "placement": {
+                "type": "string",
+                "enum": ["topic_activity", "question_visual", "video_visual"]
+              },
+              "questionRef": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "sceneStartSecond": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "prompt": {
+                "type": "object",
+                "properties": {
+                  "uz-Latn": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  },
+                  "ru": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  }
+                },
+                "required": ["uz-Latn", "ru"],
+                "additionalProperties": false
+              },
+              "mode": {
+                "type": "string",
+                "enum": ["explore", "answer", "display"]
+              },
+              "expectedAnswer": {
+                "type": "object",
+                "properties": {
+                  "value": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "minimum": -1000000,
+                        "maximum": 1000000
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ]
+                  },
+                  "unit": {
+                    "type": "string",
+                    "maxLength": 20
+                  }
+                },
+                "required": ["value"],
+                "additionalProperties": false
+              },
+              "notes": {
+                "type": "string",
+                "maxLength": 2000
+              },
+              "component": {
+                "type": "string",
+                "const": "number_line"
+              },
+              "config": {
+                "type": "object",
+                "properties": {
+                  "min": {
+                    "type": "number",
+                    "minimum": -1000000,
+                    "maximum": 1000000
+                  },
+                  "max": {
+                    "type": "number",
+                    "minimum": -1000000,
+                    "maximum": 1000000
+                  },
+                  "ticks": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100
+                  },
+                  "target": {
+                    "type": "number",
+                    "minimum": -1000000,
+                    "maximum": 1000000
+                  }
+                },
+                "required": ["min", "max", "ticks"],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "externalRef",
+              "topicSlug",
+              "placement",
+              "prompt",
+              "mode",
+              "component",
+              "config"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "externalRef": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "topicSlug": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "placement": {
+                "type": "string",
+                "enum": ["topic_activity", "question_visual", "video_visual"]
+              },
+              "questionRef": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "sceneStartSecond": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "prompt": {
+                "type": "object",
+                "properties": {
+                  "uz-Latn": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  },
+                  "ru": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  }
+                },
+                "required": ["uz-Latn", "ru"],
+                "additionalProperties": false
+              },
+              "mode": {
+                "type": "string",
+                "enum": ["explore", "answer", "display"]
+              },
+              "expectedAnswer": {
+                "type": "object",
+                "properties": {
+                  "value": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "minimum": -1000000,
+                        "maximum": 1000000
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ]
+                  },
+                  "unit": {
+                    "type": "string",
+                    "maxLength": 20
+                  }
+                },
+                "required": ["value"],
+                "additionalProperties": false
+              },
+              "notes": {
+                "type": "string",
+                "maxLength": 2000
+              },
+              "component": {
+                "type": "string",
+                "const": "fraction_model"
+              },
+              "config": {
+                "type": "object",
+                "properties": {
+                  "shape": {
+                    "type": "string",
+                    "enum": ["circle", "bar"]
+                  },
+                  "parts": {
+                    "type": "integer",
+                    "minimum": 2,
+                    "maximum": 100
+                  },
+                  "target": {
+                    "type": "array",
+                    "prefixItems": [
+                      {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9007199254740991
+                      }
+                    ],
+                    "items": false,
+                    "minItems": 2,
+                    "maxItems": 2
+                  }
+                },
+                "required": ["shape", "parts", "target"],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "externalRef",
+              "topicSlug",
+              "placement",
+              "prompt",
+              "mode",
+              "component",
+              "config"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "externalRef": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "topicSlug": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "placement": {
+                "type": "string",
+                "enum": ["topic_activity", "question_visual", "video_visual"]
+              },
+              "questionRef": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "sceneStartSecond": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "prompt": {
+                "type": "object",
+                "properties": {
+                  "uz-Latn": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  },
+                  "ru": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  }
+                },
+                "required": ["uz-Latn", "ru"],
+                "additionalProperties": false
+              },
+              "mode": {
+                "type": "string",
+                "enum": ["explore", "answer", "display"]
+              },
+              "expectedAnswer": {
+                "type": "object",
+                "properties": {
+                  "value": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "minimum": -1000000,
+                        "maximum": 1000000
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ]
+                  },
+                  "unit": {
+                    "type": "string",
+                    "maxLength": 20
+                  }
+                },
+                "required": ["value"],
+                "additionalProperties": false
+              },
+              "notes": {
+                "type": "string",
+                "maxLength": 2000
+              },
+              "component": {
+                "type": "string",
+                "const": "fraction_operation"
+              },
+              "config": {
+                "type": "object",
+                "properties": {
+                  "a": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 1000000
+                  },
+                  "b": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 1000000
+                  },
+                  "c": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 1000000
+                  },
+                  "d": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 1000000
+                  },
+                  "operation": {
+                    "type": "string",
+                    "enum": ["add", "subtract", "multiply", "divide"]
+                  }
+                },
+                "required": ["a", "b", "c", "d", "operation"],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "externalRef",
+              "topicSlug",
+              "placement",
+              "prompt",
+              "mode",
+              "component",
+              "config"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "externalRef": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "topicSlug": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "placement": {
+                "type": "string",
+                "enum": ["topic_activity", "question_visual", "video_visual"]
+              },
+              "questionRef": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "sceneStartSecond": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "prompt": {
+                "type": "object",
+                "properties": {
+                  "uz-Latn": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  },
+                  "ru": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  }
+                },
+                "required": ["uz-Latn", "ru"],
+                "additionalProperties": false
+              },
+              "mode": {
+                "type": "string",
+                "enum": ["explore", "answer", "display"]
+              },
+              "expectedAnswer": {
+                "type": "object",
+                "properties": {
+                  "value": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "minimum": -1000000,
+                        "maximum": 1000000
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ]
+                  },
+                  "unit": {
+                    "type": "string",
+                    "maxLength": 20
+                  }
+                },
+                "required": ["value"],
+                "additionalProperties": false
+              },
+              "notes": {
+                "type": "string",
+                "maxLength": 2000
+              },
+              "component": {
+                "type": "string",
+                "const": "decimal_grid"
+              },
+              "config": {
+                "type": "object",
+                "properties": {
+                  "filled": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "parts": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "const": 10
+                      },
+                      {
+                        "type": "number",
+                        "const": 100
+                      },
+                      {
+                        "type": "number",
+                        "const": 1000
+                      }
+                    ]
+                  }
+                },
+                "required": ["filled", "parts"],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "externalRef",
+              "topicSlug",
+              "placement",
+              "prompt",
+              "mode",
+              "component",
+              "config"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "externalRef": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "topicSlug": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "placement": {
+                "type": "string",
+                "enum": ["topic_activity", "question_visual", "video_visual"]
+              },
+              "questionRef": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "sceneStartSecond": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "prompt": {
+                "type": "object",
+                "properties": {
+                  "uz-Latn": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  },
+                  "ru": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  }
+                },
+                "required": ["uz-Latn", "ru"],
+                "additionalProperties": false
+              },
+              "mode": {
+                "type": "string",
+                "enum": ["explore", "answer", "display"]
+              },
+              "expectedAnswer": {
+                "type": "object",
+                "properties": {
+                  "value": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "minimum": -1000000,
+                        "maximum": 1000000
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ]
+                  },
+                  "unit": {
+                    "type": "string",
+                    "maxLength": 20
+                  }
+                },
+                "required": ["value"],
+                "additionalProperties": false
+              },
+              "notes": {
+                "type": "string",
+                "maxLength": 2000
+              },
+              "component": {
+                "type": "string",
+                "const": "step_solver"
+              },
+              "config": {
+                "type": "object",
+                "properties": {
+                  "expression": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 300
+                  }
+                },
+                "required": ["expression"],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "externalRef",
+              "topicSlug",
+              "placement",
+              "prompt",
+              "mode",
+              "component",
+              "config"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "externalRef": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "topicSlug": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "placement": {
+                "type": "string",
+                "enum": ["topic_activity", "question_visual", "video_visual"]
+              },
+              "questionRef": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "sceneStartSecond": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "prompt": {
+                "type": "object",
+                "properties": {
+                  "uz-Latn": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  },
+                  "ru": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  }
+                },
+                "required": ["uz-Latn", "ru"],
+                "additionalProperties": false
+              },
+              "mode": {
+                "type": "string",
+                "enum": ["explore", "answer", "display"]
+              },
+              "expectedAnswer": {
+                "type": "object",
+                "properties": {
+                  "value": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "minimum": -1000000,
+                        "maximum": 1000000
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ]
+                  },
+                  "unit": {
+                    "type": "string",
+                    "maxLength": 20
+                  }
+                },
+                "required": ["value"],
+                "additionalProperties": false
+              },
+              "notes": {
+                "type": "string",
+                "maxLength": 2000
+              },
+              "component": {
+                "type": "string",
+                "const": "drag_drop"
+              },
+              "config": {
+                "type": "object",
+                "properties": {
+                  "items": {
+                    "minItems": 1,
+                    "maxItems": 20,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                        },
+                        "text": {
+                          "type": "object",
+                          "properties": {
+                            "uz-Latn": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 2000
+                            },
+                            "ru": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 2000
+                            }
+                          },
+                          "required": ["uz-Latn", "ru"],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": ["id", "text"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "targets": {
+                    "minItems": 1,
+                    "maxItems": 20,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                        },
+                        "text": {
+                          "type": "object",
+                          "properties": {
+                            "uz-Latn": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 2000
+                            },
+                            "ru": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 2000
+                            }
+                          },
+                          "required": ["uz-Latn", "ru"],
+                          "additionalProperties": false
+                        },
+                        "itemIds": {
+                          "minItems": 1,
+                          "maxItems": 20,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                          }
+                        }
+                      },
+                      "required": ["id", "text", "itemIds"],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": ["items", "targets"],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "externalRef",
+              "topicSlug",
+              "placement",
+              "prompt",
+              "mode",
+              "component",
+              "config"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "externalRef": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "topicSlug": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "placement": {
+                "type": "string",
+                "enum": ["topic_activity", "question_visual", "video_visual"]
+              },
+              "questionRef": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "sceneStartSecond": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "prompt": {
+                "type": "object",
+                "properties": {
+                  "uz-Latn": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  },
+                  "ru": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  }
+                },
+                "required": ["uz-Latn", "ru"],
+                "additionalProperties": false
+              },
+              "mode": {
+                "type": "string",
+                "enum": ["explore", "answer", "display"]
+              },
+              "expectedAnswer": {
+                "type": "object",
+                "properties": {
+                  "value": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "minimum": -1000000,
+                        "maximum": 1000000
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ]
+                  },
+                  "unit": {
+                    "type": "string",
+                    "maxLength": 20
+                  }
+                },
+                "required": ["value"],
+                "additionalProperties": false
+              },
+              "notes": {
+                "type": "string",
+                "maxLength": 2000
+              },
+              "component": {
+                "type": "string",
+                "const": "matching_pairs"
+              },
+              "config": {
+                "type": "object",
+                "properties": {
+                  "pairs": {
+                    "minItems": 2,
+                    "maxItems": 10,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "left": {
+                          "type": "object",
+                          "properties": {
+                            "uz-Latn": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 2000
+                            },
+                            "ru": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 2000
+                            }
+                          },
+                          "required": ["uz-Latn", "ru"],
+                          "additionalProperties": false
+                        },
+                        "right": {
+                          "type": "object",
+                          "properties": {
+                            "uz-Latn": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 2000
+                            },
+                            "ru": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 2000
+                            }
+                          },
+                          "required": ["uz-Latn", "ru"],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": ["left", "right"],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": ["pairs"],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "externalRef",
+              "topicSlug",
+              "placement",
+              "prompt",
+              "mode",
+              "component",
+              "config"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "externalRef": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "topicSlug": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "placement": {
+                "type": "string",
+                "enum": ["topic_activity", "question_visual", "video_visual"]
+              },
+              "questionRef": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "sceneStartSecond": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "prompt": {
+                "type": "object",
+                "properties": {
+                  "uz-Latn": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  },
+                  "ru": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  }
+                },
+                "required": ["uz-Latn", "ru"],
+                "additionalProperties": false
+              },
+              "mode": {
+                "type": "string",
+                "enum": ["explore", "answer", "display"]
+              },
+              "expectedAnswer": {
+                "type": "object",
+                "properties": {
+                  "value": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "minimum": -1000000,
+                        "maximum": 1000000
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ]
+                  },
+                  "unit": {
+                    "type": "string",
+                    "maxLength": 20
+                  }
+                },
+                "required": ["value"],
+                "additionalProperties": false
+              },
+              "notes": {
+                "type": "string",
+                "maxLength": 2000
+              },
+              "component": {
+                "type": "string",
+                "const": "triangle_area"
+              },
+              "config": {
+                "type": "object",
+                "properties": {
+                  "base": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "maximum": 1000000
+                  },
+                  "height": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "maximum": 1000000
+                  },
+                  "apexOffset": {
+                    "type": "number",
+                    "minimum": -1000000,
+                    "maximum": 1000000
+                  },
+                  "showGrid": {
+                    "type": "boolean"
+                  },
+                  "showAltitude": {
+                    "type": "boolean"
+                  },
+                  "unit": {
+                    "type": "string",
+                    "enum": ["cm", "m"]
+                  }
+                },
+                "required": ["base", "height", "apexOffset", "showGrid", "showAltitude", "unit"],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "externalRef",
+              "topicSlug",
+              "placement",
+              "prompt",
+              "mode",
+              "component",
+              "config"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "externalRef": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "topicSlug": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "placement": {
+                "type": "string",
+                "enum": ["topic_activity", "question_visual", "video_visual"]
+              },
+              "questionRef": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "sceneStartSecond": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "prompt": {
+                "type": "object",
+                "properties": {
+                  "uz-Latn": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  },
+                  "ru": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  }
+                },
+                "required": ["uz-Latn", "ru"],
+                "additionalProperties": false
+              },
+              "mode": {
+                "type": "string",
+                "enum": ["explore", "answer", "display"]
+              },
+              "expectedAnswer": {
+                "type": "object",
+                "properties": {
+                  "value": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "minimum": -1000000,
+                        "maximum": 1000000
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ]
+                  },
+                  "unit": {
+                    "type": "string",
+                    "maxLength": 20
+                  }
+                },
+                "required": ["value"],
+                "additionalProperties": false
+              },
+              "notes": {
+                "type": "string",
+                "maxLength": 2000
+              },
+              "component": {
+                "type": "string",
+                "const": "composite_area"
+              },
+              "config": {
+                "type": "object",
+                "properties": {
+                  "rectangleWidth": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "maximum": 1000000
+                  },
+                  "rectangleHeight": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "maximum": 1000000
+                  },
+                  "triangleHeight": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "maximum": 1000000
+                  },
+                  "layout": {
+                    "type": "string",
+                    "enum": ["attached", "cutout"]
+                  },
+                  "unit": {
+                    "type": "string",
+                    "enum": ["cm", "m"]
+                  }
+                },
+                "required": [
+                  "rectangleWidth",
+                  "rectangleHeight",
+                  "triangleHeight",
+                  "layout",
+                  "unit"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "externalRef",
+              "topicSlug",
+              "placement",
+              "prompt",
+              "mode",
+              "component",
+              "config"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "externalRef": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "topicSlug": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "placement": {
+                "type": "string",
+                "enum": ["topic_activity", "question_visual", "video_visual"]
+              },
+              "questionRef": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "sceneStartSecond": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "prompt": {
+                "type": "object",
+                "properties": {
+                  "uz-Latn": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  },
+                  "ru": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  }
+                },
+                "required": ["uz-Latn", "ru"],
+                "additionalProperties": false
+              },
+              "mode": {
+                "type": "string",
+                "enum": ["explore", "answer", "display"]
+              },
+              "expectedAnswer": {
+                "type": "object",
+                "properties": {
+                  "value": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "minimum": -1000000,
+                        "maximum": 1000000
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ]
+                  },
+                  "unit": {
+                    "type": "string",
+                    "maxLength": 20
+                  }
+                },
+                "required": ["value"],
+                "additionalProperties": false
+              },
+              "notes": {
+                "type": "string",
+                "maxLength": 2000
+              },
+              "component": {
+                "type": "string",
+                "const": "cube_volume"
+              },
+              "config": {
+                "type": "object",
+                "properties": {
+                  "length": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 10
+                  },
+                  "width": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 10
+                  },
+                  "height": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 10
+                  },
+                  "unit": {
+                    "type": "string",
+                    "enum": ["cm", "m"]
+                  }
+                },
+                "required": ["length", "width", "height", "unit"],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "externalRef",
+              "topicSlug",
+              "placement",
+              "prompt",
+              "mode",
+              "component",
+              "config"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "externalRef": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "topicSlug": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "placement": {
+                "type": "string",
+                "enum": ["topic_activity", "question_visual", "video_visual"]
+              },
+              "questionRef": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "sceneStartSecond": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "prompt": {
+                "type": "object",
+                "properties": {
+                  "uz-Latn": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  },
+                  "ru": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  }
+                },
+                "required": ["uz-Latn", "ru"],
+                "additionalProperties": false
+              },
+              "mode": {
+                "type": "string",
+                "enum": ["explore", "answer", "display"]
+              },
+              "expectedAnswer": {
+                "type": "object",
+                "properties": {
+                  "value": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "minimum": -1000000,
+                        "maximum": 1000000
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ]
+                  },
+                  "unit": {
+                    "type": "string",
+                    "maxLength": 20
+                  }
+                },
+                "required": ["value"],
+                "additionalProperties": false
+              },
+              "notes": {
+                "type": "string",
+                "maxLength": 2000
+              },
+              "component": {
+                "type": "string",
+                "const": "geometry_3d"
+              },
+              "config": {
+                "type": "object",
+                "properties": {
+                  "cubes": {
+                    "minItems": 1,
+                    "maxItems": 100,
+                    "type": "array",
+                    "items": {
+                      "type": "array",
+                      "prefixItems": [
+                        {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9
+                        },
+                        {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9
+                        },
+                        {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9
+                        }
+                      ],
+                      "items": false,
+                      "minItems": 3,
+                      "maxItems": 3
+                    }
+                  },
+                  "view": {
+                    "type": "string",
+                    "enum": ["isometric", "front", "top", "side"]
+                  }
+                },
+                "required": ["cubes", "view"],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "externalRef",
+              "topicSlug",
+              "placement",
+              "prompt",
+              "mode",
+              "component",
+              "config"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "externalRef": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "topicSlug": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "placement": {
+                "type": "string",
+                "enum": ["topic_activity", "question_visual", "video_visual"]
+              },
+              "questionRef": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "sceneStartSecond": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "prompt": {
+                "type": "object",
+                "properties": {
+                  "uz-Latn": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  },
+                  "ru": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  }
+                },
+                "required": ["uz-Latn", "ru"],
+                "additionalProperties": false
+              },
+              "mode": {
+                "type": "string",
+                "enum": ["explore", "answer", "display"]
+              },
+              "expectedAnswer": {
+                "type": "object",
+                "properties": {
+                  "value": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "minimum": -1000000,
+                        "maximum": 1000000
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ]
+                  },
+                  "unit": {
+                    "type": "string",
+                    "maxLength": 20
+                  }
+                },
+                "required": ["value"],
+                "additionalProperties": false
+              },
+              "notes": {
+                "type": "string",
+                "maxLength": 2000
+              },
+              "component": {
+                "type": "string",
+                "const": "ratio_bar"
+              },
+              "config": {
+                "type": "object",
+                "properties": {
+                  "parts": {
+                    "minItems": 2,
+                    "maxItems": 3,
+                    "type": "array",
+                    "items": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 1000000
+                    }
+                  },
+                  "unitValue": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "maximum": 1000000
+                  }
+                },
+                "required": ["parts", "unitValue"],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "externalRef",
+              "topicSlug",
+              "placement",
+              "prompt",
+              "mode",
+              "component",
+              "config"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "externalRef": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "topicSlug": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "placement": {
+                "type": "string",
+                "enum": ["topic_activity", "question_visual", "video_visual"]
+              },
+              "questionRef": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "sceneStartSecond": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "prompt": {
+                "type": "object",
+                "properties": {
+                  "uz-Latn": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  },
+                  "ru": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  }
+                },
+                "required": ["uz-Latn", "ru"],
+                "additionalProperties": false
+              },
+              "mode": {
+                "type": "string",
+                "enum": ["explore", "answer", "display"]
+              },
+              "expectedAnswer": {
+                "type": "object",
+                "properties": {
+                  "value": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "minimum": -1000000,
+                        "maximum": 1000000
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ]
+                  },
+                  "unit": {
+                    "type": "string",
+                    "maxLength": 20
+                  }
+                },
+                "required": ["value"],
+                "additionalProperties": false
+              },
+              "notes": {
+                "type": "string",
+                "maxLength": 2000
+              },
+              "component": {
+                "type": "string",
+                "const": "percentage_grid"
+              },
+              "config": {
+                "type": "object",
+                "properties": {
+                  "percent": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 100
+                  }
+                },
+                "required": ["percent"],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "externalRef",
+              "topicSlug",
+              "placement",
+              "prompt",
+              "mode",
+              "component",
+              "config"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "externalRef": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "topicSlug": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "placement": {
+                "type": "string",
+                "enum": ["topic_activity", "question_visual", "video_visual"]
+              },
+              "questionRef": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "sceneStartSecond": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "prompt": {
+                "type": "object",
+                "properties": {
+                  "uz-Latn": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  },
+                  "ru": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  }
+                },
+                "required": ["uz-Latn", "ru"],
+                "additionalProperties": false
+              },
+              "mode": {
+                "type": "string",
+                "enum": ["explore", "answer", "display"]
+              },
+              "expectedAnswer": {
+                "type": "object",
+                "properties": {
+                  "value": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "minimum": -1000000,
+                        "maximum": 1000000
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ]
+                  },
+                  "unit": {
+                    "type": "string",
+                    "maxLength": 20
+                  }
+                },
+                "required": ["value"],
+                "additionalProperties": false
+              },
+              "notes": {
+                "type": "string",
+                "maxLength": 2000
+              },
+              "component": {
+                "type": "string",
+                "const": "average_balance"
+              },
+              "config": {
+                "type": "object",
+                "properties": {
+                  "values": {
+                    "minItems": 2,
+                    "maxItems": 12,
+                    "type": "array",
+                    "items": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1000000
+                    }
+                  }
+                },
+                "required": ["values"],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "externalRef",
+              "topicSlug",
+              "placement",
+              "prompt",
+              "mode",
+              "component",
+              "config"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "externalRef": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "topicSlug": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "placement": {
+                "type": "string",
+                "enum": ["topic_activity", "question_visual", "video_visual"]
+              },
+              "questionRef": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "sceneStartSecond": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "prompt": {
+                "type": "object",
+                "properties": {
+                  "uz-Latn": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  },
+                  "ru": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  }
+                },
+                "required": ["uz-Latn", "ru"],
+                "additionalProperties": false
+              },
+              "mode": {
+                "type": "string",
+                "enum": ["explore", "answer", "display"]
+              },
+              "expectedAnswer": {
+                "type": "object",
+                "properties": {
+                  "value": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "minimum": -1000000,
+                        "maximum": 1000000
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ]
+                  },
+                  "unit": {
+                    "type": "string",
+                    "maxLength": 20
+                  }
+                },
+                "required": ["value"],
+                "additionalProperties": false
+              },
+              "notes": {
+                "type": "string",
+                "maxLength": 2000
+              },
+              "component": {
+                "type": "string",
+                "const": "angle_explorer"
+              },
+              "config": {
+                "type": "object",
+                "properties": {
+                  "angle": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 180
+                  },
+                  "showMeasure": {
+                    "type": "boolean"
+                  }
+                },
+                "required": ["angle", "showMeasure"],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "externalRef",
+              "topicSlug",
+              "placement",
+              "prompt",
+              "mode",
+              "component",
+              "config"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "externalRef": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "topicSlug": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "placement": {
+                "type": "string",
+                "enum": ["topic_activity", "question_visual", "video_visual"]
+              },
+              "questionRef": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "sceneStartSecond": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "prompt": {
+                "type": "object",
+                "properties": {
+                  "uz-Latn": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  },
+                  "ru": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  }
+                },
+                "required": ["uz-Latn", "ru"],
+                "additionalProperties": false
+              },
+              "mode": {
+                "type": "string",
+                "enum": ["explore", "answer", "display"]
+              },
+              "expectedAnswer": {
+                "type": "object",
+                "properties": {
+                  "value": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "minimum": -1000000,
+                        "maximum": 1000000
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ]
+                  },
+                  "unit": {
+                    "type": "string",
+                    "maxLength": 20
+                  }
+                },
+                "required": ["value"],
+                "additionalProperties": false
+              },
+              "notes": {
+                "type": "string",
+                "maxLength": 2000
+              },
+              "component": {
+                "type": "string",
+                "const": "protractor"
+              },
+              "config": {
+                "type": "object",
+                "properties": {
+                  "angle": {
+                    "type": "number",
+                    "minimum": 1,
+                    "maximum": 179
+                  },
+                  "showMeasure": {
+                    "type": "boolean"
+                  }
+                },
+                "required": ["angle", "showMeasure"],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "externalRef",
+              "topicSlug",
+              "placement",
+              "prompt",
+              "mode",
+              "component",
+              "config"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "externalRef": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "topicSlug": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "placement": {
+                "type": "string",
+                "enum": ["topic_activity", "question_visual", "video_visual"]
+              },
+              "questionRef": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "sceneStartSecond": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "prompt": {
+                "type": "object",
+                "properties": {
+                  "uz-Latn": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  },
+                  "ru": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  }
+                },
+                "required": ["uz-Latn", "ru"],
+                "additionalProperties": false
+              },
+              "mode": {
+                "type": "string",
+                "enum": ["explore", "answer", "display"]
+              },
+              "expectedAnswer": {
+                "type": "object",
+                "properties": {
+                  "value": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "minimum": -1000000,
+                        "maximum": 1000000
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ]
+                  },
+                  "unit": {
+                    "type": "string",
+                    "maxLength": 20
+                  }
+                },
+                "required": ["value"],
+                "additionalProperties": false
+              },
+              "notes": {
+                "type": "string",
+                "maxLength": 2000
+              },
+              "component": {
+                "type": "string",
+                "const": "geometry_constructor"
+              },
+              "config": {
+                "type": "object",
+                "properties": {
+                  "shape": {
+                    "type": "string",
+                    "enum": ["triangle", "parallelogram", "rhombus", "trapezoid"]
+                  },
+                  "points": {
+                    "minItems": 3,
+                    "maxItems": 4,
+                    "type": "array",
+                    "items": {
+                      "type": "array",
+                      "prefixItems": [
+                        {
+                          "type": "number",
+                          "minimum": -1000000,
+                          "maximum": 1000000
+                        },
+                        {
+                          "type": "number",
+                          "minimum": -1000000,
+                          "maximum": 1000000
+                        }
+                      ],
+                      "items": false,
+                      "minItems": 2,
+                      "maxItems": 2
+                    }
+                  },
+                  "tolerance": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "maximum": 1000000
+                  }
+                },
+                "required": ["shape", "points", "tolerance"],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "externalRef",
+              "topicSlug",
+              "placement",
+              "prompt",
+              "mode",
+              "component",
+              "config"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "externalRef": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "topicSlug": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "placement": {
+                "type": "string",
+                "enum": ["topic_activity", "question_visual", "video_visual"]
+              },
+              "questionRef": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "sceneStartSecond": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "prompt": {
+                "type": "object",
+                "properties": {
+                  "uz-Latn": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  },
+                  "ru": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  }
+                },
+                "required": ["uz-Latn", "ru"],
+                "additionalProperties": false
+              },
+              "mode": {
+                "type": "string",
+                "enum": ["explore", "answer", "display"]
+              },
+              "expectedAnswer": {
+                "type": "object",
+                "properties": {
+                  "value": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "minimum": -1000000,
+                        "maximum": 1000000
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ]
+                  },
+                  "unit": {
+                    "type": "string",
+                    "maxLength": 20
+                  }
+                },
+                "required": ["value"],
+                "additionalProperties": false
+              },
+              "notes": {
+                "type": "string",
+                "maxLength": 2000
+              },
+              "component": {
+                "type": "string",
+                "const": "quadrilateral_explorer"
+              },
+              "config": {
+                "type": "object",
+                "properties": {
+                  "shape": {
+                    "type": "string",
+                    "enum": ["parallelogram", "rhombus", "trapezoid"]
+                  },
+                  "base": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "maximum": 1000000
+                  },
+                  "height": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "maximum": 1000000
+                  },
+                  "offset": {
+                    "type": "number",
+                    "minimum": -1000000,
+                    "maximum": 1000000
+                  },
+                  "topBase": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "maximum": 1000000
+                  }
+                },
+                "required": ["shape", "base", "height", "offset"],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "externalRef",
+              "topicSlug",
+              "placement",
+              "prompt",
+              "mode",
+              "component",
+              "config"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    }
+  },
+  "required": ["handoffVersion", "trackSlug", "courseSlug", "chapterSlug", "assets"],
+  "additionalProperties": false,
+  "title": "MathPath visual sidecar, handoff format 1",
+  "description": "19 components; `expectedAnswer` grades answer mode. Shape only. Run `node dist/cli/import-content.js --check` for the checks a schema cannot express."
+}

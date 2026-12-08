@@ -1,0 +1,30 @@
+{
+  "handoffVersion": 1,
+  "trackSlug": "school-maths",
+  "courseSlug": "grade-5",
+  "chapterSlug": "components-demo",
+  "assets": [
+    {
+      "externalRef": "demo-composite-area",
+      "topicSlug": "demo-topic",
+      "component": "composite_area",
+      "placement": "topic_activity",
+      "prompt": {
+        "uz-Latn": "Savol matni.",
+        "ru": "Текст задания."
+      },
+      "config": {
+        "rectangleWidth": 6,
+        "rectangleHeight": 4,
+        "triangleHeight": 3,
+        "layout": "attached",
+        "unit": "cm"
+      },
+      "mode": "answer",
+      "expectedAnswer": {
+        "value": 33,
+        "unit": "cm2"
+      }
+    }
+  ]
+}

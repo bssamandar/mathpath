@@ -1,0 +1,4090 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "handoffVersion": {
+      "type": "integer",
+      "const": 2
+    },
+    "trackSlug": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+    },
+    "courseSlug": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+    },
+    "chapterSlug": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+    },
+    "assets": {
+      "minItems": 1,
+      "maxItems": 500,
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "externalRef": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "topicSlug": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "placement": {
+                "type": "string",
+                "enum": ["topic_activity", "question_visual", "video_visual"]
+              },
+              "questionRef": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "sceneStartSecond": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "prompt": {
+                "type": "object",
+                "properties": {
+                  "uz-Latn": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  },
+                  "ru": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  }
+                },
+                "required": ["uz-Latn", "ru"],
+                "additionalProperties": false
+              },
+              "mode": {
+                "type": "string",
+                "enum": ["explore", "answer", "display"]
+              },
+              "expectedAnswer": {
+                "type": "object",
+                "properties": {
+                  "value": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "minimum": -1000000,
+                        "maximum": 1000000
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ]
+                  },
+                  "unit": {
+                    "type": "string",
+                    "maxLength": 20
+                  }
+                },
+                "required": ["value"],
+                "additionalProperties": false
+              },
+              "notes": {
+                "type": "string",
+                "maxLength": 2000
+              },
+              "component": {
+                "type": "string",
+                "const": "place_value"
+              },
+              "config": {
+                "type": "object",
+                "properties": {
+                  "number": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 10000000
+                  },
+                  "showExpanded": {
+                    "type": "boolean"
+                  }
+                },
+                "required": ["number", "showExpanded"],
+                "additionalProperties": false
+              },
+              "bindings": {
+                "$ref": "#/$defs/bindings"
+              },
+              "variables": {
+                "$ref": "#/$defs/variables"
+              },
+              "constraints": {
+                "$ref": "#/$defs/constraints"
+              },
+              "responseSpec": {
+                "$ref": "#/$defs/responseSpec"
+              },
+              "explore": {
+                "$ref": "#/$defs/explore"
+              }
+            },
+            "required": [
+              "externalRef",
+              "topicSlug",
+              "placement",
+              "prompt",
+              "mode",
+              "component",
+              "config"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "externalRef": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "topicSlug": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "placement": {
+                "type": "string",
+                "enum": ["topic_activity", "question_visual", "video_visual"]
+              },
+              "questionRef": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "sceneStartSecond": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "prompt": {
+                "type": "object",
+                "properties": {
+                  "uz-Latn": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  },
+                  "ru": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  }
+                },
+                "required": ["uz-Latn", "ru"],
+                "additionalProperties": false
+              },
+              "mode": {
+                "type": "string",
+                "enum": ["explore", "answer", "display"]
+              },
+              "expectedAnswer": {
+                "type": "object",
+                "properties": {
+                  "value": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "minimum": -1000000,
+                        "maximum": 1000000
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ]
+                  },
+                  "unit": {
+                    "type": "string",
+                    "maxLength": 20
+                  }
+                },
+                "required": ["value"],
+                "additionalProperties": false
+              },
+              "notes": {
+                "type": "string",
+                "maxLength": 2000
+              },
+              "component": {
+                "type": "string",
+                "const": "number_line"
+              },
+              "config": {
+                "type": "object",
+                "properties": {
+                  "min": {
+                    "type": "number",
+                    "minimum": -1000000,
+                    "maximum": 1000000
+                  },
+                  "max": {
+                    "type": "number",
+                    "minimum": -1000000,
+                    "maximum": 1000000
+                  },
+                  "ticks": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100
+                  },
+                  "target": {
+                    "type": "number",
+                    "minimum": -1000000,
+                    "maximum": 1000000
+                  }
+                },
+                "required": ["min", "max", "ticks"],
+                "additionalProperties": false
+              },
+              "bindings": {
+                "$ref": "#/$defs/bindings"
+              },
+              "variables": {
+                "$ref": "#/$defs/variables"
+              },
+              "constraints": {
+                "$ref": "#/$defs/constraints"
+              },
+              "responseSpec": {
+                "$ref": "#/$defs/responseSpec"
+              },
+              "explore": {
+                "$ref": "#/$defs/explore"
+              }
+            },
+            "required": [
+              "externalRef",
+              "topicSlug",
+              "placement",
+              "prompt",
+              "mode",
+              "component",
+              "config"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "externalRef": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "topicSlug": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "placement": {
+                "type": "string",
+                "enum": ["topic_activity", "question_visual", "video_visual"]
+              },
+              "questionRef": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "sceneStartSecond": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "prompt": {
+                "type": "object",
+                "properties": {
+                  "uz-Latn": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  },
+                  "ru": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  }
+                },
+                "required": ["uz-Latn", "ru"],
+                "additionalProperties": false
+              },
+              "mode": {
+                "type": "string",
+                "enum": ["explore", "answer", "display"]
+              },
+              "expectedAnswer": {
+                "type": "object",
+                "properties": {
+                  "value": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "minimum": -1000000,
+                        "maximum": 1000000
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ]
+                  },
+                  "unit": {
+                    "type": "string",
+                    "maxLength": 20
+                  }
+                },
+                "required": ["value"],
+                "additionalProperties": false
+              },
+              "notes": {
+                "type": "string",
+                "maxLength": 2000
+              },
+              "component": {
+                "type": "string",
+                "const": "fraction_model"
+              },
+              "config": {
+                "type": "object",
+                "properties": {
+                  "shape": {
+                    "type": "string",
+                    "enum": ["circle", "bar"]
+                  },
+                  "parts": {
+                    "type": "integer",
+                    "minimum": 2,
+                    "maximum": 100
+                  },
+                  "target": {
+                    "type": "array",
+                    "prefixItems": [
+                      {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9007199254740991
+                      }
+                    ],
+                    "items": false,
+                    "minItems": 2,
+                    "maxItems": 2
+                  }
+                },
+                "required": ["shape", "parts", "target"],
+                "additionalProperties": false
+              },
+              "bindings": {
+                "$ref": "#/$defs/bindings"
+              },
+              "variables": {
+                "$ref": "#/$defs/variables"
+              },
+              "constraints": {
+                "$ref": "#/$defs/constraints"
+              },
+              "responseSpec": {
+                "$ref": "#/$defs/responseSpec"
+              },
+              "explore": {
+                "$ref": "#/$defs/explore"
+              }
+            },
+            "required": [
+              "externalRef",
+              "topicSlug",
+              "placement",
+              "prompt",
+              "mode",
+              "component",
+              "config"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "externalRef": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "topicSlug": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "placement": {
+                "type": "string",
+                "enum": ["topic_activity", "question_visual", "video_visual"]
+              },
+              "questionRef": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "sceneStartSecond": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "prompt": {
+                "type": "object",
+                "properties": {
+                  "uz-Latn": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  },
+                  "ru": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  }
+                },
+                "required": ["uz-Latn", "ru"],
+                "additionalProperties": false
+              },
+              "mode": {
+                "type": "string",
+                "enum": ["explore", "answer", "display"]
+              },
+              "expectedAnswer": {
+                "type": "object",
+                "properties": {
+                  "value": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "minimum": -1000000,
+                        "maximum": 1000000
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ]
+                  },
+                  "unit": {
+                    "type": "string",
+                    "maxLength": 20
+                  }
+                },
+                "required": ["value"],
+                "additionalProperties": false
+              },
+              "notes": {
+                "type": "string",
+                "maxLength": 2000
+              },
+              "component": {
+                "type": "string",
+                "const": "fraction_operation"
+              },
+              "config": {
+                "type": "object",
+                "properties": {
+                  "a": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 1000000
+                  },
+                  "b": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 1000000
+                  },
+                  "c": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 1000000
+                  },
+                  "d": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 1000000
+                  },
+                  "operation": {
+                    "type": "string",
+                    "enum": ["add", "subtract", "multiply", "divide"]
+                  }
+                },
+                "required": ["a", "b", "c", "d", "operation"],
+                "additionalProperties": false
+              },
+              "bindings": {
+                "$ref": "#/$defs/bindings"
+              },
+              "variables": {
+                "$ref": "#/$defs/variables"
+              },
+              "constraints": {
+                "$ref": "#/$defs/constraints"
+              },
+              "responseSpec": {
+                "$ref": "#/$defs/responseSpec"
+              },
+              "explore": {
+                "$ref": "#/$defs/explore"
+              }
+            },
+            "required": [
+              "externalRef",
+              "topicSlug",
+              "placement",
+              "prompt",
+              "mode",
+              "component",
+              "config"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "externalRef": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "topicSlug": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "placement": {
+                "type": "string",
+                "enum": ["topic_activity", "question_visual", "video_visual"]
+              },
+              "questionRef": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "sceneStartSecond": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "prompt": {
+                "type": "object",
+                "properties": {
+                  "uz-Latn": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  },
+                  "ru": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  }
+                },
+                "required": ["uz-Latn", "ru"],
+                "additionalProperties": false
+              },
+              "mode": {
+                "type": "string",
+                "enum": ["explore", "answer", "display"]
+              },
+              "expectedAnswer": {
+                "type": "object",
+                "properties": {
+                  "value": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "minimum": -1000000,
+                        "maximum": 1000000
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ]
+                  },
+                  "unit": {
+                    "type": "string",
+                    "maxLength": 20
+                  }
+                },
+                "required": ["value"],
+                "additionalProperties": false
+              },
+              "notes": {
+                "type": "string",
+                "maxLength": 2000
+              },
+              "component": {
+                "type": "string",
+                "const": "decimal_grid"
+              },
+              "config": {
+                "type": "object",
+                "properties": {
+                  "filled": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "parts": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "const": 10
+                      },
+                      {
+                        "type": "number",
+                        "const": 100
+                      },
+                      {
+                        "type": "number",
+                        "const": 1000
+                      }
+                    ]
+                  }
+                },
+                "required": ["filled", "parts"],
+                "additionalProperties": false
+              },
+              "bindings": {
+                "$ref": "#/$defs/bindings"
+              },
+              "variables": {
+                "$ref": "#/$defs/variables"
+              },
+              "constraints": {
+                "$ref": "#/$defs/constraints"
+              },
+              "responseSpec": {
+                "$ref": "#/$defs/responseSpec"
+              },
+              "explore": {
+                "$ref": "#/$defs/explore"
+              }
+            },
+            "required": [
+              "externalRef",
+              "topicSlug",
+              "placement",
+              "prompt",
+              "mode",
+              "component",
+              "config"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "externalRef": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "topicSlug": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "placement": {
+                "type": "string",
+                "enum": ["topic_activity", "question_visual", "video_visual"]
+              },
+              "questionRef": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "sceneStartSecond": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "prompt": {
+                "type": "object",
+                "properties": {
+                  "uz-Latn": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  },
+                  "ru": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  }
+                },
+                "required": ["uz-Latn", "ru"],
+                "additionalProperties": false
+              },
+              "mode": {
+                "type": "string",
+                "enum": ["explore", "answer", "display"]
+              },
+              "expectedAnswer": {
+                "type": "object",
+                "properties": {
+                  "value": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "minimum": -1000000,
+                        "maximum": 1000000
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ]
+                  },
+                  "unit": {
+                    "type": "string",
+                    "maxLength": 20
+                  }
+                },
+                "required": ["value"],
+                "additionalProperties": false
+              },
+              "notes": {
+                "type": "string",
+                "maxLength": 2000
+              },
+              "component": {
+                "type": "string",
+                "const": "step_solver"
+              },
+              "config": {
+                "type": "object",
+                "properties": {
+                  "expression": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 300
+                  }
+                },
+                "required": ["expression"],
+                "additionalProperties": false
+              },
+              "bindings": {
+                "$ref": "#/$defs/bindings"
+              },
+              "variables": {
+                "$ref": "#/$defs/variables"
+              },
+              "constraints": {
+                "$ref": "#/$defs/constraints"
+              },
+              "responseSpec": {
+                "$ref": "#/$defs/responseSpec"
+              },
+              "explore": {
+                "$ref": "#/$defs/explore"
+              }
+            },
+            "required": [
+              "externalRef",
+              "topicSlug",
+              "placement",
+              "prompt",
+              "mode",
+              "component",
+              "config"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "externalRef": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "topicSlug": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "placement": {
+                "type": "string",
+                "enum": ["topic_activity", "question_visual", "video_visual"]
+              },
+              "questionRef": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "sceneStartSecond": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "prompt": {
+                "type": "object",
+                "properties": {
+                  "uz-Latn": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  },
+                  "ru": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  }
+                },
+                "required": ["uz-Latn", "ru"],
+                "additionalProperties": false
+              },
+              "mode": {
+                "type": "string",
+                "enum": ["explore", "answer", "display"]
+              },
+              "expectedAnswer": {
+                "type": "object",
+                "properties": {
+                  "value": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "minimum": -1000000,
+                        "maximum": 1000000
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ]
+                  },
+                  "unit": {
+                    "type": "string",
+                    "maxLength": 20
+                  }
+                },
+                "required": ["value"],
+                "additionalProperties": false
+              },
+              "notes": {
+                "type": "string",
+                "maxLength": 2000
+              },
+              "component": {
+                "type": "string",
+                "const": "drag_drop"
+              },
+              "config": {
+                "type": "object",
+                "properties": {
+                  "items": {
+                    "minItems": 1,
+                    "maxItems": 20,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                        },
+                        "text": {
+                          "type": "object",
+                          "properties": {
+                            "uz-Latn": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 2000
+                            },
+                            "ru": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 2000
+                            }
+                          },
+                          "required": ["uz-Latn", "ru"],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": ["id", "text"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "targets": {
+                    "minItems": 1,
+                    "maxItems": 20,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                        },
+                        "text": {
+                          "type": "object",
+                          "properties": {
+                            "uz-Latn": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 2000
+                            },
+                            "ru": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 2000
+                            }
+                          },
+                          "required": ["uz-Latn", "ru"],
+                          "additionalProperties": false
+                        },
+                        "itemIds": {
+                          "minItems": 1,
+                          "maxItems": 20,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                          }
+                        }
+                      },
+                      "required": ["id", "text", "itemIds"],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": ["items", "targets"],
+                "additionalProperties": false
+              },
+              "bindings": {
+                "$ref": "#/$defs/bindings"
+              },
+              "variables": {
+                "$ref": "#/$defs/variables"
+              },
+              "constraints": {
+                "$ref": "#/$defs/constraints"
+              },
+              "responseSpec": {
+                "$ref": "#/$defs/responseSpec"
+              },
+              "explore": {
+                "$ref": "#/$defs/explore"
+              }
+            },
+            "required": [
+              "externalRef",
+              "topicSlug",
+              "placement",
+              "prompt",
+              "mode",
+              "component",
+              "config"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "externalRef": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "topicSlug": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "placement": {
+                "type": "string",
+                "enum": ["topic_activity", "question_visual", "video_visual"]
+              },
+              "questionRef": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "sceneStartSecond": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "prompt": {
+                "type": "object",
+                "properties": {
+                  "uz-Latn": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  },
+                  "ru": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  }
+                },
+                "required": ["uz-Latn", "ru"],
+                "additionalProperties": false
+              },
+              "mode": {
+                "type": "string",
+                "enum": ["explore", "answer", "display"]
+              },
+              "expectedAnswer": {
+                "type": "object",
+                "properties": {
+                  "value": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "minimum": -1000000,
+                        "maximum": 1000000
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ]
+                  },
+                  "unit": {
+                    "type": "string",
+                    "maxLength": 20
+                  }
+                },
+                "required": ["value"],
+                "additionalProperties": false
+              },
+              "notes": {
+                "type": "string",
+                "maxLength": 2000
+              },
+              "component": {
+                "type": "string",
+                "const": "matching_pairs"
+              },
+              "config": {
+                "type": "object",
+                "properties": {
+                  "pairs": {
+                    "minItems": 2,
+                    "maxItems": 10,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "left": {
+                          "type": "object",
+                          "properties": {
+                            "uz-Latn": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 2000
+                            },
+                            "ru": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 2000
+                            }
+                          },
+                          "required": ["uz-Latn", "ru"],
+                          "additionalProperties": false
+                        },
+                        "right": {
+                          "type": "object",
+                          "properties": {
+                            "uz-Latn": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 2000
+                            },
+                            "ru": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 2000
+                            }
+                          },
+                          "required": ["uz-Latn", "ru"],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": ["left", "right"],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": ["pairs"],
+                "additionalProperties": false
+              },
+              "bindings": {
+                "$ref": "#/$defs/bindings"
+              },
+              "variables": {
+                "$ref": "#/$defs/variables"
+              },
+              "constraints": {
+                "$ref": "#/$defs/constraints"
+              },
+              "responseSpec": {
+                "$ref": "#/$defs/responseSpec"
+              },
+              "explore": {
+                "$ref": "#/$defs/explore"
+              }
+            },
+            "required": [
+              "externalRef",
+              "topicSlug",
+              "placement",
+              "prompt",
+              "mode",
+              "component",
+              "config"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "externalRef": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "topicSlug": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "placement": {
+                "type": "string",
+                "enum": ["topic_activity", "question_visual", "video_visual"]
+              },
+              "questionRef": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "sceneStartSecond": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "prompt": {
+                "type": "object",
+                "properties": {
+                  "uz-Latn": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  },
+                  "ru": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  }
+                },
+                "required": ["uz-Latn", "ru"],
+                "additionalProperties": false
+              },
+              "mode": {
+                "type": "string",
+                "enum": ["explore", "answer", "display"]
+              },
+              "expectedAnswer": {
+                "type": "object",
+                "properties": {
+                  "value": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "minimum": -1000000,
+                        "maximum": 1000000
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ]
+                  },
+                  "unit": {
+                    "type": "string",
+                    "maxLength": 20
+                  }
+                },
+                "required": ["value"],
+                "additionalProperties": false
+              },
+              "notes": {
+                "type": "string",
+                "maxLength": 2000
+              },
+              "component": {
+                "type": "string",
+                "const": "triangle_area"
+              },
+              "config": {
+                "type": "object",
+                "properties": {
+                  "base": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "maximum": 1000000
+                  },
+                  "height": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "maximum": 1000000
+                  },
+                  "apexOffset": {
+                    "type": "number",
+                    "minimum": -1000000,
+                    "maximum": 1000000
+                  },
+                  "showGrid": {
+                    "type": "boolean"
+                  },
+                  "showAltitude": {
+                    "type": "boolean"
+                  },
+                  "unit": {
+                    "type": "string",
+                    "enum": ["cm", "m"]
+                  }
+                },
+                "required": ["base", "height", "apexOffset", "showGrid", "showAltitude", "unit"],
+                "additionalProperties": false
+              },
+              "bindings": {
+                "$ref": "#/$defs/bindings"
+              },
+              "variables": {
+                "$ref": "#/$defs/variables"
+              },
+              "constraints": {
+                "$ref": "#/$defs/constraints"
+              },
+              "responseSpec": {
+                "$ref": "#/$defs/responseSpec"
+              },
+              "explore": {
+                "$ref": "#/$defs/explore"
+              }
+            },
+            "required": [
+              "externalRef",
+              "topicSlug",
+              "placement",
+              "prompt",
+              "mode",
+              "component",
+              "config"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "externalRef": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "topicSlug": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "placement": {
+                "type": "string",
+                "enum": ["topic_activity", "question_visual", "video_visual"]
+              },
+              "questionRef": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "sceneStartSecond": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "prompt": {
+                "type": "object",
+                "properties": {
+                  "uz-Latn": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  },
+                  "ru": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  }
+                },
+                "required": ["uz-Latn", "ru"],
+                "additionalProperties": false
+              },
+              "mode": {
+                "type": "string",
+                "enum": ["explore", "answer", "display"]
+              },
+              "expectedAnswer": {
+                "type": "object",
+                "properties": {
+                  "value": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "minimum": -1000000,
+                        "maximum": 1000000
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ]
+                  },
+                  "unit": {
+                    "type": "string",
+                    "maxLength": 20
+                  }
+                },
+                "required": ["value"],
+                "additionalProperties": false
+              },
+              "notes": {
+                "type": "string",
+                "maxLength": 2000
+              },
+              "component": {
+                "type": "string",
+                "const": "composite_area"
+              },
+              "config": {
+                "type": "object",
+                "properties": {
+                  "rectangleWidth": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "maximum": 1000000
+                  },
+                  "rectangleHeight": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "maximum": 1000000
+                  },
+                  "triangleHeight": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "maximum": 1000000
+                  },
+                  "layout": {
+                    "type": "string",
+                    "enum": ["attached", "cutout"]
+                  },
+                  "unit": {
+                    "type": "string",
+                    "enum": ["cm", "m"]
+                  }
+                },
+                "required": [
+                  "rectangleWidth",
+                  "rectangleHeight",
+                  "triangleHeight",
+                  "layout",
+                  "unit"
+                ],
+                "additionalProperties": false
+              },
+              "bindings": {
+                "$ref": "#/$defs/bindings"
+              },
+              "variables": {
+                "$ref": "#/$defs/variables"
+              },
+              "constraints": {
+                "$ref": "#/$defs/constraints"
+              },
+              "responseSpec": {
+                "$ref": "#/$defs/responseSpec"
+              },
+              "explore": {
+                "$ref": "#/$defs/explore"
+              }
+            },
+            "required": [
+              "externalRef",
+              "topicSlug",
+              "placement",
+              "prompt",
+              "mode",
+              "component",
+              "config"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "externalRef": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "topicSlug": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "placement": {
+                "type": "string",
+                "enum": ["topic_activity", "question_visual", "video_visual"]
+              },
+              "questionRef": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "sceneStartSecond": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "prompt": {
+                "type": "object",
+                "properties": {
+                  "uz-Latn": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  },
+                  "ru": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  }
+                },
+                "required": ["uz-Latn", "ru"],
+                "additionalProperties": false
+              },
+              "mode": {
+                "type": "string",
+                "enum": ["explore", "answer", "display"]
+              },
+              "expectedAnswer": {
+                "type": "object",
+                "properties": {
+                  "value": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "minimum": -1000000,
+                        "maximum": 1000000
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ]
+                  },
+                  "unit": {
+                    "type": "string",
+                    "maxLength": 20
+                  }
+                },
+                "required": ["value"],
+                "additionalProperties": false
+              },
+              "notes": {
+                "type": "string",
+                "maxLength": 2000
+              },
+              "component": {
+                "type": "string",
+                "const": "cube_volume"
+              },
+              "config": {
+                "type": "object",
+                "properties": {
+                  "length": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 10
+                  },
+                  "width": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 10
+                  },
+                  "height": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 10
+                  },
+                  "unit": {
+                    "type": "string",
+                    "enum": ["cm", "m"]
+                  }
+                },
+                "required": ["length", "width", "height", "unit"],
+                "additionalProperties": false
+              },
+              "bindings": {
+                "$ref": "#/$defs/bindings"
+              },
+              "variables": {
+                "$ref": "#/$defs/variables"
+              },
+              "constraints": {
+                "$ref": "#/$defs/constraints"
+              },
+              "responseSpec": {
+                "$ref": "#/$defs/responseSpec"
+              },
+              "explore": {
+                "$ref": "#/$defs/explore"
+              }
+            },
+            "required": [
+              "externalRef",
+              "topicSlug",
+              "placement",
+              "prompt",
+              "mode",
+              "component",
+              "config"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "externalRef": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "topicSlug": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "placement": {
+                "type": "string",
+                "enum": ["topic_activity", "question_visual", "video_visual"]
+              },
+              "questionRef": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "sceneStartSecond": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "prompt": {
+                "type": "object",
+                "properties": {
+                  "uz-Latn": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  },
+                  "ru": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  }
+                },
+                "required": ["uz-Latn", "ru"],
+                "additionalProperties": false
+              },
+              "mode": {
+                "type": "string",
+                "enum": ["explore", "answer", "display"]
+              },
+              "expectedAnswer": {
+                "type": "object",
+                "properties": {
+                  "value": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "minimum": -1000000,
+                        "maximum": 1000000
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ]
+                  },
+                  "unit": {
+                    "type": "string",
+                    "maxLength": 20
+                  }
+                },
+                "required": ["value"],
+                "additionalProperties": false
+              },
+              "notes": {
+                "type": "string",
+                "maxLength": 2000
+              },
+              "component": {
+                "type": "string",
+                "const": "geometry_3d"
+              },
+              "config": {
+                "type": "object",
+                "properties": {
+                  "cubes": {
+                    "minItems": 1,
+                    "maxItems": 100,
+                    "type": "array",
+                    "items": {
+                      "type": "array",
+                      "prefixItems": [
+                        {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9
+                        },
+                        {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9
+                        },
+                        {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9
+                        }
+                      ],
+                      "items": false,
+                      "minItems": 3,
+                      "maxItems": 3
+                    }
+                  },
+                  "view": {
+                    "type": "string",
+                    "enum": ["isometric", "front", "top", "side"]
+                  }
+                },
+                "required": ["cubes", "view"],
+                "additionalProperties": false
+              },
+              "bindings": {
+                "$ref": "#/$defs/bindings"
+              },
+              "variables": {
+                "$ref": "#/$defs/variables"
+              },
+              "constraints": {
+                "$ref": "#/$defs/constraints"
+              },
+              "responseSpec": {
+                "$ref": "#/$defs/responseSpec"
+              },
+              "explore": {
+                "$ref": "#/$defs/explore"
+              }
+            },
+            "required": [
+              "externalRef",
+              "topicSlug",
+              "placement",
+              "prompt",
+              "mode",
+              "component",
+              "config"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "externalRef": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "topicSlug": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "placement": {
+                "type": "string",
+                "enum": ["topic_activity", "question_visual", "video_visual"]
+              },
+              "questionRef": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "sceneStartSecond": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "prompt": {
+                "type": "object",
+                "properties": {
+                  "uz-Latn": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  },
+                  "ru": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  }
+                },
+                "required": ["uz-Latn", "ru"],
+                "additionalProperties": false
+              },
+              "mode": {
+                "type": "string",
+                "enum": ["explore", "answer", "display"]
+              },
+              "expectedAnswer": {
+                "type": "object",
+                "properties": {
+                  "value": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "minimum": -1000000,
+                        "maximum": 1000000
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ]
+                  },
+                  "unit": {
+                    "type": "string",
+                    "maxLength": 20
+                  }
+                },
+                "required": ["value"],
+                "additionalProperties": false
+              },
+              "notes": {
+                "type": "string",
+                "maxLength": 2000
+              },
+              "component": {
+                "type": "string",
+                "const": "ratio_bar"
+              },
+              "config": {
+                "type": "object",
+                "properties": {
+                  "parts": {
+                    "minItems": 2,
+                    "maxItems": 3,
+                    "type": "array",
+                    "items": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 1000000
+                    }
+                  },
+                  "unitValue": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "maximum": 1000000
+                  }
+                },
+                "required": ["parts", "unitValue"],
+                "additionalProperties": false
+              },
+              "bindings": {
+                "$ref": "#/$defs/bindings"
+              },
+              "variables": {
+                "$ref": "#/$defs/variables"
+              },
+              "constraints": {
+                "$ref": "#/$defs/constraints"
+              },
+              "responseSpec": {
+                "$ref": "#/$defs/responseSpec"
+              },
+              "explore": {
+                "$ref": "#/$defs/explore"
+              }
+            },
+            "required": [
+              "externalRef",
+              "topicSlug",
+              "placement",
+              "prompt",
+              "mode",
+              "component",
+              "config"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "externalRef": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "topicSlug": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "placement": {
+                "type": "string",
+                "enum": ["topic_activity", "question_visual", "video_visual"]
+              },
+              "questionRef": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "sceneStartSecond": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "prompt": {
+                "type": "object",
+                "properties": {
+                  "uz-Latn": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  },
+                  "ru": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  }
+                },
+                "required": ["uz-Latn", "ru"],
+                "additionalProperties": false
+              },
+              "mode": {
+                "type": "string",
+                "enum": ["explore", "answer", "display"]
+              },
+              "expectedAnswer": {
+                "type": "object",
+                "properties": {
+                  "value": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "minimum": -1000000,
+                        "maximum": 1000000
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ]
+                  },
+                  "unit": {
+                    "type": "string",
+                    "maxLength": 20
+                  }
+                },
+                "required": ["value"],
+                "additionalProperties": false
+              },
+              "notes": {
+                "type": "string",
+                "maxLength": 2000
+              },
+              "component": {
+                "type": "string",
+                "const": "percentage_grid"
+              },
+              "config": {
+                "type": "object",
+                "properties": {
+                  "percent": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 100
+                  }
+                },
+                "required": ["percent"],
+                "additionalProperties": false
+              },
+              "bindings": {
+                "$ref": "#/$defs/bindings"
+              },
+              "variables": {
+                "$ref": "#/$defs/variables"
+              },
+              "constraints": {
+                "$ref": "#/$defs/constraints"
+              },
+              "responseSpec": {
+                "$ref": "#/$defs/responseSpec"
+              },
+              "explore": {
+                "$ref": "#/$defs/explore"
+              }
+            },
+            "required": [
+              "externalRef",
+              "topicSlug",
+              "placement",
+              "prompt",
+              "mode",
+              "component",
+              "config"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "externalRef": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "topicSlug": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "placement": {
+                "type": "string",
+                "enum": ["topic_activity", "question_visual", "video_visual"]
+              },
+              "questionRef": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "sceneStartSecond": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "prompt": {
+                "type": "object",
+                "properties": {
+                  "uz-Latn": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  },
+                  "ru": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  }
+                },
+                "required": ["uz-Latn", "ru"],
+                "additionalProperties": false
+              },
+              "mode": {
+                "type": "string",
+                "enum": ["explore", "answer", "display"]
+              },
+              "expectedAnswer": {
+                "type": "object",
+                "properties": {
+                  "value": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "minimum": -1000000,
+                        "maximum": 1000000
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ]
+                  },
+                  "unit": {
+                    "type": "string",
+                    "maxLength": 20
+                  }
+                },
+                "required": ["value"],
+                "additionalProperties": false
+              },
+              "notes": {
+                "type": "string",
+                "maxLength": 2000
+              },
+              "component": {
+                "type": "string",
+                "const": "average_balance"
+              },
+              "config": {
+                "type": "object",
+                "properties": {
+                  "values": {
+                    "minItems": 2,
+                    "maxItems": 12,
+                    "type": "array",
+                    "items": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1000000
+                    }
+                  }
+                },
+                "required": ["values"],
+                "additionalProperties": false
+              },
+              "bindings": {
+                "$ref": "#/$defs/bindings"
+              },
+              "variables": {
+                "$ref": "#/$defs/variables"
+              },
+              "constraints": {
+                "$ref": "#/$defs/constraints"
+              },
+              "responseSpec": {
+                "$ref": "#/$defs/responseSpec"
+              },
+              "explore": {
+                "$ref": "#/$defs/explore"
+              }
+            },
+            "required": [
+              "externalRef",
+              "topicSlug",
+              "placement",
+              "prompt",
+              "mode",
+              "component",
+              "config"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "externalRef": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "topicSlug": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "placement": {
+                "type": "string",
+                "enum": ["topic_activity", "question_visual", "video_visual"]
+              },
+              "questionRef": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "sceneStartSecond": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "prompt": {
+                "type": "object",
+                "properties": {
+                  "uz-Latn": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  },
+                  "ru": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  }
+                },
+                "required": ["uz-Latn", "ru"],
+                "additionalProperties": false
+              },
+              "mode": {
+                "type": "string",
+                "enum": ["explore", "answer", "display"]
+              },
+              "expectedAnswer": {
+                "type": "object",
+                "properties": {
+                  "value": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "minimum": -1000000,
+                        "maximum": 1000000
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ]
+                  },
+                  "unit": {
+                    "type": "string",
+                    "maxLength": 20
+                  }
+                },
+                "required": ["value"],
+                "additionalProperties": false
+              },
+              "notes": {
+                "type": "string",
+                "maxLength": 2000
+              },
+              "component": {
+                "type": "string",
+                "const": "angle_explorer"
+              },
+              "config": {
+                "type": "object",
+                "properties": {
+                  "angle": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 180
+                  },
+                  "showMeasure": {
+                    "type": "boolean"
+                  }
+                },
+                "required": ["angle", "showMeasure"],
+                "additionalProperties": false
+              },
+              "bindings": {
+                "$ref": "#/$defs/bindings"
+              },
+              "variables": {
+                "$ref": "#/$defs/variables"
+              },
+              "constraints": {
+                "$ref": "#/$defs/constraints"
+              },
+              "responseSpec": {
+                "$ref": "#/$defs/responseSpec"
+              },
+              "explore": {
+                "$ref": "#/$defs/explore"
+              }
+            },
+            "required": [
+              "externalRef",
+              "topicSlug",
+              "placement",
+              "prompt",
+              "mode",
+              "component",
+              "config"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "externalRef": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "topicSlug": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "placement": {
+                "type": "string",
+                "enum": ["topic_activity", "question_visual", "video_visual"]
+              },
+              "questionRef": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "sceneStartSecond": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "prompt": {
+                "type": "object",
+                "properties": {
+                  "uz-Latn": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  },
+                  "ru": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  }
+                },
+                "required": ["uz-Latn", "ru"],
+                "additionalProperties": false
+              },
+              "mode": {
+                "type": "string",
+                "enum": ["explore", "answer", "display"]
+              },
+              "expectedAnswer": {
+                "type": "object",
+                "properties": {
+                  "value": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "minimum": -1000000,
+                        "maximum": 1000000
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ]
+                  },
+                  "unit": {
+                    "type": "string",
+                    "maxLength": 20
+                  }
+                },
+                "required": ["value"],
+                "additionalProperties": false
+              },
+              "notes": {
+                "type": "string",
+                "maxLength": 2000
+              },
+              "component": {
+                "type": "string",
+                "const": "protractor"
+              },
+              "config": {
+                "type": "object",
+                "properties": {
+                  "angle": {
+                    "type": "number",
+                    "minimum": 1,
+                    "maximum": 179
+                  },
+                  "showMeasure": {
+                    "type": "boolean"
+                  }
+                },
+                "required": ["angle", "showMeasure"],
+                "additionalProperties": false
+              },
+              "bindings": {
+                "$ref": "#/$defs/bindings"
+              },
+              "variables": {
+                "$ref": "#/$defs/variables"
+              },
+              "constraints": {
+                "$ref": "#/$defs/constraints"
+              },
+              "responseSpec": {
+                "$ref": "#/$defs/responseSpec"
+              },
+              "explore": {
+                "$ref": "#/$defs/explore"
+              }
+            },
+            "required": [
+              "externalRef",
+              "topicSlug",
+              "placement",
+              "prompt",
+              "mode",
+              "component",
+              "config"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "externalRef": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "topicSlug": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "placement": {
+                "type": "string",
+                "enum": ["topic_activity", "question_visual", "video_visual"]
+              },
+              "questionRef": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "sceneStartSecond": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "prompt": {
+                "type": "object",
+                "properties": {
+                  "uz-Latn": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  },
+                  "ru": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  }
+                },
+                "required": ["uz-Latn", "ru"],
+                "additionalProperties": false
+              },
+              "mode": {
+                "type": "string",
+                "enum": ["explore", "answer", "display"]
+              },
+              "expectedAnswer": {
+                "type": "object",
+                "properties": {
+                  "value": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "minimum": -1000000,
+                        "maximum": 1000000
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ]
+                  },
+                  "unit": {
+                    "type": "string",
+                    "maxLength": 20
+                  }
+                },
+                "required": ["value"],
+                "additionalProperties": false
+              },
+              "notes": {
+                "type": "string",
+                "maxLength": 2000
+              },
+              "component": {
+                "type": "string",
+                "const": "geometry_constructor"
+              },
+              "config": {
+                "type": "object",
+                "properties": {
+                  "shape": {
+                    "type": "string",
+                    "enum": ["triangle", "parallelogram", "rhombus", "trapezoid"]
+                  },
+                  "points": {
+                    "minItems": 3,
+                    "maxItems": 4,
+                    "type": "array",
+                    "items": {
+                      "type": "array",
+                      "prefixItems": [
+                        {
+                          "type": "number",
+                          "minimum": -1000000,
+                          "maximum": 1000000
+                        },
+                        {
+                          "type": "number",
+                          "minimum": -1000000,
+                          "maximum": 1000000
+                        }
+                      ],
+                      "items": false,
+                      "minItems": 2,
+                      "maxItems": 2
+                    }
+                  },
+                  "tolerance": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "maximum": 1000000
+                  }
+                },
+                "required": ["shape", "points", "tolerance"],
+                "additionalProperties": false
+              },
+              "bindings": {
+                "$ref": "#/$defs/bindings"
+              },
+              "variables": {
+                "$ref": "#/$defs/variables"
+              },
+              "constraints": {
+                "$ref": "#/$defs/constraints"
+              },
+              "responseSpec": {
+                "$ref": "#/$defs/responseSpec"
+              },
+              "explore": {
+                "$ref": "#/$defs/explore"
+              }
+            },
+            "required": [
+              "externalRef",
+              "topicSlug",
+              "placement",
+              "prompt",
+              "mode",
+              "component",
+              "config"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "externalRef": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "topicSlug": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "placement": {
+                "type": "string",
+                "enum": ["topic_activity", "question_visual", "video_visual"]
+              },
+              "questionRef": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "sceneStartSecond": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "prompt": {
+                "type": "object",
+                "properties": {
+                  "uz-Latn": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  },
+                  "ru": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  }
+                },
+                "required": ["uz-Latn", "ru"],
+                "additionalProperties": false
+              },
+              "mode": {
+                "type": "string",
+                "enum": ["explore", "answer", "display"]
+              },
+              "expectedAnswer": {
+                "type": "object",
+                "properties": {
+                  "value": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "minimum": -1000000,
+                        "maximum": 1000000
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ]
+                  },
+                  "unit": {
+                    "type": "string",
+                    "maxLength": 20
+                  }
+                },
+                "required": ["value"],
+                "additionalProperties": false
+              },
+              "notes": {
+                "type": "string",
+                "maxLength": 2000
+              },
+              "component": {
+                "type": "string",
+                "const": "quadrilateral_explorer"
+              },
+              "config": {
+                "type": "object",
+                "properties": {
+                  "shape": {
+                    "type": "string",
+                    "enum": ["parallelogram", "rhombus", "trapezoid"]
+                  },
+                  "base": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "maximum": 1000000
+                  },
+                  "height": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "maximum": 1000000
+                  },
+                  "offset": {
+                    "type": "number",
+                    "minimum": -1000000,
+                    "maximum": 1000000
+                  },
+                  "topBase": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "maximum": 1000000
+                  }
+                },
+                "required": ["shape", "base", "height", "offset"],
+                "additionalProperties": false
+              },
+              "bindings": {
+                "$ref": "#/$defs/bindings"
+              },
+              "variables": {
+                "$ref": "#/$defs/variables"
+              },
+              "constraints": {
+                "$ref": "#/$defs/constraints"
+              },
+              "responseSpec": {
+                "$ref": "#/$defs/responseSpec"
+              },
+              "explore": {
+                "$ref": "#/$defs/explore"
+              }
+            },
+            "required": [
+              "externalRef",
+              "topicSlug",
+              "placement",
+              "prompt",
+              "mode",
+              "component",
+              "config"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "externalRef": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "topicSlug": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "placement": {
+                "type": "string",
+                "enum": ["topic_activity", "question_visual", "video_visual"]
+              },
+              "questionRef": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "sceneStartSecond": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "prompt": {
+                "type": "object",
+                "properties": {
+                  "uz-Latn": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  },
+                  "ru": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  }
+                },
+                "required": ["uz-Latn", "ru"],
+                "additionalProperties": false
+              },
+              "mode": {
+                "type": "string",
+                "enum": ["explore", "answer", "display"]
+              },
+              "expectedAnswer": {
+                "type": "object",
+                "properties": {
+                  "value": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "minimum": -1000000,
+                        "maximum": 1000000
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ]
+                  },
+                  "unit": {
+                    "type": "string",
+                    "maxLength": 20
+                  }
+                },
+                "required": ["value"],
+                "additionalProperties": false
+              },
+              "notes": {
+                "type": "string",
+                "maxLength": 2000
+              },
+              "component": {
+                "type": "string",
+                "const": "data_chart"
+              },
+              "config": {
+                "type": "object",
+                "properties": {
+                  "chart": {
+                    "type": "string",
+                    "enum": ["bar", "line", "pictogram"]
+                  },
+                  "categories": {
+                    "minItems": 2,
+                    "maxItems": 12,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "label": {
+                          "type": "object",
+                          "properties": {
+                            "uz-Latn": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 2000
+                            },
+                            "ru": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 2000
+                            }
+                          },
+                          "required": ["uz-Latn", "ru"],
+                          "additionalProperties": false
+                        },
+                        "value": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 1000000
+                        }
+                      },
+                      "required": ["label", "value"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "iconValue": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "maximum": 1000000
+                  },
+                  "ask": {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": ["value", "total", "max", "min", "range", "mean", "difference"]
+                      },
+                      "category": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 11
+                      },
+                      "other": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 11
+                      }
+                    },
+                    "required": ["type"],
+                    "additionalProperties": false
+                  }
+                },
+                "required": ["chart", "categories"],
+                "additionalProperties": false
+              },
+              "bindings": {
+                "$ref": "#/$defs/bindings"
+              },
+              "variables": {
+                "$ref": "#/$defs/variables"
+              },
+              "constraints": {
+                "$ref": "#/$defs/constraints"
+              },
+              "responseSpec": {
+                "$ref": "#/$defs/responseSpec"
+              },
+              "explore": {
+                "$ref": "#/$defs/explore"
+              }
+            },
+            "required": [
+              "externalRef",
+              "topicSlug",
+              "placement",
+              "prompt",
+              "mode",
+              "component",
+              "config"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "externalRef": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "topicSlug": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "placement": {
+                "type": "string",
+                "enum": ["topic_activity", "question_visual", "video_visual"]
+              },
+              "questionRef": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "sceneStartSecond": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "prompt": {
+                "type": "object",
+                "properties": {
+                  "uz-Latn": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  },
+                  "ru": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  }
+                },
+                "required": ["uz-Latn", "ru"],
+                "additionalProperties": false
+              },
+              "mode": {
+                "type": "string",
+                "enum": ["explore", "answer", "display"]
+              },
+              "expectedAnswer": {
+                "type": "object",
+                "properties": {
+                  "value": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "minimum": -1000000,
+                        "maximum": 1000000
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ]
+                  },
+                  "unit": {
+                    "type": "string",
+                    "maxLength": 20
+                  }
+                },
+                "required": ["value"],
+                "additionalProperties": false
+              },
+              "notes": {
+                "type": "string",
+                "maxLength": 2000
+              },
+              "component": {
+                "type": "string",
+                "const": "coordinate_plot"
+              },
+              "config": {
+                "type": "object",
+                "properties": {
+                  "xMin": {
+                    "type": "integer",
+                    "minimum": -20,
+                    "maximum": 0
+                  },
+                  "xMax": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 20
+                  },
+                  "yMin": {
+                    "type": "integer",
+                    "minimum": -20,
+                    "maximum": 0
+                  },
+                  "yMax": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 20
+                  },
+                  "showGrid": {
+                    "type": "boolean"
+                  },
+                  "connect": {
+                    "type": "boolean"
+                  },
+                  "points": {
+                    "minItems": 1,
+                    "maxItems": 10,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "label": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 4
+                        },
+                        "x": {
+                          "type": "number",
+                          "minimum": -1000000,
+                          "maximum": 1000000
+                        },
+                        "y": {
+                          "type": "number",
+                          "minimum": -1000000,
+                          "maximum": 1000000
+                        }
+                      },
+                      "required": ["label", "x", "y"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "ask": {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": ["x", "y", "distance_x", "distance_y"]
+                      },
+                      "point": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9
+                      },
+                      "other": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9
+                      }
+                    },
+                    "required": ["type", "point"],
+                    "additionalProperties": false
+                  }
+                },
+                "required": ["xMin", "xMax", "yMin", "yMax", "showGrid", "connect", "points"],
+                "additionalProperties": false
+              },
+              "bindings": {
+                "$ref": "#/$defs/bindings"
+              },
+              "variables": {
+                "$ref": "#/$defs/variables"
+              },
+              "constraints": {
+                "$ref": "#/$defs/constraints"
+              },
+              "responseSpec": {
+                "$ref": "#/$defs/responseSpec"
+              },
+              "explore": {
+                "$ref": "#/$defs/explore"
+              }
+            },
+            "required": [
+              "externalRef",
+              "topicSlug",
+              "placement",
+              "prompt",
+              "mode",
+              "component",
+              "config"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "externalRef": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "topicSlug": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "placement": {
+                "type": "string",
+                "enum": ["topic_activity", "question_visual", "video_visual"]
+              },
+              "questionRef": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "sceneStartSecond": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "prompt": {
+                "type": "object",
+                "properties": {
+                  "uz-Latn": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  },
+                  "ru": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  }
+                },
+                "required": ["uz-Latn", "ru"],
+                "additionalProperties": false
+              },
+              "mode": {
+                "type": "string",
+                "enum": ["explore", "answer", "display"]
+              },
+              "expectedAnswer": {
+                "type": "object",
+                "properties": {
+                  "value": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "minimum": -1000000,
+                        "maximum": 1000000
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ]
+                  },
+                  "unit": {
+                    "type": "string",
+                    "maxLength": 20
+                  }
+                },
+                "required": ["value"],
+                "additionalProperties": false
+              },
+              "notes": {
+                "type": "string",
+                "maxLength": 2000
+              },
+              "component": {
+                "type": "string",
+                "const": "angle_relationships"
+              },
+              "config": {
+                "type": "object",
+                "properties": {
+                  "relation": {
+                    "type": "string",
+                    "enum": [
+                      "complementary",
+                      "supplementary",
+                      "vertical_opposite",
+                      "vertical_adjacent"
+                    ]
+                  },
+                  "angle": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "exclusiveMaximum": 180
+                  },
+                  "showMeasure": {
+                    "type": "boolean"
+                  }
+                },
+                "required": ["relation", "angle", "showMeasure"],
+                "additionalProperties": false
+              },
+              "bindings": {
+                "$ref": "#/$defs/bindings"
+              },
+              "variables": {
+                "$ref": "#/$defs/variables"
+              },
+              "constraints": {
+                "$ref": "#/$defs/constraints"
+              },
+              "responseSpec": {
+                "$ref": "#/$defs/responseSpec"
+              },
+              "explore": {
+                "$ref": "#/$defs/explore"
+              }
+            },
+            "required": [
+              "externalRef",
+              "topicSlug",
+              "placement",
+              "prompt",
+              "mode",
+              "component",
+              "config"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "externalRef": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "topicSlug": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "placement": {
+                "type": "string",
+                "enum": ["topic_activity", "question_visual", "video_visual"]
+              },
+              "questionRef": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "sceneStartSecond": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "prompt": {
+                "type": "object",
+                "properties": {
+                  "uz-Latn": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  },
+                  "ru": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  }
+                },
+                "required": ["uz-Latn", "ru"],
+                "additionalProperties": false
+              },
+              "mode": {
+                "type": "string",
+                "enum": ["explore", "answer", "display"]
+              },
+              "expectedAnswer": {
+                "type": "object",
+                "properties": {
+                  "value": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "minimum": -1000000,
+                        "maximum": 1000000
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ]
+                  },
+                  "unit": {
+                    "type": "string",
+                    "maxLength": 20
+                  }
+                },
+                "required": ["value"],
+                "additionalProperties": false
+              },
+              "notes": {
+                "type": "string",
+                "maxLength": 2000
+              },
+              "component": {
+                "type": "string",
+                "const": "polygon_angles"
+              },
+              "config": {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": ["missing", "regular", "sum"]
+                  },
+                  "sides": {
+                    "type": "integer",
+                    "minimum": 3,
+                    "maximum": 8
+                  },
+                  "knownAngles": {
+                    "maxItems": 7,
+                    "type": "array",
+                    "items": {
+                      "type": "number",
+                      "exclusiveMinimum": 0,
+                      "exclusiveMaximum": 180
+                    }
+                  }
+                },
+                "required": ["kind", "sides"],
+                "additionalProperties": false
+              },
+              "bindings": {
+                "$ref": "#/$defs/bindings"
+              },
+              "variables": {
+                "$ref": "#/$defs/variables"
+              },
+              "constraints": {
+                "$ref": "#/$defs/constraints"
+              },
+              "responseSpec": {
+                "$ref": "#/$defs/responseSpec"
+              },
+              "explore": {
+                "$ref": "#/$defs/explore"
+              }
+            },
+            "required": [
+              "externalRef",
+              "topicSlug",
+              "placement",
+              "prompt",
+              "mode",
+              "component",
+              "config"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "externalRef": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "topicSlug": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "placement": {
+                "type": "string",
+                "enum": ["topic_activity", "question_visual", "video_visual"]
+              },
+              "questionRef": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "sceneStartSecond": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "prompt": {
+                "type": "object",
+                "properties": {
+                  "uz-Latn": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  },
+                  "ru": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  }
+                },
+                "required": ["uz-Latn", "ru"],
+                "additionalProperties": false
+              },
+              "mode": {
+                "type": "string",
+                "enum": ["explore", "answer", "display"]
+              },
+              "expectedAnswer": {
+                "type": "object",
+                "properties": {
+                  "value": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "minimum": -1000000,
+                        "maximum": 1000000
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ]
+                  },
+                  "unit": {
+                    "type": "string",
+                    "maxLength": 20
+                  }
+                },
+                "required": ["value"],
+                "additionalProperties": false
+              },
+              "notes": {
+                "type": "string",
+                "maxLength": 2000
+              },
+              "component": {
+                "type": "string",
+                "const": "unit_conversion"
+              },
+              "config": {
+                "type": "object",
+                "properties": {
+                  "quantity": {
+                    "type": "string",
+                    "enum": ["length", "mass", "volume", "time"]
+                  },
+                  "from": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4
+                  },
+                  "to": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4
+                  },
+                  "value": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "maximum": 1000000
+                  }
+                },
+                "required": ["quantity", "from", "to", "value"],
+                "additionalProperties": false
+              },
+              "bindings": {
+                "$ref": "#/$defs/bindings"
+              },
+              "variables": {
+                "$ref": "#/$defs/variables"
+              },
+              "constraints": {
+                "$ref": "#/$defs/constraints"
+              },
+              "responseSpec": {
+                "$ref": "#/$defs/responseSpec"
+              },
+              "explore": {
+                "$ref": "#/$defs/explore"
+              }
+            },
+            "required": [
+              "externalRef",
+              "topicSlug",
+              "placement",
+              "prompt",
+              "mode",
+              "component",
+              "config"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "externalRef": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "topicSlug": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "placement": {
+                "type": "string",
+                "enum": ["topic_activity", "question_visual", "video_visual"]
+              },
+              "questionRef": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "sceneStartSecond": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "prompt": {
+                "type": "object",
+                "properties": {
+                  "uz-Latn": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  },
+                  "ru": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  }
+                },
+                "required": ["uz-Latn", "ru"],
+                "additionalProperties": false
+              },
+              "mode": {
+                "type": "string",
+                "enum": ["explore", "answer", "display"]
+              },
+              "expectedAnswer": {
+                "type": "object",
+                "properties": {
+                  "value": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "minimum": -1000000,
+                        "maximum": 1000000
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ]
+                  },
+                  "unit": {
+                    "type": "string",
+                    "maxLength": 20
+                  }
+                },
+                "required": ["value"],
+                "additionalProperties": false
+              },
+              "notes": {
+                "type": "string",
+                "maxLength": 2000
+              },
+              "component": {
+                "type": "string",
+                "const": "rate_table"
+              },
+              "config": {
+                "type": "object",
+                "properties": {
+                  "quantityLabel": {
+                    "type": "object",
+                    "properties": {
+                      "uz-Latn": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 2000
+                      },
+                      "ru": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 2000
+                      }
+                    },
+                    "required": ["uz-Latn", "ru"],
+                    "additionalProperties": false
+                  },
+                  "totalLabel": {
+                    "type": "object",
+                    "properties": {
+                      "uz-Latn": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 2000
+                      },
+                      "ru": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 2000
+                      }
+                    },
+                    "required": ["uz-Latn", "ru"],
+                    "additionalProperties": false
+                  },
+                  "rows": {
+                    "minItems": 2,
+                    "maxItems": 6,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "quantity": {
+                          "type": "number",
+                          "exclusiveMinimum": 0,
+                          "maximum": 1000000
+                        },
+                        "total": {
+                          "anyOf": [
+                            {
+                              "type": "number",
+                              "exclusiveMinimum": 0,
+                              "maximum": 1000000
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": ["quantity", "total"],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": ["quantityLabel", "totalLabel", "rows"],
+                "additionalProperties": false
+              },
+              "bindings": {
+                "$ref": "#/$defs/bindings"
+              },
+              "variables": {
+                "$ref": "#/$defs/variables"
+              },
+              "constraints": {
+                "$ref": "#/$defs/constraints"
+              },
+              "responseSpec": {
+                "$ref": "#/$defs/responseSpec"
+              },
+              "explore": {
+                "$ref": "#/$defs/explore"
+              }
+            },
+            "required": [
+              "externalRef",
+              "topicSlug",
+              "placement",
+              "prompt",
+              "mode",
+              "component",
+              "config"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "externalRef": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "topicSlug": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "placement": {
+                "type": "string",
+                "enum": ["topic_activity", "question_visual", "video_visual"]
+              },
+              "questionRef": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "sceneStartSecond": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "prompt": {
+                "type": "object",
+                "properties": {
+                  "uz-Latn": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  },
+                  "ru": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  }
+                },
+                "required": ["uz-Latn", "ru"],
+                "additionalProperties": false
+              },
+              "mode": {
+                "type": "string",
+                "enum": ["explore", "answer", "display"]
+              },
+              "expectedAnswer": {
+                "type": "object",
+                "properties": {
+                  "value": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "minimum": -1000000,
+                        "maximum": 1000000
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ]
+                  },
+                  "unit": {
+                    "type": "string",
+                    "maxLength": 20
+                  }
+                },
+                "required": ["value"],
+                "additionalProperties": false
+              },
+              "notes": {
+                "type": "string",
+                "maxLength": 2000
+              },
+              "component": {
+                "type": "string",
+                "const": "liquid_volume"
+              },
+              "config": {
+                "type": "object",
+                "properties": {
+                  "shape": {
+                    "type": "string",
+                    "enum": ["cylinder", "beaker"]
+                  },
+                  "capacity": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "maximum": 1000000
+                  },
+                  "filled": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1000000
+                  },
+                  "unit": {
+                    "type": "string",
+                    "enum": ["ml", "l"]
+                  },
+                  "ticks": {
+                    "type": "integer",
+                    "minimum": 2,
+                    "maximum": 20
+                  }
+                },
+                "required": ["shape", "capacity", "filled", "unit", "ticks"],
+                "additionalProperties": false
+              },
+              "bindings": {
+                "$ref": "#/$defs/bindings"
+              },
+              "variables": {
+                "$ref": "#/$defs/variables"
+              },
+              "constraints": {
+                "$ref": "#/$defs/constraints"
+              },
+              "responseSpec": {
+                "$ref": "#/$defs/responseSpec"
+              },
+              "explore": {
+                "$ref": "#/$defs/explore"
+              }
+            },
+            "required": [
+              "externalRef",
+              "topicSlug",
+              "placement",
+              "prompt",
+              "mode",
+              "component",
+              "config"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    }
+  },
+  "required": ["handoffVersion", "trackSlug", "courseSlug", "chapterSlug", "assets"],
+  "additionalProperties": false,
+  "title": "MathPath visual sidecar, handoff format 2",
+  "description": "All 26 components; adds bindings, variables, constraints, responseSpec and explore. Shape only. Run `node dist/cli/import-content.js --check` for the checks a schema cannot express.",
+  "$defs": {
+    "bindings": {
+      "minItems": 1,
+      "maxItems": 12,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "maxLength": 40
+          },
+          "expr": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        },
+        "required": ["path", "expr"],
+        "additionalProperties": false
+      }
+    },
+    "variables": {
+      "default": {},
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9_]{0,15}$"
+      },
+      "additionalProperties": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "int": {
+                "type": "array",
+                "prefixItems": [
+                  {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": -1000000000,
+                        "maximum": 1000000000
+                      },
+                      {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 300
+                      }
+                    ]
+                  },
+                  {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": -1000000000,
+                        "maximum": 1000000000
+                      },
+                      {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 300
+                      }
+                    ]
+                  }
+                ],
+                "items": false,
+                "minItems": 2,
+                "maxItems": 2
+              }
+            },
+            "required": ["int"],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "choice": {
+                "minItems": 1,
+                "maxItems": 50,
+                "type": "array",
+                "items": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": -1000000000,
+                      "maximum": 1000000000
+                    },
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 300
+                    }
+                  ]
+                }
+              }
+            },
+            "required": ["choice"],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "expr": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 300
+              }
+            },
+            "required": ["expr"],
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    "constraints": {
+      "default": [],
+      "maxItems": 20,
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 300
+      }
+    },
+    "responseSpec": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "numeric"
+            },
+            "expr": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "decimals": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 6
+            },
+            "unit": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 20
+            }
+          },
+          "required": ["type", "expr"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "fraction"
+            },
+            "expr": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "accept": {
+              "default": ["equivalent"],
+              "maxItems": 3,
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": ["equivalent", "mixed_number", "decimal"]
+              }
+            },
+            "requireSimplified": {
+              "default": false,
+              "type": "boolean"
+            },
+            "unit": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 20
+            }
+          },
+          "required": ["type", "expr"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "single_choice"
+            },
+            "options": {
+              "minItems": 2,
+              "maxItems": 6,
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "maxLength": 40,
+                    "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                  },
+                  "text": {
+                    "type": "object",
+                    "properties": {
+                      "uz-Latn": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 2000
+                      },
+                      "ru": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 2000
+                      }
+                    },
+                    "required": ["uz-Latn", "ru"],
+                    "additionalProperties": false
+                  },
+                  "correct": {
+                    "type": "boolean"
+                  },
+                  "correctWhen": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  }
+                },
+                "required": ["id", "text"],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": ["type", "options"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "multiple_choice"
+            },
+            "options": {
+              "minItems": 2,
+              "maxItems": 8,
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "maxLength": 40,
+                    "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                  },
+                  "text": {
+                    "type": "object",
+                    "properties": {
+                      "uz-Latn": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 2000
+                      },
+                      "ru": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 2000
+                      }
+                    },
+                    "required": ["uz-Latn", "ru"],
+                    "additionalProperties": false
+                  },
+                  "correct": {
+                    "type": "boolean"
+                  },
+                  "correctWhen": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  }
+                },
+                "required": ["id", "text"],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": ["type", "options"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "ordering"
+            },
+            "items": {
+              "minItems": 2,
+              "maxItems": 8,
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "maxLength": 40,
+                    "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                  },
+                  "text": {
+                    "type": "object",
+                    "properties": {
+                      "uz-Latn": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 2000
+                      },
+                      "ru": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 2000
+                      }
+                    },
+                    "required": ["uz-Latn", "ru"],
+                    "additionalProperties": false
+                  }
+                },
+                "required": ["id", "text"],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": ["type", "items"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "matching"
+            }
+          },
+          "required": ["type"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "drag_drop"
+            }
+          },
+          "required": ["type"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "geometry_construction"
+            }
+          },
+          "required": ["type"],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "explore": {
+      "type": "object",
+      "properties": {
+        "parameters": {
+          "minItems": 1,
+          "maxItems": 4,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9]{0,11}$"
+              },
+              "label": {
+                "type": "object",
+                "properties": {
+                  "uz-Latn": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  },
+                  "ru": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  }
+                },
+                "required": ["uz-Latn", "ru"],
+                "additionalProperties": false
+              },
+              "min": {
+                "type": "number",
+                "minimum": -100000,
+                "maximum": 100000
+              },
+              "max": {
+                "type": "number",
+                "minimum": -100000,
+                "maximum": 100000
+              },
+              "step": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "maximum": 100000
+              },
+              "initial": {
+                "type": "number",
+                "minimum": -100000,
+                "maximum": 100000
+              },
+              "unit": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 12
+              }
+            },
+            "required": ["name", "label", "min", "max", "step", "initial"],
+            "additionalProperties": false
+          }
+        },
+        "readouts": {
+          "default": [],
+          "maxItems": 4,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "label": {
+                "type": "object",
+                "properties": {
+                  "uz-Latn": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  },
+                  "ru": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  }
+                },
+                "required": ["uz-Latn", "ru"],
+                "additionalProperties": false
+              },
+              "expr": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "unit": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 20
+              },
+              "decimals": {
+                "default": 2,
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 4
+              }
+            },
+            "required": ["label", "expr"],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": ["parameters"],
+      "additionalProperties": false
+    }
+  }
+}

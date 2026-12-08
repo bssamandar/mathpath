@@ -1,0 +1,29 @@
+{
+  "handoffVersion": 1,
+  "trackSlug": "school-maths",
+  "courseSlug": "grade-5",
+  "chapterSlug": "components-demo",
+  "assets": [
+    {
+      "externalRef": "demo-geometry-constructor",
+      "topicSlug": "demo-topic",
+      "component": "geometry_constructor",
+      "placement": "topic_activity",
+      "prompt": {
+        "uz-Latn": "Savol matni.",
+        "ru": "Текст задания."
+      },
+      "config": {
+        "shape": "parallelogram",
+        "points": [
+          [0, 0],
+          [4, 0],
+          [5, 3],
+          [1, 3]
+        ],
+        "tolerance": 0.1
+      },
+      "mode": "explore"
+    }
+  ]
+}
