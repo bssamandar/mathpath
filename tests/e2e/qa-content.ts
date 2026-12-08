@@ -10,8 +10,8 @@
  * CLI run with its exit code.
  */
 import { spawnSync } from 'node:child_process';
-import { appendFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { appendFileSync, mkdirSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { Browser } from '@playwright/test';
 import pg from 'pg';
@@ -19,7 +19,10 @@ import { grantRole, newPhone, signUpParent } from './helpers';
 
 export const QA_STATE = fileURLToPath(new URL('./.activities/qa-state.json', import.meta.url));
 const DIR = process.env.QA_CONTENT_DIR ?? '';
-const LOG = process.env.QA_IMPORT_LOG ?? '/tmp/qa-import.log';
+// Default next to the state file (git-ignored), not a fixed name in the shared temp dir.
+const LOG =
+  process.env.QA_IMPORT_LOG ??
+  fileURLToPath(new URL('./.activities/qa-importer.log', import.meta.url));
 export const CH01 = join(DIR, 'mathpath-grade5-ch01-reviewed');
 export const CH04 = join(DIR, 'mathpath-grade5-ch04-reviewed');
 const files = {
@@ -131,6 +134,7 @@ async function publishChapters(): Promise<{
 
 export async function prepareQa(browser: Browser): Promise<void> {
   if (!DIR) throw new Error('QA_CONTENT_DIR is not set');
+  mkdirSync(dirname(LOG), { recursive: true });
   writeFileSync(LOG, `QA importer run ${new Date().toISOString()} (local disposable database)\n`);
   const admin = newPhone();
   const context = await browser.newContext();
