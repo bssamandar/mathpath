@@ -318,10 +318,13 @@ export function AngleRelationships({ config }: { config: Config }) {
         viewBox="0 0 300 200"
         className="drawing"
         role="img"
-        aria-label={t('activity.anglePair', {
-          relation: t(`activity.relation.${String(config.relation)}` as MessageKey),
-          angle: fmt(angle),
-        })}
+        aria-label={t(
+          config.showMeasure === true ? 'activity.anglePair' : 'activity.anglePair.plain',
+          {
+            relation: t(`activity.relation.${String(config.relation)}` as MessageKey),
+            angle: fmt(angle),
+          },
+        )}
       >
         {pair.rays.map((deg) => {
           const e = rayEnd(o, deg, 110);

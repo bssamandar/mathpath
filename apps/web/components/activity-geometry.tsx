@@ -235,16 +235,17 @@ export function AngleExplorer({
   const o: Pt = protractor ? { x: 150, y: 140 } : { x: 60, y: 130 };
   const len = protractor ? 110 : 190;
   const end = rayEnd(o, shown, len);
-  const showMeasure = exploring || (config.showMeasure === true && mode !== 'answer');
+  // The author's flag holds in every mode (an angle to estimate while exploring stays unwritten);
+  // in answer mode the measure is never written.
+  const showMeasure = config.showMeasure === true && mode !== 'answer';
   return (
     <figure>
       <svg
         viewBox="0 0 300 160"
         className="drawing"
         role="img"
-        aria-label={t(mode === 'answer' ? 'activity.angleAnswer' : 'activity.angle', {
-          angle: shown,
-        })}
+        // the screen reader text gives the measure only when the drawing writes it
+        aria-label={t(showMeasure ? 'activity.angle' : 'activity.angleAnswer', { angle: shown })}
       >
         {protractor && (
           <g>
@@ -368,14 +369,18 @@ export function CubeVolume({ config }: { config: Config }) {
 }
 
 /** A solid made of cubes, seen isometrically or straight on from the front, top or side. */
-export function Geometry3D({ config }: { config: Config }) {
+export function Geometry3D({ config, answering = false }: { config: Config; answering?: boolean }) {
   const { t } = useI18n();
   const cubes = config.cubes as [number, number, number][];
   const view = config.view as 'isometric' | 'front' | 'top' | 'side';
   if (view === 'isometric') {
     return (
       <figure>
-        <IsoCubes cubes={cubes} label={t('activity.solid', { count: cubes.length })} />
+        <IsoCubes
+          cubes={cubes}
+          // when the count is the answer, the screen reader text does not say it
+          label={answering ? t('activity.solid.ask') : t('activity.solid', { count: cubes.length })}
+        />
       </figure>
     );
   }

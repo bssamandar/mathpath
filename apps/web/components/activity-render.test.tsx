@@ -11,6 +11,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { Activity } from '../lib/activities';
 // The server's own reduction (pure, no dependencies), so these drawings get exactly what is sent.
 import { studentConfig } from '../../api/src/activities/student-config';
+import { PROBES } from '../../api/test/fixtures/compat-assets';
 import { ActivityStep } from './activity-step';
 import { I18nProvider } from './i18n-provider';
 
@@ -245,6 +246,47 @@ describe('learner drawings', () => {
     expect(obtuse).toContain('stroke-dasharray="2 3"');
   });
 
+  it('chapter 11: an angle to estimate stays unwritten, in the drawing and its screen reader text', () => {
+    const explorer = samples.find((s) => s.component === 'angle_explorer')!;
+    for (const locale of ['uz-Latn', 'ru'] as const) {
+      const html = render(
+        asActivity({ ...explorer, mode: 'explore', config: { angle: 40, showMeasure: false } }),
+        locale,
+      );
+      expect(html).not.toMatch(/40°|40 grad|40 градус/);
+      const pair = render(
+        asActivity({
+          ...samples.find((s) => s.component === 'angle_relationships')!,
+          mode: 'explore',
+          config: { relation: 'supplementary', angle: 130, showMeasure: false },
+        }),
+        locale,
+      );
+      expect(pair).not.toContain('130');
+    }
+  });
+
+  it('chapter 5: counting cubes does not say the count', () => {
+    const solid = samples.find((s) => s.component === 'geometry_3d')!;
+    const cubes = [
+      [0, 0, 0],
+      [1, 0, 0],
+      [0, 1, 0],
+      [0, 0, 1],
+    ];
+    const html = render(
+      asActivity({
+        ...solid,
+        mode: 'answer',
+        config: { cubes, view: 'isometric' },
+        expectedAnswer: { value: 4 },
+      }),
+      'uz-Latn',
+    );
+    expect(html).toContain('Kubchalardan yig‘ilgan jism.');
+    expect(html).not.toMatch(/4 ta kubcha/);
+  });
+
   it('never writes the measure of an angle that has to be read', () => {
     const angle = {
       ...samples.find((s) => s.component === 'angle_explorer')!,
@@ -269,6 +311,23 @@ describe('learner drawings', () => {
       expect(html, s.component).not.toContain(`value="${s.expectedAnswer!.value}"`);
     }
   });
+});
+
+describe('chapters 5, 11, 12, 13 test assets', () => {
+  for (const [name, probe] of Object.entries(PROBES)) {
+    it(`draws: ${name}`, () => {
+      const sample = {
+        externalRef: 'compat',
+        prompt: { 'uz-Latn': 'Savol', ru: 'Задание' },
+        ...probe,
+      } as unknown as Sample;
+      for (const locale of ['uz-Latn', 'ru'] as const) {
+        const html = render(asActivity(sample), locale);
+        expect(html).not.toMatch(/activity\.|place\.\d|undefined|NaN/);
+        expect(html.length).toBeGreaterThan(100);
+      }
+    });
+  }
 });
 
 describe('question pictures', () => {

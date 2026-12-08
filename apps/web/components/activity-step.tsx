@@ -247,7 +247,7 @@ export function Drawing({ activity }: { activity: Activity }) {
     case 'cube_volume':
       return <CubeVolume config={config} />;
     case 'geometry_3d':
-      return <Geometry3D config={config} />;
+      return <Geometry3D config={config} answering={activity.mode === 'answer'} />;
     case 'data_chart':
       return <DataChart config={config} />;
     case 'coordinate_plot':

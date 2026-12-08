@@ -1,3 +1,5 @@
+import { groupDigits } from './number-format';
+
 /**
  * Interactive exercises on the learner side (docs/interactive-upgrade.md).
  * Pure helpers for drawing; the server decides what is correct.
@@ -83,7 +85,6 @@ export function unitLabel(unit: string, locale = 'en'): string {
 }
 
 /** A number as written in the reader's language: see lib/number-format.ts. */
-import { groupDigits } from './number-format';
 export { formatNumber } from './number-format';
 
 /** Positions of the ticks of a number line, from 0 (left) to 1 (right), with their values. */

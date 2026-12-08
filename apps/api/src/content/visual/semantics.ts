@@ -100,6 +100,8 @@ export function expectedFor(a: VisualAsset): Expected | null {
     }
     case 'percentage_grid':
       return { value: ri((a.config as Config<'percentage_grid'>).percent) };
+    case 'geometry_3d':
+      return { value: ri((a.config as Config<'geometry_3d'>).cubes.length) };
     case 'average_balance': {
       const vs = (a.config as Config<'average_balance'>).values.map(R);
       return { value: vs.reduce((s, x) => s.add(x), ri(0)).div(ri(vs.length)) };
@@ -332,6 +334,12 @@ export function semanticProblems(a: VisualAsset): Problem[] {
         if (seen.has(key)) add(`/config/cubes/${i}`, 'DUPLICATE_CUBE', `cube ${key} appears twice`);
         seen.add(key);
       });
+      if (a.mode === 'answer' && c.view !== 'isometric')
+        add(
+          '/config/view',
+          'VIEW_NOT_COUNTABLE',
+          'counting the cubes needs the isometric view; a front, top or side view hides cubes',
+        );
       break;
     }
     case 'geometry_constructor': {

@@ -186,7 +186,7 @@ export const V2_ONLY = [
 export const UNIT_TABLE = {
   length: { mm: 1, cm: 10, dm: 100, m: 1000, km: 1_000_000 },
   mass: { g: 1, kg: 1000, t: 1_000_000 },
-  volume: { ml: 1, l: 1000 },
+  volume: { ml: 1, cm3: 1, l: 1000, dm3: 1000, m3: 1_000_000 },
   time: { s: 1, min: 60, h: 3600 },
 } as const satisfies Record<string, Record<string, number>>;
 export type Quantity = keyof typeof UNIT_TABLE;
@@ -308,6 +308,8 @@ export const NUMERIC_ANSWER = [
   'average_balance',
   'angle_explorer',
   'protractor',
+  /** How many unit cubes the solid has (isometric view only). */
+  'geometry_3d',
   ...V2_ONLY,
 ] as const satisfies readonly ComponentName[];
 
