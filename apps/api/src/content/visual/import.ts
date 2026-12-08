@@ -253,6 +253,7 @@ function columns(a: CanonicalVisual, authorId: string) {
     prompt: JSON.stringify(a.prompt),
     config: JSON.stringify(a.config),
     expected_answer: a.expectedAnswer ? JSON.stringify(a.expectedAnswer) : null,
+    bindings: a.bindings ? JSON.stringify(a.bindings) : null,
     question_ref: a.questionRef,
     scene_start_second: a.sceneStartSecond,
     notes: a.notes,

@@ -112,7 +112,40 @@ Expected answers are recomputed from the config with exact arithmetic
 (areas, volumes, fractions, percentages, averages, expressions); a file whose
 `expectedAnswer` disagrees is rejected (`ANSWER_MISMATCH`).
 
-**Not yet done** (see `docs/interactive-upgrade.md` for the plan): showing the
-exercises to learners and grading them on the server, Studio screens for
-visuals, handoff format 2, safe image upload. Until then imported visuals are
-stored and checked, but learners do not see them.
+## Handoff format 2: a picture that follows the question's numbers
+
+Set `"handoffVersion": 2` and give a `question_visual` a `bindings` list. The
+question generator picks `a`, `b`, `d` once; the picture is built from those
+same values, so the drawing, the stem and the answer key never disagree.
+Example: [examples/bound-question.visual.json](examples/bound-question.visual.json).
+
+- A binding is `{ "path": "/parts", "expr": "d" }`. `path` is one scalar place
+  of the component's config (the allowed places per component are in
+  `BINDABLE`, `apps/api/src/content/visual/bindings.ts`; `step_solver`,
+  `drag_drop`, `matching_pairs`, `geometry_3d` and `geometry_constructor` have
+  none). `expr` uses the same exact evaluator as question templates: numbers,
+  the question's variables, `+ - * / ^`, and its function list. There is no `eval`,
+  no `sqrt`, no trigonometry.
+- `config` holds valid starting values. A binding replaces them only when a
+  question is generated.
+- The check generates 20 questions from the template (seeds `v2-0` to `v2-19`)
+  and builds the picture for each; any failure is an error that names the
+  generated numbers (`BINDING_INSTANCE_INVALID`). Other errors: `BINDING_PATH`,
+  `BINDING_DUPLICATE`, `BINDING_EXPR`, `BINDING_UNKNOWN_VARIABLE`,
+  `BINDINGS_NOT_ALLOWED` (only a `question_visual` may have bindings).
+- A `question_visual` on a question that changes its numbers still needs
+  bindings (`FIXED_VISUAL_ON_DYNAMIC_QUESTION`); a fixed picture is only for a
+  question that never changes.
+- At run time the picture is built again from the numbers stored with that
+  learner's question and checked with the same rules. If that fails the
+  question is shown without the picture; a wrong picture is never shown.
+- Format 1 files and their content hashes are unchanged.
+
+Not checked: whether the picture shows the quantity the question asks about
+(for example the shaded part is the answer). The check proves the picture is
+valid for every sampled question, not that it is the right picture.
+
+**Learners:** exercises (`topic_activity`) and question pictures are shown only
+when `interactive.enabled` is `true` in `config/content.yaml`. See
+`docs/interactive-upgrade.md` for what is done and what is not (Studio screens
+for visuals, parametric `topic_activity` with `responseSpec`, safe image upload).

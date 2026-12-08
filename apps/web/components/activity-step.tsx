@@ -10,6 +10,7 @@ import {
   unitLabel,
 } from '../lib/activities';
 import { api, ApiError } from '../lib/api';
+import type { QuestionVisual } from '../lib/practice';
 import {
   AverageBalance,
   DecimalGrid,
@@ -151,7 +152,7 @@ function Drawing({ activity }: { activity: Activity }) {
   if (['drag_drop', 'matching', 'construct'].includes(activity.kind)) return null;
   if (activity.component === 'triangle_area') return <TriangleArea config={activity.config} />;
   if (activity.component === 'number_line') {
-    return <NumberLine config={activity.config} showTarget={activity.mode === 'answer'} />;
+    return <NumberLine config={activity.config} showTarget={activity.mode !== 'explore'} />;
   }
   const config = activity.config;
   switch (activity.component) {
@@ -182,7 +183,7 @@ function Drawing({ activity }: { activity: Activity }) {
     case 'geometry_3d':
       return <Geometry3D config={config} />;
     default:
-      return <FractionModel config={config} />;
+      return <FractionModel config={config} display={activity.mode === 'display'} />;
   }
 }
 
@@ -302,10 +303,20 @@ function NumberLine({
   );
 }
 
-function FractionModel({ config }: { config: Record<string, unknown> }) {
+function FractionModel({
+  config,
+  display = false,
+}: {
+  config: Record<string, unknown>;
+  display?: boolean;
+}) {
   const { t } = useI18n();
   const parts = num(config, 'parts');
-  const [picked, setPicked] = useState<Set<number>>(new Set());
+  // Shown with a question: the target part is shaded and nothing can be changed.
+  const target = Array.isArray(config.target) ? Number(config.target[0]) : 0;
+  const [picked, setPicked] = useState<Set<number>>(
+    new Set(display ? Array.from({ length: target }, (_, i) => i) : []),
+  );
   const toggle = (i: number) =>
     setPicked((s) => {
       const n = new Set(s);
@@ -326,18 +337,22 @@ function FractionModel({ config }: { config: Record<string, unknown> }) {
             fill: picked.has(i) ? 'var(--color-accent, #c0392b)' : 'var(--color-surface, #fff)',
             stroke: 'currentColor',
             strokeWidth: 1.5,
-            role: 'checkbox',
-            'aria-checked': picked.has(i),
-            'aria-label': String(i + 1),
-            tabIndex: 0,
-            style: { cursor: 'pointer' },
-            onClick: () => toggle(i),
-            onKeyDown: (e: React.KeyboardEvent) => {
-              if (e.key === ' ' || e.key === 'Enter') {
-                e.preventDefault();
-                toggle(i);
-              }
-            },
+            ...(display
+              ? {}
+              : {
+                  role: 'checkbox',
+                  'aria-checked': picked.has(i),
+                  'aria-label': String(i + 1),
+                  tabIndex: 0,
+                  style: { cursor: 'pointer' },
+                  onClick: () => toggle(i),
+                  onKeyDown: (e: React.KeyboardEvent) => {
+                    if (e.key === ' ' || e.key === 'Enter') {
+                      e.preventDefault();
+                      toggle(i);
+                    }
+                  },
+                }),
           } as const;
           return circle ? (
             <path key={i} d={slicePath(i, parts, 55, 150, 65)} {...shared} />
@@ -357,5 +372,26 @@ function FractionModel({ config }: { config: Record<string, unknown> }) {
         {picked.size}/{parts}
       </figcaption>
     </figure>
+  );
+}
+
+/** The picture that goes with a generated question; no input, no slider. */
+export function QuestionPicture({ visual }: { visual: QuestionVisual }) {
+  const activity: Activity = {
+    revisionId: 'question-visual',
+    ref: 'question-visual',
+    component: visual.component,
+    mode: 'display',
+    kind: 'explore',
+    supported: true,
+    prompt: visual.caption,
+    config: visual.config,
+    unit: null,
+    done: false,
+  };
+  return (
+    <div className="exercise" role="group" aria-label={visual.caption}>
+      <Drawing activity={activity} />
+    </div>
   );
 }
