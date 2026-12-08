@@ -1010,3 +1010,19 @@ section.done {
   height: auto;
   color: var(--color-text);
 }
+
+.place-table {
+  border-collapse: collapse;
+  text-align: center;
+}
+.place-table th,
+.place-table td {
+  border: 1px solid var(--color-border);
+  padding: calc(var(--space) * 2) calc(var(--space) * 3);
+}
+.place-table td {
+  font-size: 1.5rem;
+}
+.expression {
+  font-size: 1.5rem;
+}

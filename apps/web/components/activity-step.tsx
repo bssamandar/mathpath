@@ -10,6 +10,14 @@ import {
   unitLabel,
 } from '../lib/activities';
 import { api, ApiError } from '../lib/api';
+import {
+  AverageBalance,
+  DecimalGrid,
+  FractionOperation,
+  PercentageGrid,
+  PlaceValue,
+  StepSolver,
+} from './activity-numbers';
 import { useI18n } from './i18n-provider';
 import { Button } from './ui';
 
@@ -128,7 +136,23 @@ function Drawing({ activity }: { activity: Activity }) {
   if (activity.component === 'number_line') {
     return <NumberLine config={activity.config} showTarget={activity.mode === 'answer'} />;
   }
-  return <FractionModel config={activity.config} />;
+  const config = activity.config;
+  switch (activity.component) {
+    case 'place_value':
+      return <PlaceValue config={config} />;
+    case 'fraction_operation':
+      return <FractionOperation config={config} />;
+    case 'decimal_grid':
+      return <DecimalGrid config={config} />;
+    case 'percentage_grid':
+      return <PercentageGrid config={config} />;
+    case 'step_solver':
+      return <StepSolver config={config} />;
+    case 'average_balance':
+      return <AverageBalance config={config} />;
+    default:
+      return <FractionModel config={config} />;
+  }
 }
 
 function TriangleArea({ config }: { config: Record<string, unknown> }) {
