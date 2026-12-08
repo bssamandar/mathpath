@@ -249,3 +249,37 @@ valid for every sampled question, not that it is the right picture.
 when `interactive.enabled` is `true` in `config/content.yaml`. See
 `docs/interactive-upgrade.md` for what is done and what is not (Studio screens
 for visuals, parametric `topic_activity` with `responseSpec`, safe image upload).
+
+## Media: pictures and videos (`assets-index.json`)
+
+Files (SVG, PNG, JPEG, WebP, MP4) travel with the chapter in one folder, listed
+by `assets-index.json` (`docs/guides/examples/media/` is a working sample):
+
+```
+node dist/cli/import-content.js --check chapter.json --media assets/assets-index.json
+node dist/cli/import-content.js --dry-run --actor <phone> chapter.json --media assets/assets-index.json
+node dist/cli/import-content.js --actor <phone> chapter.json --media assets/assets-index.json
+```
+
+Every file lists `assetRef` (unique slug), `fileName` (plain name next to the
+index), `contentType`, `sizeBytes`, `sha256`, `alt` in **both** languages and
+`links` to a `topic` (`topicSlug`), a `question` (`questionRef` = the question's
+`externalRef`) or a `video_scene` (`videoAssetRef`, `sceneStartSecond`; the video
+must be in the same index; videos link to topics only).
+
+The check opens every file: wrong size or hash, a type that does not match the
+file's own bytes, an image over the side limit (`media.maxImageSide`), a missing
+file. **Nothing is executed.** An SVG is rebuilt from an allow-list (shapes,
+text, gradients; no script, `foreignObject`, event handler, external reference,
+`style`, DOCTYPE/ENTITY); what was dropped is a `SVG_CLEANED` warning and only the
+rebuilt SVG is stored. An SVG that cannot be made safe is `SVG_REJECTED`.
+
+Import is repeatable. Same `assetRef` and same bytes: nothing changes (missing
+links are added). Same `assetRef`, other bytes: `MEDIA_CONFLICT`; use a new
+`assetRef` for a changed file. Pictures become `ready`; an MP4 becomes `uploaded`
+and the worker transcodes it as for a Studio upload. Without a chapter file the
+links are not verified (`REFERENCES_NOT_CHECKED`). A real import needs the S3
+settings of the API (`S3_ENDPOINT`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`).
+
+Learners get a topic's pictures from `GET /topics/{id}/media` (alt text in their
+language, short-lived URL). Studio can link by hand: `POST /studio/media/{id}/links`.

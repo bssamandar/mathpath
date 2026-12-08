@@ -303,6 +303,7 @@ export const contentSchema = z
         segmentUrlTtlSeconds: positiveInt,
         keyRequestsPerMinute: positiveInt,
         maxImageBytes: positiveInt,
+        maxImageSide: positiveInt,
         maxSubtitleBytes: positiveInt,
       })
       .strict(),

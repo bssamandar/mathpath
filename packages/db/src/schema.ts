@@ -815,16 +815,34 @@ export interface MediaAssetsTable {
   parent_id: string | null;
   content_type: string;
   /** bigint: drivers return a string, number or BigInt, so read it with Number(). */
-  size_bytes: ColumnType<string | number | bigint, number, never>;
+  size_bytes: ColumnType<string | number | bigint, number, number>;
   source_key: string;
   status: ColumnType<MediaStatus, MediaStatus | undefined, MediaStatus>;
   hls_manifest_key: string | null;
   duration_s: number | null;
   renditions: ColumnType<Rendition[] | null, string | null | undefined, string | null>;
   error: string | null;
+  /** Set by a media import (assets-index.json); unique. */
+  external_ref: string | null;
+  sha256: string | null;
   uploaded_by: string;
   created_at: CreatedAt;
   updated_at: ColumnType<Date, Date | undefined, Date>;
+}
+
+export interface MediaLinksTable {
+  id: string;
+  media_id: string;
+  target_type: 'topic' | 'question' | 'video_scene';
+  topic_id: string | null;
+  question_template_id: string | null;
+  video_id: string | null;
+  scene_start_second: number | null;
+  /** Alternative text per content language. */
+  alt: ColumnType<Record<string, string>, string, never>;
+  caption: ColumnType<Record<string, string> | null, string | null | undefined, never>;
+  created_by: string;
+  created_at: CreatedAt;
 }
 
 export interface MediaKeysTable {
@@ -869,6 +887,7 @@ export interface Database {
   question_template_versions: QuestionTemplateVersionsTable;
   media_assets: MediaAssetsTable;
   media_keys: MediaKeysTable;
+  media_links: MediaLinksTable;
   assessments: AssessmentsTable;
   attempts: AttemptsTable;
   attempt_items: AttemptItemsTable;

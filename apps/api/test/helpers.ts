@@ -81,5 +81,6 @@ export function browser(server: Parameters<typeof request>[0]) {
     post: (url: string) => request(server).post(url).set('User-Agent', BROWSER_UA),
     patch: (url: string) => request(server).patch(url).set('User-Agent', BROWSER_UA),
     put: (url: string) => request(server).put(url).set('User-Agent', BROWSER_UA),
+    delete: (url: string) => request(server).delete(url).set('User-Agent', BROWSER_UA),
   };
 }
