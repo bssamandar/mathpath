@@ -63,6 +63,21 @@ describe('the shipped examples', () => {
   });
 });
 
+describe('the chapter and sidecar pair', () => {
+  it('checks clean together, with every link verified', () => {
+    const chapter = JSON.parse(
+      readFileSync(
+        resolve(__dirname, '../../../../../docs/guides/examples/sample-chapter.json'),
+        'utf8',
+      ),
+    );
+    const r = checkSidecar(examples('sample-chapter.visual.json'), 'pair', chapter);
+    expect(r.issues).toEqual([]);
+    expect(r.referencesChecked).toBe(true);
+    expect(r.assets).toHaveLength(3);
+  });
+});
+
 describe('structure', () => {
   it('rejects unknown fields at every level', () => {
     expect(codes({ ...triangle(), surprise: 1 })).toContain('UNKNOWN_FIELD');
