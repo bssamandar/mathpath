@@ -10,6 +10,8 @@ import {
   placeDigits,
   prettyExpression,
   slicePath,
+  textWidth,
+  triangleLabels,
   triangleLayout,
   unitLabel,
 } from './activities';
@@ -58,6 +60,37 @@ describe('activities', () => {
     const obtuse = triangleLayout(4, 3, 7);
     expect(obtuse.apex.x).toBeGreaterThan(obtuse.b.x);
     expect(obtuse.a.x).toBeGreaterThanOrEqual(30);
+  });
+  it('keeps every triangle label inside the drawing at the slider extremes (F-45)', () => {
+    for (const [b, h, d] of [
+      [2, 2, -3],
+      [2, 10, 15],
+      [12, 10, 0],
+      [2, 10, -15],
+      [8, 1, 4],
+    ] as const) {
+      for (const unit of ['sm', 'см']) {
+        const l = triangleLayout(b, h, d);
+        const baseText = `${b} ${unit}`;
+        const heightText = `${h} ${unit}`;
+        const out = triangleLabels(l, baseText, heightText);
+        const v = out.viewBox;
+        const inside = (x1: number, x2: number, y1: number, y2: number) =>
+          x1 >= v.x && x2 <= v.x + v.width && y1 >= v.y && y2 <= v.y + v.height;
+        const hw = textWidth(heightText, 12);
+        const hx = out.height!.anchor === 'start' ? out.height!.x : out.height!.x - hw;
+        expect(
+          inside(hx, hx + hw, out.height!.y - 12, out.height!.y),
+          `h ${b},${h},${d} ${unit}`,
+        ).toBe(true);
+        const bw = textWidth(baseText, 12);
+        expect(
+          inside(out.base!.x - bw / 2, out.base!.x + bw / 2, out.base!.y - 12, out.base!.y),
+          `b ${b},${h},${d}`,
+        ).toBe(true);
+        for (const p of [l.a, l.b, l.apex]) expect(inside(p.x, p.x, p.y, p.y)).toBe(true);
+      }
+    }
   });
   it('splits a number into places and writes its expanded form', () => {
     expect(placeDigits(3405)).toEqual([

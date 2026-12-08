@@ -76,9 +76,19 @@ const matching_pairs = z.strictObject({
 const triangle_area = z.strictObject({
   base: positive,
   height: positive,
+  /**
+   * Where the foot of the altitude is, measured along the base line from its
+   * left end A (0 = under A, `base` = under B, negative or more than `base`:
+   * outside the base, an obtuse triangle).
+   */
   apexOffset: num,
   showGrid: z.boolean(),
+  /** The dashed altitude line (and the dashed base extension when its foot is outside). */
   showAltitude: z.boolean(),
+  /** The base's number under it. Default true. */
+  showBaseLabel: z.boolean().optional(),
+  /** The height's number beside the altitude. Default: the same as showAltitude. */
+  showHeightLabel: z.boolean().optional(),
   unit,
 });
 const composite_area = z.strictObject({

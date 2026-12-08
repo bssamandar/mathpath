@@ -91,6 +91,9 @@ export const en = {
   'activity.errorLimit': 'Too many tries for today. Come back tomorrow.',
   'activity.errorFailed': 'Something went wrong. Try again.',
   'activity.triangle': 'A triangle with base {base} {unit} and height {height} {unit}.',
+  'activity.triangle.base': 'A triangle with base {base} {unit}.',
+  'activity.triangle.height': 'A triangle with height {height} {unit}.',
+  'activity.triangle.plain': 'A triangle.',
   'activity.line': 'A number line from {min} to {max}.',
   'activity.parts': 'A shape cut into {parts} equal parts. Tap parts to shade them.',
   'activity.composite':

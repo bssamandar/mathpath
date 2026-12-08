@@ -133,6 +133,63 @@ export function triangleLayout(base: number, height: number, apexOffset: number)
   };
 }
 
+/** Rough width of a label in drawing units (digits and Latin/Cyrillic letters at most ~0.62 em). */
+export const textWidth = (text: string, size: number) => text.length * size * 0.62;
+
+export interface Box {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+/**
+ * Where the triangle's labels go and the viewBox that holds the drawing and
+ * every label with 6 units to spare (F-45). The base label sits under the
+ * base; the height label beside the altitude, on the side away from the
+ * triangle's body, and on the left when the right side has no room.
+ */
+export function triangleLabels(
+  l: ReturnType<typeof triangleLayout>,
+  baseText: string | null,
+  heightText: string | null,
+  size = 12,
+): {
+  base?: { x: number; y: number };
+  height?: { x: number; y: number; anchor: 'start' | 'end' };
+  viewBox: Box;
+} {
+  const pad = 6;
+  const xs = [l.a.x, l.b.x, l.apex.x, l.foot.x];
+  const ys = [l.a.y, l.apex.y];
+  const out: ReturnType<typeof triangleLabels> = { viewBox: { x: 0, y: 0, width: 0, height: 0 } };
+  if (baseText) {
+    const x = (l.a.x + l.b.x) / 2;
+    const y = l.a.y + 16;
+    out.base = { x, y };
+    const w = textWidth(baseText, size);
+    xs.push(x - w / 2, x + w / 2);
+    ys.push(y);
+  }
+  if (heightText) {
+    const w = textWidth(heightText, size);
+    const y = (l.apex.y + l.foot.y) / 2 + size / 3;
+    // right of the altitude unless the triangle's body lies there and the left is clear
+    const bodyRight = (l.a.x + l.b.x) / 2 > l.foot.x;
+    const anchor: 'start' | 'end' = bodyRight && l.foot.x - 4 - w >= 0 ? 'end' : 'start';
+    const x = anchor === 'start' ? l.foot.x + 4 : l.foot.x - 4;
+    out.height = { x, y, anchor };
+    xs.push(anchor === 'start' ? x + w : x - w);
+    ys.push(y - size, y);
+  }
+  const minX = Math.min(0, ...xs) - (Math.min(...xs) < pad ? pad : 0);
+  const maxX = Math.max(300, ...xs.map((v) => v + pad));
+  const minY = Math.min(0, ...ys.map((v) => v - pad));
+  const maxY = Math.max(200, ...ys.map((v) => v + pad));
+  out.viewBox = { x: minX, y: minY, width: maxX - minX, height: maxY - minY };
+  return out;
+}
+
 /** Digits of a whole number with the place each one stands in (0 = ones). */
 export function placeDigits(n: number): { digit: number; place: number }[] {
   const digits = String(Math.trunc(n)).split('');

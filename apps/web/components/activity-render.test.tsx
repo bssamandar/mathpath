@@ -216,6 +216,35 @@ describe('learner drawings', () => {
     expect(plain).not.toContain('class="value-label"');
   });
 
+  it('controls the altitude, its number and the screen reader text separately (F-44/F-45)', () => {
+    const base = samples.find((x) => x.component === 'triangle_area')!;
+    const draw = (extra: Record<string, unknown>, locale: 'uz-Latn' | 'ru' = 'uz-Latn') =>
+      render(
+        asActivity({
+          ...base,
+          mode: 'explore',
+          config: { base: 6, height: 7, apexOffset: 2, showGrid: false, unit: 'cm', ...extra },
+        }),
+        locale,
+      );
+    const hidden = draw({ showAltitude: false });
+    expect(hidden).not.toContain('stroke-dasharray="4 3"');
+    expect(hidden).not.toMatch(/>7 sm</);
+    expect(hidden).toMatch(/aria-label="Asosi 6 sm bo‘lgan uchburchak\."/);
+    const lineOnly = draw({ showAltitude: true, showHeightLabel: false });
+    expect(lineOnly).toContain('stroke-dasharray="4 3"');
+    expect(lineOnly).not.toMatch(/>7 sm</);
+    const numberOnly = draw({ showAltitude: false, showHeightLabel: true }, 'ru');
+    expect(numberOnly).not.toContain('stroke-dasharray="4 3"');
+    expect(numberOnly).toMatch(/>7 см</);
+    expect(numberOnly).toContain('высотой 7 см');
+    const none = draw({ showAltitude: false, showBaseLabel: false });
+    expect(none).toMatch(/aria-label="Uchburchak\."/);
+    expect(none).not.toMatch(/>6 sm</);
+    const obtuse = draw({ showAltitude: true, apexOffset: 9 });
+    expect(obtuse).toContain('stroke-dasharray="2 3"');
+  });
+
   it('never writes the measure of an angle that has to be read', () => {
     const angle = {
       ...samples.find((s) => s.component === 'angle_explorer')!,

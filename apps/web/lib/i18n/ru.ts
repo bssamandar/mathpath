@@ -93,6 +93,9 @@ export const ru: Messages = {
   'activity.errorLimit': 'На сегодня слишком много попыток. Возвращайтесь завтра.',
   'activity.errorFailed': 'Что-то пошло не так. Попробуйте ещё раз.',
   'activity.triangle': 'Треугольник с основанием {base} {unit} и высотой {height} {unit}.',
+  'activity.triangle.base': 'Треугольник с основанием {base} {unit}.',
+  'activity.triangle.height': 'Треугольник с высотой {height} {unit}.',
+  'activity.triangle.plain': 'Треугольник.',
   'activity.line': 'Числовая прямая от {min} до {max}.',
   'activity.parts':
     'Фигура, разделённая на {parts} равных частей. Нажимайте на части, чтобы закрасить их.',

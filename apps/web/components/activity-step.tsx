@@ -7,6 +7,7 @@ import {
   formatNumber,
   lineTicks,
   slicePath,
+  triangleLabels,
   triangleLayout,
   unitLabel,
 } from '../lib/activities';
@@ -266,12 +267,28 @@ export function Drawing({ activity }: { activity: Activity }) {
   }
 }
 
+/**
+ * A triangle on its base. `showAltitude` draws the dashed altitude (and the
+ * dashed extension of the base when its foot lies outside). The numbers are
+ * separate: `showBaseLabel` (default true) and `showHeightLabel` (default:
+ * as `showAltitude`). The screen reader text says exactly the numbers drawn,
+ * never one the picture hides. Every label stays inside the drawing (F-45).
+ */
 function TriangleArea({ config }: { config: Record<string, unknown> }) {
   const { t, locale } = useI18n();
   const base = num(config, 'base');
   const height = num(config, 'height');
+  const offset = num(config, 'apexOffset');
   const unit = unitLabel(String(config.unit), locale);
-  const l = triangleLayout(base, height, num(config, 'apexOffset'));
+  const l = triangleLayout(base, height, offset);
+  const altitude = config.showAltitude === true;
+  const showBase = config.showBaseLabel !== false;
+  const showHeight =
+    typeof config.showHeightLabel === 'boolean' ? config.showHeightLabel : altitude;
+  const baseText = showBase ? `${formatNumber(base, locale)} ${unit}` : null;
+  const heightText = showHeight ? `${formatNumber(height, locale)} ${unit}` : null;
+  const labels = triangleLabels(l, baseText, heightText);
+  const v = labels.viewBox;
   const grid = [];
   if (config.showGrid === true) {
     for (let x = 0; x <= base; x += 1) {
@@ -297,13 +314,23 @@ function TriangleArea({ config }: { config: Record<string, unknown> }) {
       );
     }
   }
+  const b = formatNumber(base, locale);
+  const h = formatNumber(height, locale);
+  const label = showBase
+    ? showHeight
+      ? t('activity.triangle', { base: b, height: h, unit })
+      : t('activity.triangle.base', { base: b, unit })
+    : showHeight
+      ? t('activity.triangle.height', { height: h, unit })
+      : t('activity.triangle.plain');
+  const outside = offset < 0 || offset > base;
   return (
     <figure>
       <svg
-        viewBox="0 0 300 200"
+        viewBox={`${v.x} ${v.y} ${v.width} ${v.height}`}
         className="drawing"
         role="img"
-        aria-label={t('activity.triangle', { base, height, unit })}
+        aria-label={label}
       >
         <g stroke="var(--color-border)" strokeWidth="0.5">
           {grid}
@@ -314,7 +341,7 @@ function TriangleArea({ config }: { config: Record<string, unknown> }) {
           stroke="currentColor"
           strokeWidth="2"
         />
-        {config.showAltitude === true && (
+        {altitude && (
           <line
             x1={l.apex.x}
             y1={l.apex.y}
@@ -324,18 +351,38 @@ function TriangleArea({ config }: { config: Record<string, unknown> }) {
             strokeDasharray="4 3"
           />
         )}
-        <text
-          x={(l.a.x + l.b.x) / 2}
-          y={l.a.y + 16}
-          textAnchor="middle"
-          fontSize="12"
-          fill="currentColor"
-        >
-          {formatNumber(base, locale)} {unit}
-        </text>
-        <text x={l.foot.x + 4} y={(l.apex.y + l.foot.y) / 2} fontSize="12" fill="currentColor">
-          {formatNumber(height, locale)} {unit}
-        </text>
+        {altitude && outside && (
+          <line
+            x1={offset < 0 ? l.foot.x : l.b.x}
+            y1={l.a.y}
+            x2={offset < 0 ? l.a.x : l.foot.x}
+            y2={l.a.y}
+            stroke="currentColor"
+            strokeDasharray="2 3"
+          />
+        )}
+        {labels.base && (
+          <text
+            x={labels.base.x}
+            y={labels.base.y}
+            textAnchor="middle"
+            fontSize="12"
+            fill="currentColor"
+          >
+            {baseText}
+          </text>
+        )}
+        {labels.height && (
+          <text
+            x={labels.height.x}
+            y={labels.height.y}
+            textAnchor={labels.height.anchor}
+            fontSize="12"
+            fill="currentColor"
+          >
+            {heightText}
+          </text>
+        )}
       </svg>
     </figure>
   );

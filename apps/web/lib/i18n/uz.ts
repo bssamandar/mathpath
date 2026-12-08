@@ -93,6 +93,9 @@ export const uz: Messages = {
   'activity.errorLimit': 'Bugun urinishlar juda ko‘p bo‘ldi. Ertaga qayt.',
   'activity.errorFailed': 'Nimadir xato ketdi. Qayta urinib ko‘r.',
   'activity.triangle': 'Asosi {base} {unit}, balandligi {height} {unit} bo‘lgan uchburchak.',
+  'activity.triangle.base': 'Asosi {base} {unit} bo‘lgan uchburchak.',
+  'activity.triangle.height': 'Balandligi {height} {unit} bo‘lgan uchburchak.',
+  'activity.triangle.plain': 'Uchburchak.',
   'activity.line': '{min} dan {max} gacha sonlar o‘qi.',
   'activity.parts': '{parts} ta teng bo‘lakka bo‘lingan shakl. Bo‘laklarni bosib bo‘ya.',
   'activity.composite':
