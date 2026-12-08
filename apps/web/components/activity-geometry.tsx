@@ -219,7 +219,7 @@ export function AngleExplorer({
   protractor = false,
 }: {
   config: Config;
-  mode: 'explore' | 'answer';
+  mode: 'explore' | 'answer' | 'display';
   protractor?: boolean;
 }) {
   const { t } = useI18n();

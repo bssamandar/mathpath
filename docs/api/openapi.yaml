@@ -3437,6 +3437,17 @@ components:
         position: { type: integer }
         type: { $ref: '#/components/schemas/QuestionType' }
         stem: { type: string, description: Text with inline LaTeX delimited by `$...$`. }
+        visual:
+          type: object
+          description: |
+            A picture built from this question's own numbers. Only present when
+            interactive visuals are switched on and the question has a published picture.
+          required: [component, mode, caption, config]
+          properties:
+            component: { type: string }
+            mode: { type: string, enum: [display] }
+            caption: { type: string }
+            config: { type: object, additionalProperties: true }
         choices:
           type: array
           description: Shuffled per instance. IDs are opaque per instance.

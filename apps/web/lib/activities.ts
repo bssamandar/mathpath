@@ -7,7 +7,7 @@ export interface Activity {
   revisionId: string;
   ref: string;
   component: string;
-  mode: 'explore' | 'answer';
+  mode: 'explore' | 'answer' | 'display';
   kind: 'number' | 'drag_drop' | 'matching' | 'construct' | 'explore';
   supported: boolean;
   prompt: string;

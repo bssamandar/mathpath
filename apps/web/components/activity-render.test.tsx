@@ -180,3 +180,29 @@ describe('learner drawings', () => {
     }
   });
 });
+
+describe('question pictures', () => {
+  it('draws the picture bound to a question, without any input', async () => {
+    const { QuestionPicture } = await import('./activity-step');
+    const html = renderToStaticMarkup(
+      <I18nProvider locale="uz-Latn">
+        <QuestionPicture
+          visual={{
+            component: 'fraction_model',
+            mode: 'display',
+            caption: 'Rasm',
+            config: { shape: 'circle', parts: 9, target: [5, 9] },
+          }}
+        />
+      </I18nProvider>,
+    );
+    expect(html).toContain('aria-label="Rasm"');
+    expect(html).toContain('<svg');
+    expect(html).not.toContain('<input');
+    expect(html).not.toContain('<form');
+    // nine slices, five of them shaded, none of them clickable
+    expect(html.match(/<path /g)).toHaveLength(9);
+    expect(html.match(/fill="var\(--color-accent/g)).toHaveLength(5);
+    expect(html).not.toContain('role="checkbox"');
+  });
+});

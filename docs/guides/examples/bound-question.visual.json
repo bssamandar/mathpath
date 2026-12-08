@@ -1,0 +1,26 @@
+{
+  "handoffVersion": 2,
+  "trackSlug": "school-maths",
+  "courseSlug": "grade-5",
+  "chapterSlug": "ordinary-fractions",
+  "assets": [
+    {
+      "externalRef": "frac-add-like-picture",
+      "topicSlug": "adding-like-fractions",
+      "component": "fraction_model",
+      "placement": "question_visual",
+      "questionRef": "g5-frac-add-like-001",
+      "mode": "display",
+      "prompt": {
+        "uz-Latn": "Doira teng bo'laklarga bo'lingan, yig'indi qismi bo'yalgan.",
+        "ru": "Круг разделён на равные части, закрашена сумма."
+      },
+      "config": { "shape": "circle", "parts": 8, "target": [3, 8] },
+      "bindings": [
+        { "path": "/parts", "expr": "d" },
+        { "path": "/target/0", "expr": "a + b" },
+        { "path": "/target/1", "expr": "d" }
+      ]
+    }
+  ]
+}

@@ -683,6 +683,12 @@ export interface VisualAssetRevisionsTable {
   >;
   question_ref: string | null;
   scene_start_second: number | null;
+  /** Handoff 2: how a question_visual follows the numbers of its question. */
+  bindings: ColumnType<
+    Record<string, unknown>[] | null,
+    Record<string, unknown>[] | string | null | undefined,
+    Record<string, unknown>[] | string | null
+  >;
   notes: string | null;
   content_hash: string;
   author_id: string;

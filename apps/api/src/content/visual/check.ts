@@ -6,7 +6,9 @@
 import { z } from 'zod';
 import { contentHash } from '../documents';
 import type { ChapterFile } from '../importer';
-import { asset, SLUG, type VisualAsset } from './handoff-v1';
+import { templateBody } from '@mathpath/questions';
+import { asset, type ComponentName, SLUG, type VisualAsset } from './handoff-v1';
+import { type Binding, bindingList, bindingProblems, checkInstances } from './bindings';
 import { expectedFor, semanticProblems } from './semantics';
 
 export interface Issue {
@@ -22,7 +24,9 @@ export interface Issue {
 
 /** An asset in the form the database stores, whichever handoff format it came in. */
 export interface CanonicalVisual {
-  handoffVersion: 1;
+  handoffVersion: 1 | 2;
+  /** Handoff 2 only: how the picture follows the question's numbers. */
+  bindings: Binding[] | null;
   externalRef: string;
   topicSlug: string;
   component: string;
@@ -48,7 +52,7 @@ export interface SidecarCheck {
 }
 
 const header = z.looseObject({
-  handoffVersion: z.literal(1),
+  handoffVersion: z.union([z.literal(1), z.literal(2)]),
   trackSlug: z.string().regex(SLUG),
   courseSlug: z.string().regex(SLUG),
   chapterSlug: z.string().regex(SLUG),
@@ -60,9 +64,13 @@ const pointer = (path: readonly PropertyKey[]): string =>
     ? `/${path.map((p) => String(p).replace(/~/g, '~0').replace(/\//g, '~1')).join('/')}`
     : '';
 
-export function canonical(a: VisualAsset): CanonicalVisual {
+export function canonical(
+  a: VisualAsset,
+  version: 1 | 2 = 1,
+  bindings: Binding[] | null = null,
+): CanonicalVisual {
   const body = {
-    handoffVersion: 1 as const,
+    handoffVersion: version,
     externalRef: a.externalRef,
     topicSlug: a.topicSlug,
     component: a.component,
@@ -75,7 +83,9 @@ export function canonical(a: VisualAsset): CanonicalVisual {
     sceneStartSecond: a.sceneStartSecond ?? null,
     notes: a.notes ?? null,
   };
-  return { ...body, hash: contentHash(body) };
+  // Format 1 keeps the exact hash it always had, so re-importing an old file changes nothing.
+  const hashed = version === 1 ? body : { ...body, bindings };
+  return { ...body, bindings, hash: contentHash(hashed) };
 }
 
 export function checkSidecar(
@@ -140,6 +150,48 @@ export function checkSidecar(
         });
   }
 
+  /** Binding checks that need the question: its variables, then 20 generated instances. */
+  function checkBindings(
+    a: VisualAsset,
+    list: Binding[],
+    q: { type: string; body: Record<string, unknown> },
+    names: ReadonlySet<string>,
+    base: string,
+    ctx: { externalRef: string; topicSlug: string },
+  ) {
+    const problems = bindingProblems(a.component as ComponentName, list, names);
+    for (const p of problems)
+      add({ severity: 'error', pointer: base + p.path, code: p.code, message: p.message, ...ctx });
+    if (names.size === 0)
+      add({
+        severity: 'warning',
+        pointer: `${base}/bindings`,
+        code: 'BINDINGS_ON_FIXED_QUESTION',
+        message: 'this question has no variables, so the bindings always give the same picture',
+        ...ctx,
+      });
+    if (problems.length > 0) return;
+    const body = templateBody.safeParse(q.body);
+    if (!body.success) return; // the chapter file's own check reports the broken template
+    const { failures, checked } = checkInstances(a, list, q.type as never, body.data);
+    for (const f of failures.slice(0, 3))
+      add({
+        severity: 'error',
+        pointer: `${base}/bindings`,
+        code: 'BINDING_INSTANCE_INVALID',
+        message: `for generated question ${f.seed} (${JSON.stringify(f.params)}): ${f.code}: ${f.message}`,
+        ...ctx,
+      });
+    if (failures.length > 3)
+      add({
+        severity: 'error',
+        pointer: `${base}/bindings`,
+        code: 'BINDING_INSTANCE_INVALID',
+        message: `${failures.length - 3} more of ${checked} generated questions cannot be drawn`,
+        ...ctx,
+      });
+  }
+
   const topics = new Map(chapter?.topics.map((t) => [t.slug, t]));
   const questionRefs = new Set(
     chapter?.topics.flatMap((t) => t.questions.map((q) => q.externalRef)),
@@ -150,7 +202,30 @@ export function checkSidecar(
     const base = `/assets/${index}`;
     const ref = (rawAsset as { externalRef?: unknown } | null)?.externalRef;
     const named = typeof ref === 'string' ? { externalRef: ref } : {};
-    const parsed = asset.safeParse(rawAsset);
+    // Handoff 2 adds `bindings` to an otherwise unchanged asset; it is checked on its own.
+    let bindings: Binding[] | null = null;
+    let forAsset: unknown = rawAsset;
+    if (
+      top.data.handoffVersion === 2 &&
+      typeof rawAsset === 'object' &&
+      rawAsset !== null &&
+      'bindings' in rawAsset
+    ) {
+      const { bindings: rawBindings, ...rest } = rawAsset as Record<string, unknown>;
+      forAsset = rest;
+      const list = bindingList.safeParse(rawBindings);
+      if (list.success) bindings = list.data;
+      else
+        for (const i of list.error.issues)
+          add({
+            severity: 'error',
+            pointer: `${base}/bindings${pointer(i.path)}`,
+            code: i.code === 'unrecognized_keys' ? 'UNKNOWN_FIELD' : 'SCHEMA',
+            message: i.message,
+            ...named,
+          });
+    }
+    const parsed = asset.safeParse(forAsset);
     if (!parsed.success) {
       for (const i of parsed.error.issues)
         add({
@@ -164,6 +239,15 @@ export function checkSidecar(
     }
     const a = parsed.data;
     const ctx = { externalRef: a.externalRef, topicSlug: a.topicSlug };
+    if (bindings && a.placement !== 'question_visual')
+      add({
+        severity: 'error',
+        pointer: `${base}/bindings`,
+        code: 'BINDINGS_NOT_ALLOWED',
+        message:
+          'bindings only work on a question_visual (a picture shown with a generated question)',
+        ...ctx,
+      });
     if (a.externalRef.length < 3 || a.externalRef.length > 80)
       add({
         severity: 'error',
@@ -220,15 +304,21 @@ export function checkSidecar(
               message: `topic "${a.topicSlug}" has no question "${a.questionRef}"`,
               ...ctx,
             });
-          else if (Object.keys(q.body.variables ?? {}).length > 0)
-            add({
-              severity: 'error',
-              pointer: `${base}/questionRef`,
-              code: 'FIXED_VISUAL_ON_DYNAMIC_QUESTION',
-              message:
-                'this question changes its numbers, so a fixed picture would not match; handoff format 2 binds a picture to the question numbers',
-              ...ctx,
-            });
+          else {
+            const names = new Set(Object.keys(q.body.variables ?? {}));
+            if (names.size > 0 && !bindings)
+              add({
+                severity: 'error',
+                pointer: `${base}/questionRef`,
+                code: 'FIXED_VISUAL_ON_DYNAMIC_QUESTION',
+                message:
+                  top.data.handoffVersion === 2
+                    ? 'this question changes its numbers, so the picture needs "bindings" that follow them'
+                    : 'this question changes its numbers, so a fixed picture would not match; handoff format 2 binds a picture to the question numbers',
+                ...ctx,
+              });
+            if (bindings) checkBindings(a, bindings, q, names, base, ctx);
+          }
         }
         if (a.placement === 'video_visual') {
           const scenes = (topic.videoScript as { scenes?: { startSecond?: unknown }[] } | undefined)
@@ -252,7 +342,7 @@ export function checkSidecar(
         /* reported by semanticProblems */
       }
     }
-    result.assets.push(canonical(a));
+    result.assets.push(canonical(a, top.data.handoffVersion, bindings));
   });
 
   if (!chapter)

@@ -49,6 +49,12 @@ Chizish (19/19): `triangle_area`, `number_line`, `fraction_model`, va P3a dan: `
 
 Hali yo'q (keyingi bosqichlar): "issued instance" (P4, parametrli mashqlar bilan birga kerak), qolgan 16 komponent (P3), Studio'da ko'rib chiqish va preview (P6). Nashr hozir `content:publish` huquqi bilan bitta bosqichda; to'rt ko'z qoidasi P6 da qo'shiladi.
 
+## P4a holati (2026-12-08)
+
+Handoff 2, birinchi qism: `question_visual` ga `bindings` (rasm savol sonlariga bog'lanadi). Ishlaydi va test qilingan: yo'l allowlist'i har komponent uchun, aniq evaluator (eval yo'q), importda 20 ta generator sinovi (`v2-0`..`v2-19`), ish vaqtida rasm o'quvchining o'sha savolining saqlangan sonlaridan qayta quriladi va bir xil qoidalar bilan tekshiriladi, buzilsa rasm ko'rsatilmaydi. v1 hash'lari o'zgarmagan.
+
+Hali yo'q (P4b): mustaqil parametrik `topic_activity` (`variables`/`constraints`/`bindings`), server tomonidagi "issued instance", `responseSpec` baholash turlari. Tekshirilmaydigan narsa: rasm savol so'ragan miqdorni ko'rsatishi (faqat rasm har bir namunada to'g'ri chizilishi isbotlanadi).
+
 ## 4. Hajm haqida ochiq gap
 
 Bu o'nlab komponent, baholash, Studio va media ishidan iborat; spec o'zi ham "demo bilan cheklanma" deydi. Men uni bosqichma-bosqich PR qilaman, har birini siz merge qilasiz. Hammasi bir sessiyada tugamaydi: har bosqich oxirida ZIP'ga qo'shiladigan hujjatlar (capabilities.json va boshqalar) faqat o'sha paytgacha haqiqatan ishlagan narsani "implemented" deb ko'rsatadi.
