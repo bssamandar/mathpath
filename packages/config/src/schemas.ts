@@ -316,6 +316,9 @@ export const contentSchema = z
         enabled: z.boolean(),
         // Tries per learner and exercise in 24 hours (stops guessing by brute force).
         maxTriesPerDay: positiveInt,
+        // A revision must be reviewed by a second person (or an admin while
+        // adminSelfReview is on) before it can be published.
+        requireReview: z.boolean().optional(),
       })
       .strict(),
   })

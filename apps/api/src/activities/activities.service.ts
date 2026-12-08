@@ -81,6 +81,20 @@ export const SUPPORTED = [
 ] as const;
 const supported = (c: string): boolean => (SUPPORTED as readonly string[]).includes(c);
 
+/** The stored fields of an exercise that a learner's view is built from. */
+export interface PreviewRow {
+  id: string;
+  external_ref: string;
+  component: string;
+  mode: string;
+  prompt: unknown;
+  config: Record<string, unknown>;
+  expected_answer: Record<string, unknown> | null;
+  bindings: unknown;
+  response_spec: Record<string, unknown> | null;
+  explore: Record<string, unknown> | null;
+}
+
 export interface LearnerActivity {
   revisionId: string;
   ref: string;
@@ -349,6 +363,15 @@ export class ActivitiesService {
       })
       .execute();
     return { id, seed, params };
+  }
+
+  /** What a stored or unsaved exercise looks like to a learner, for the Studio preview. */
+  previewView(
+    r: PreviewRow,
+    locale: string,
+    instance: { id: string; seed: string; params: Record<string, string> } | null,
+  ): LearnerActivity {
+    return this.view(r, 'preview', locale, instance, false);
   }
 
   /** What one exercise looks like to one learner (an instance, for a generated one). */
@@ -753,8 +776,17 @@ export class ActivitiesService {
         .executeTakeFirst();
       if (!rev) throw notFound();
       if (rev.status === 'published') return;
-      if (rev.status !== 'draft' && rev.status !== 'approved') {
-        throw new ProblemException(409, 'VISUAL_NOT_PUBLISHABLE', 'Only a draft can be published.');
+      const reviewed = this.rules.interactive.requireReview === true;
+      if (
+        reviewed ? rev.status !== 'approved' : rev.status !== 'draft' && rev.status !== 'approved'
+      ) {
+        throw new ProblemException(
+          409,
+          'VISUAL_NOT_PUBLISHABLE',
+          reviewed
+            ? 'Only an approved revision can be published: send it to review first.'
+            : 'Only a draft can be published.',
+        );
       }
       await trx
         .updateTable('visual_asset_revisions')

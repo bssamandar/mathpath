@@ -5,6 +5,7 @@ import type { NestExpressApplication } from '@nestjs/platform-express';
 import { DiscoveryModule } from '@nestjs/core';
 import { Test } from '@nestjs/testing';
 import type { Kysely } from 'kysely';
+import { ActivitiesService } from '../src/activities/activities.service';
 import { configureApp } from '../src/app.factory';
 import { AppModule } from '../src/app.module';
 import { Clock } from '../src/common/clock';
@@ -82,5 +83,19 @@ export function browser(server: Parameters<typeof request>[0]) {
     patch: (url: string) => request(server).patch(url).set('User-Agent', BROWSER_UA),
     put: (url: string) => request(server).put(url).set('User-Agent', BROWSER_UA),
     delete: (url: string) => request(server).delete(url).set('User-Agent', BROWSER_UA),
+  };
+}
+
+/**
+ * Most interactive tests publish a draft directly. The review rule has its own
+ * tests (studio-visuals.e2e.test.ts); here it is switched off.
+ */
+export function skipVisualReview(t: TestApp): void {
+  const service = t.app.get(ActivitiesService) as unknown as {
+    rules: { interactive: Record<string, unknown> };
+  };
+  service.rules = {
+    ...service.rules,
+    interactive: { ...service.rules.interactive, requireReview: false },
   };
 }

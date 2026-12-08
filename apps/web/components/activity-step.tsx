@@ -207,7 +207,7 @@ function num(config: Record<string, unknown>, key: string): number {
 }
 
 /** One drawing per component. Each is plain SVG with a text alternative. */
-function Drawing({ activity }: { activity: Activity }) {
+export function Drawing({ activity }: { activity: Activity }) {
   if (['drag_drop', 'matching', 'construct'].includes(activity.kind)) return null;
   if (activity.component === 'triangle_area') return <TriangleArea config={activity.config} />;
   if (activity.component === 'number_line') {

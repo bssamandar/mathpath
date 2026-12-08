@@ -27,6 +27,12 @@ rm -rf "$LOG_DIR/config" && cp -r "$ROOT/config" "$LOG_DIR/config"
 sed -i -E 's/^(  resendAfterSeconds:) [0-9]+/\1 1/' "$LOG_DIR/config/auth.yaml"
 sed -i -E -e 's/^(  perIpPrefix: \{ limit:) [0-9]+/\1 1000/' \
   -e 's/^(  perDevice: \{ limit:) [0-9]+/\1 1000/' "$LOG_DIR/config/risk.yaml"
+# E2E_INTERACTIVE=on shows interactive exercises to learners in this run only
+# (the shipped default stays off).
+if [ "${E2E_INTERACTIVE:-off}" = on ]; then
+  sed -i -E 's/^(interactive:)$/\1/; /^interactive:/,/^[a-z]/ s/^(  enabled:) false/\1 true/' "$LOG_DIR/config/content.yaml"
+  grep -A2 '^interactive:' "$LOG_DIR/config/content.yaml" | grep -q 'enabled: true'
+fi
 grep -q 'resendAfterSeconds: 1$' "$LOG_DIR/config/auth.yaml"
 grep -q 'perIpPrefix: { limit: 1000' "$LOG_DIR/config/risk.yaml"
 export CONFIG_DIR="$LOG_DIR/config"

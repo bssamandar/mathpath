@@ -70,3 +70,9 @@ Bu o'nlab komponent, baholash, Studio va media ishidan iborat; spec o'zi ham "de
 - Spec "9 step", mavjud kod 10 gacha ruxsat beradi, importer esa matn qadami bilan birga 10 ga yetkazadi. v1 talabini saqlaymiz (kontent AIga 9 deymiz).
 - Spec v1 handoff schema'da `externalRef` faqat `^[a-z0-9]+(-[a-z0-9]+)*$`; asosiy savollar uchun 3 dan 64 belgi. Ikkalasi adapterda alohida tekshiriladi.
 - v1 handoff faqat `school-maths`/`grade-5` uchun (schema `const`); ichki validator kursni DB'dan tekshiradi, hardcode qilmaydi.
+
+## P6 holati: Studio (2026-12-08)
+
+Ishlaydi va haqiqiy brauzerda sinalgan (`tests/e2e/specs/studio.visuals.spec.ts`, API: `test/studio-visuals.e2e.test.ts`): mavzu sahifasidan "Interaktiv mashqlar" ro'yxati va muharrir; 26 komponentning har biri uchun tayyor namuna (`apps/studio/lib/starters.json`, hujjatdagi namunalar bilan testda solishtiriladi); sozlamalar formasi (son, belgi, ikki tilli matn, ichki JSON), savol matni uz/ru, format 2 maydonlari (`variables`, `constraints`, `bindings`, `responseSpec`, `explore`) JSON sifatida; yozish paytida API tekshiruvi (importdagi kod bilan bir xil) va muammolar kodi bilan; jonli ko'rinish o'quvchi ilovasining o'zining komponentlari bilan (har tilda); parametrik mashqning 20 varianti (uz/ru, parametrlar, to'g'ri javob faqat muallifga); qoralama saqlash, tekshiruvga yuborish, tasdiqlash (to'rt ko'z: muallif o'zini tasdiqlay olmaydi, `adminSelfReview` yoqiq bo'lsa admin mumkin), nashr (`interactive.requireReview: true` bo'lsa faqat tasdiqlangan). Nashr qilingan mashqni o'zgartirish yangi nashr (revision) yaratadi.
+
+Cheklov: slayderli (`explore`) mashqda ko'rinish boshlang'ich holatda, slayderlar jonli ishlamaydi (o'quvchi ilovasida ishlaydi). Importni Studio'dan yuklash (fayl tanlash) yo'q: import CLI orqali. `questionRef` bog'lanishi shu mavzuning savollari bilan tekshiriladi.
