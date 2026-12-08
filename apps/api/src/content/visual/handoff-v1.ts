@@ -121,11 +121,30 @@ const protractor = z.strictObject({
 });
 const geometry_constructor = z.strictObject({
   shape: z.enum(['triangle', 'parallelogram', 'rhombus', 'trapezoid']),
+  /** The reference figure: the figure to copy, or one valid answer for `conditions`. */
   points: z
     .array(z.tuple([num, num]))
     .min(3)
     .max(4),
+  /** Grid units; every compared length may differ by this much. */
   tolerance: positive,
+  /** congruent (default): copy the reference. conditions: build from `conditions`. */
+  match: z.enum(['congruent', 'conditions']).optional(),
+  /** Default true: a turned figure counts. false: the figure keeps its direction (the base lies flat). */
+  allowRotation: z.boolean().optional(),
+  /** Default true: a mirror image counts. */
+  allowReflection: z.boolean().optional(),
+  /** Only with match "conditions": what the built figure must measure. */
+  conditions: z
+    .strictObject({
+      base: positive.optional(),
+      height: positive.optional(),
+      apexOffset: num.optional(),
+      footPosition: z.enum(['inside', 'outside', 'vertex']).optional(),
+      side: positive.optional(),
+      topBase: positive.optional(),
+    })
+    .optional(),
 });
 const quadrilateral_explorer = z.strictObject({
   shape: z.enum(['parallelogram', 'rhombus', 'trapezoid']),

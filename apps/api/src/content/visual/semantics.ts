@@ -7,6 +7,7 @@
 import { calc, ExpressionError, Rational } from '@mathpath/questions';
 import type { z } from 'zod';
 import { dist, parallel, type Point, polygonProblems } from './geometry';
+import { type ConstructionConfig, constructionConfigProblems } from './construction';
 import type { CONFIGS } from './handoff-v1';
 import { type ComponentName, UNIT_TABLE, type VisualAsset } from './handoff-v1';
 
@@ -341,6 +342,10 @@ export function semanticProblems(a: VisualAsset): Problem[] {
       else
         shapeProblems(c.shape, c.points as unknown as Point[], c.tolerance).forEach((m) =>
           add('/config/points', 'SHAPE_INVALID', m),
+        );
+      if (c.points.length === need)
+        constructionConfigProblems(c as unknown as ConstructionConfig).forEach((p) =>
+          add(`/config/${p.field}`, 'CONSTRUCTION_INVALID', p.message),
         );
       break;
     }

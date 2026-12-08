@@ -6,7 +6,8 @@
  */
 import { createHash } from 'node:crypto';
 import { z } from 'zod';
-import { area, dist, type Point, polygonProblems, parallel } from '../content/visual/geometry';
+import type { Point } from '../content/visual/geometry';
+import { type ConstructionConfig, gradeConstructionPoints } from '../content/visual/construction';
 
 /** Components graded from their own config (the config holds the key). */
 export const KEYED = ['drag_drop', 'matching_pairs', 'geometry_constructor'] as const;
@@ -136,46 +137,8 @@ export function gradeMatching(
   return lefts.size === n && rights.size === n;
 }
 
-/** The ways to walk around four points as a quadrilateral (3 cycles). */
-const CYCLES = [
-  [0, 1, 2, 3],
-  [0, 1, 3, 2],
-  [0, 2, 1, 3],
-];
-
-function isShape(shape: Constructor['shape'], p: Point[], tol: number): boolean {
-  if (polygonProblems(p, tol).length > 0) return false;
-  if (shape === 'triangle') return true;
-  const [a, b, c, d] = p as [Point, Point, Point, Point];
-  const par1 = parallel(a, b, d, c, tol);
-  const par2 = parallel(b, c, a, d, tol);
-  if (shape === 'trapezoid') return par1 !== par2;
-  if (!(par1 && par2)) return false;
-  return shape !== 'rhombus' || Math.abs(dist(a, b) - dist(b, c)) <= tol;
-}
-
-/**
- * The learner's points must make the named shape (checked by its
- * invariants, in any order of clicking) with the same area as the reference
- * figure, within the tolerance. The reference decides the size, not the
- * position: a shifted copy is correct.
- */
 export function gradeConstruction(config: Record<string, unknown>, given: AnswerBody): boolean {
-  const c = config as unknown as Constructor;
   const pts = given.points as Point[] | undefined;
-  if (!pts || pts.length !== c.points.length) return false;
-  const reference = Math.abs(area(c.points));
-  const perimeter = c.points.reduce(
-    (s, p, i) => s + dist(p, c.points[(i + 1) % c.points.length]!),
-    0,
-  );
-  const slack = c.tolerance * Math.max(1, perimeter);
-  const orders = pts.length === 3 ? [[0, 1, 2]] : CYCLES;
-  return orders.some((o) => {
-    const ordered = o.map((i) => pts[i]!);
-    return (
-      isShape(c.shape, ordered, c.tolerance) &&
-      Math.abs(Math.abs(area(ordered)) - reference) <= slack
-    );
-  });
+  if (!pts) return false;
+  return gradeConstructionPoints(config as unknown as ConstructionConfig, pts);
 }
