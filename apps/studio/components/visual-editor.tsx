@@ -219,7 +219,7 @@ export function VisualEditor({
               onChange={(questionRef) => patch({ questionRef })}
             />
           )}
-          {draft.placement === 'video_scene' && (
+          {draft.placement === 'video_visual' && (
             <Field
               label={t('visuals.sceneSecond')}
               value={draft.sceneStartSecond}

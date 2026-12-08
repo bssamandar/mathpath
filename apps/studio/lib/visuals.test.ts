@@ -64,7 +64,7 @@ describe('draft round trip', () => {
     d.placement = 'question_visual';
     const q = toInput(d);
     expect(q.ok && q.input.asset.questionRef).toBe('q-1');
-    d.placement = 'video_scene';
+    d.placement = 'video_visual';
     const s = toInput(d);
     expect(s.ok && s.input.asset.sceneStartSecond).toBe(12);
     expect(s.ok && s.input.asset.notes).toBe('eslatma');

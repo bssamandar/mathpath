@@ -12,7 +12,7 @@ export type Bilingual = Record<(typeof CONTENT_LOCALES)[number], string>;
 
 export type Asset = Record<string, unknown>;
 export const COMPONENTS = Object.keys(starters).sort();
-export const PLACEMENTS = ['topic_activity', 'question_visual', 'video_scene'] as const;
+export const PLACEMENTS = ['topic_activity', 'question_visual', 'video_visual'] as const;
 export const MODES = ['display', 'explore', 'answer'] as const;
 
 /** Fields kept as JSON text in the editor (handoff format 2 and the answer). */
@@ -145,7 +145,7 @@ export function toInput(
   }
   if (d.placement === 'question_visual' && d.questionRef.trim())
     asset.questionRef = d.questionRef.trim();
-  if (d.placement === 'video_scene' && d.sceneStartSecond.trim() !== '')
+  if (d.placement === 'video_visual' && d.sceneStartSecond.trim() !== '')
     asset.sceneStartSecond = Number(d.sceneStartSecond);
   if (d.notes.trim()) asset.notes = d.notes;
   return { ok: true, input: { handoffVersion: d.handoffVersion, asset } };
