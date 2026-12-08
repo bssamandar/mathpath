@@ -372,3 +372,163 @@ describe('a generated exercise for a learner', () => {
       .expect(404);
   });
 });
+
+describe('the seven handoff 2 components, from file to learner', () => {
+  const sample = read('extra-components.visual.json') as {
+    assets: {
+      externalRef: string;
+      component: string;
+      expectedAnswer: { value: number; unit?: string };
+    }[];
+  };
+  const doc = () => ({
+    ...sample,
+    chapterSlug: 'ordinary-fractions',
+    assets: sample.assets.map((a) => ({ ...a, topicSlug: 'adding-like-fractions' })),
+  });
+
+  async function importAndPublish(assets: object[]) {
+    const ctx = await setup();
+    const check = checkSidecar({ ...doc(), assets }, 's.json', ctx.file);
+    expect(check.issues.filter((i) => i.severity === 'error')).toEqual([]);
+    const plan = await planVisualImport(t.db, check);
+    await applyVisualImport(t.db, t.app.get(AuditService), ctx.actor, check, plan);
+    const revs = await t.db.selectFrom('visual_asset_revisions').select('id').execute();
+    for (const r of revs)
+      await http()
+        .post(`/api/v1/studio/visual-revisions/${r.id}/publish`)
+        .set('Authorization', ctx.admin.auth)
+        .expect(200);
+    const content = t.app.get<AppConfig>(BUSINESS_RULES).content;
+    (t.app.get(ActivitiesService) as unknown as { rules: unknown }).rules = {
+      ...content,
+      interactive: { enabled: true, maxTriesPerDay: 100 },
+    };
+    return ctx;
+  }
+  const list = (auth: string, topicId: string) =>
+    http().get(`/api/v1/topics/${topicId}/activities?locale=ru`).set('Authorization', auth);
+  const send = (auth: string, id: string, body: object) =>
+    http().post(`/api/v1/activities/${id}/attempts`).set('Authorization', auth).send(body);
+
+  it('shows every sample to a learner without its key, and grades the stored answer', async () => {
+    const ctx = await importAndPublish(doc().assets);
+    const student = await userWith(['student']);
+    const items = (await list(student.auth, ctx.topicId).expect(200)).body.items as {
+      revisionId: string;
+      ref: string;
+      component: string;
+      kind: string;
+      supported: boolean;
+      unit: string | null;
+    }[];
+    expect(items.map((i) => i.ref).sort()).toEqual(sample.assets.map((a) => a.externalRef).sort());
+    for (const item of items) {
+      const want = sample.assets.find((a) => a.externalRef === item.ref)!;
+      expect(item, item.ref).toMatchObject({ supported: true, kind: 'number' });
+      expect(item.unit).toBe(want.expectedAnswer.unit ?? null);
+      const unit = want.expectedAnswer.unit ? { unit: want.expectedAnswer.unit } : {};
+      const wrong = await send(student.auth, item.revisionId, {
+        value: String(want.expectedAnswer.value + 1),
+        ...unit,
+      }).expect(200);
+      expect(wrong.body, item.ref).toMatchObject({ correct: false });
+      const right = await send(student.auth, item.revisionId, {
+        value: String(want.expectedAnswer.value),
+        ...unit,
+      }).expect(200);
+      expect(right.body, item.ref).toMatchObject({ correct: true });
+    }
+    expect(JSON.stringify(items)).not.toContain('expectedAnswer');
+  });
+
+  const generated = (component: string, config: object, extra: object) => ({
+    externalRef: `gen-${component.replace(/_/g, '-')}`,
+    topicSlug: 'adding-like-fractions',
+    component,
+    placement: 'topic_activity',
+    mode: 'answer',
+    prompt: { 'uz-Latn': 'Savol {v}.', ru: 'Вопрос {v}.' },
+    config,
+    ...extra,
+  });
+
+  it('keeps picture and answer on the same drawn numbers (20 draws checked on import)', async () => {
+    const assets = [
+      generated(
+        'unit_conversion',
+        { quantity: 'length', from: 'km', to: 'm', value: 2 },
+        {
+          variables: { v: { int: [1, 9] } },
+          bindings: [{ path: '/value', expr: 'v' }],
+          responseSpec: { type: 'numeric', expr: 'v * 1000', unit: 'm' },
+        },
+      ),
+      generated(
+        'polygon_angles',
+        { kind: 'missing', sides: 4, knownAngles: [90, 80, 100] },
+        {
+          variables: { v: { int: [60, 120] } },
+          constraints: ['v != 90'],
+          bindings: [{ path: '/knownAngles/0', expr: 'v' }],
+          responseSpec: { type: 'numeric', expr: '360 - v - 80 - 100', unit: 'degree' },
+        },
+      ),
+      generated(
+        'liquid_volume',
+        { shape: 'cylinder', capacity: 500, filled: 100, unit: 'ml', ticks: 10 },
+        {
+          variables: { v: { int: [1, 9] } },
+          bindings: [{ path: '/filled', expr: 'v * 50' }],
+          responseSpec: { type: 'numeric', expr: 'v * 50', unit: 'ml' },
+        },
+      ),
+    ];
+    const ctx = await importAndPublish(assets);
+    const student = await userWith(['student']);
+    const items = (await list(student.auth, ctx.topicId).expect(200)).body.items as {
+      revisionId: string;
+      ref: string;
+      instanceId: string;
+      config: Record<string, unknown>;
+    }[];
+    expect(items).toHaveLength(3);
+    const conv = items.find((i) => i.ref === 'gen-unit-conversion')!;
+    const stored = await t.db
+      .selectFrom('activity_instances')
+      .select(['id', 'params'])
+      .where('id', '=', conv.instanceId)
+      .executeTakeFirstOrThrow();
+    const v = Number((stored.params as Record<string, string>).v);
+    expect(conv.config).toMatchObject({ value: v });
+    expect(
+      (
+        await send(student.auth, conv.revisionId, {
+          value: String(v * 1000),
+          unit: 'm',
+          instanceId: conv.instanceId,
+        }).expect(200)
+      ).body,
+    ).toMatchObject({ correct: true });
+    // a picture that disagrees with the answer is refused at import
+    const bad = checkSidecar(
+      {
+        ...doc(),
+        assets: [
+          generated(
+            'unit_conversion',
+            { quantity: 'length', from: 'km', to: 'm', value: 2 },
+            {
+              variables: { v: { int: [1, 9] } },
+              bindings: [{ path: '/value', expr: 'v' }],
+              responseSpec: { type: 'numeric', expr: 'v * 100', unit: 'm' },
+            },
+          ),
+        ],
+      },
+      's.json',
+      ctx.file,
+    );
+    expect(bad.issues.map((i) => i.code)).toContain('BINDING_ANSWER_MISMATCH');
+  });
+});

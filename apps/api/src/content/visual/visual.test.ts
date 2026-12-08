@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { checkSidecar, hasErrors } from './check';
-import { COMPONENTS } from './handoff-v1';
+import { COMPONENTS, V2_ONLY } from './handoff-v1';
 
 const examples = (name: string) =>
   JSON.parse(readFileSync(resolve(__dirname, '../../../../../docs/guides/examples', name), 'utf8'));
@@ -55,11 +55,13 @@ describe('the shipped examples', () => {
     expect(r.issues.map((i) => i.code)).toContain('REFERENCES_NOT_CHECKED');
   });
 
-  it('cover all 19 components and pass', () => {
+  it('cover the 19 handoff 1 components and pass', () => {
     const r = checkSidecar(examples('all-components.visual.json'), 'all', null);
     expect(r.issues.filter((i) => i.severity === 'error')).toEqual([]);
-    expect(new Set(r.assets.map((a) => a.component))).toEqual(new Set(COMPONENTS));
-    expect(COMPONENTS).toHaveLength(19);
+    expect(new Set(r.assets.map((a) => a.component))).toEqual(
+      new Set(COMPONENTS.filter((c) => !(V2_ONLY as readonly string[]).includes(c))),
+    );
+    expect(COMPONENTS).toHaveLength(26);
   });
 });
 

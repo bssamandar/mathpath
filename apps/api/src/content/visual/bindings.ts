@@ -43,6 +43,19 @@ export const BINDABLE: Record<ComponentName, readonly string[]> = {
   protractor: ['/angle'],
   geometry_constructor: [],
   quadrilateral_explorer: ['/base', '/height', '/offset', '/topBase'],
+  data_chart: Array.from({ length: 12 }, (_, i) => `/categories/${i}/value`),
+  coordinate_plot: Array.from({ length: 10 }, (_, i) => [
+    `/points/${i}/x`,
+    `/points/${i}/y`,
+  ]).flat(),
+  angle_relationships: ['/angle'],
+  polygon_angles: ['/sides', ...Array.from({ length: 7 }, (_, i) => `/knownAngles/${i}`)],
+  unit_conversion: ['/value'],
+  rate_table: Array.from({ length: 6 }, (_, i) => [
+    `/rows/${i}/quantity`,
+    `/rows/${i}/total`,
+  ]).flat(),
+  liquid_volume: ['/capacity', '/filled', '/ticks'],
 };
 
 export const bindingSchema = z.strictObject({

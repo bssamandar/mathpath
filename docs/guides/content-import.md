@@ -141,6 +141,31 @@ Example: [examples/bound-question.visual.json](examples/bound-question.visual.js
   question is shown without the picture; a wrong picture is never shown.
 - Format 1 files and their content hashes are unchanged.
 
+## Seven more components (handoff format 2 only)
+
+`data_chart`, `coordinate_plot`, `angle_relationships`, `polygon_angles`,
+`unit_conversion`, `rate_table`, `liquid_volume` need `"handoffVersion": 2`
+(a format 1 file that names one is refused: `COMPONENT_NEEDS_V2`). Every one
+can be an `answer` exercise; the answer is recomputed with exact arithmetic
+and must match `expectedAnswer` (or `responseSpec` when generated).
+Example with all seven: [examples/extra-components.visual.json](examples/extra-components.visual.json).
+
+| Component             | Config                                                                                                                                                              | Answer                                                            |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| `data_chart`          | `chart` bar/line/pictogram, `categories` [{label, value}] (2-12), `iconValue` (pictogram), `ask` {type: value/total/max/min/range/mean/difference, category, other} | what `ask` says (no unit)                                         |
+| `coordinate_plot`     | window `xMin xMax yMin yMax`, `showGrid`, `connect`, `points` [{label, x, y}], `ask` {type: x/y/distance_x/distance_y, point, other}                                | a coordinate or a distance                                        |
+| `angle_relationships` | `relation` complementary/supplementary/vertical_opposite/vertical_adjacent, `angle`, `showMeasure`                                                                  | the other angle, unit `degree`                                    |
+| `polygon_angles`      | `kind` missing/regular/sum, `sides` 3-8, `knownAngles` (sides - 1 values, kind missing)                                                                             | missing angle, one angle, or the sum; unit `degree`               |
+| `unit_conversion`     | `quantity` length/mass/volume/time, `from`, `to`, `value`                                                                                                           | value in `to`; unit = `to` (mm cm dm m km, g kg t, ml l, s min h) |
+| `rate_table`          | `quantityLabel`, `totalLabel` (bilingual), `rows` [{quantity, total or null}] (2-6; exactly one null in an answer exercise, rows proportional)                      | the empty total                                                   |
+| `liquid_volume`       | `shape` cylinder/beaker, `capacity`, `filled`, `unit` ml/l, `ticks` (level on a tick)                                                                               | the level, unit = `unit`                                          |
+
+`ask` is only for `answer` mode (`ASK_REQUIRED`, `ASK_ONLY_ANSWER`). Bindable
+places are listed in `BINDABLE` (`bindings.ts`). Note for `liquid_volume`: the
+level is drawn from `filled`, so a learner who reads the network payload can see
+it; that is what reading a scale means. The other six compute the answer from
+what is drawn and never send it.
+
 ### A generated exercise (`topic_activity`)
 
 A `topic_activity` may draw its own numbers per learner. Give it `variables`

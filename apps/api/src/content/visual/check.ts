@@ -7,7 +7,14 @@ import { z } from 'zod';
 import { contentHash } from '../documents';
 import type { ChapterFile } from '../importer';
 import { templateBody } from '@mathpath/questions';
-import { asset, type ComponentName, NUMERIC_ANSWER, SLUG, type VisualAsset } from './handoff-v1';
+import {
+  asset,
+  type ComponentName,
+  NUMERIC_ANSWER,
+  SLUG,
+  V2_ONLY,
+  type VisualAsset,
+} from './handoff-v1';
 import { type Binding, bindingList, bindingProblems, checkInstances } from './bindings';
 import {
   checkGenerated,
@@ -297,6 +304,12 @@ export function checkSidecar(
     const answerMode = parametricAnswer || rawMode === 'answer';
     const rule = (pointerKey: string, code: string, message: string) =>
       add({ severity: 'error', pointer: `${base}${pointerKey}`, code, message, ...ctx });
+    if (top.data.handoffVersion === 1 && (V2_ONLY as readonly string[]).includes(a.component))
+      rule(
+        '/component',
+        'COMPONENT_NEEDS_V2',
+        `${a.component} is part of handoff format 2: set "handoffVersion": 2`,
+      );
     if (bindings && a.placement === 'video_visual')
       rule(
         '/bindings',

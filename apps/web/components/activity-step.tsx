@@ -27,6 +27,15 @@ import {
   QuadrilateralExplorer,
   RatioBar,
 } from './activity-geometry';
+import {
+  AngleRelationships,
+  CoordinatePlot,
+  DataChart,
+  LiquidVolume,
+  PolygonAngles,
+  RateTable,
+  UnitConversion,
+} from './activity-data';
 import { Construct, DragDrop, MatchingPairs } from './activity-interactive';
 import { useI18n } from './i18n-provider';
 import { Button } from './ui';
@@ -209,6 +218,20 @@ function Drawing({ activity }: { activity: Activity }) {
       return <CubeVolume config={config} />;
     case 'geometry_3d':
       return <Geometry3D config={config} />;
+    case 'data_chart':
+      return <DataChart config={config} />;
+    case 'coordinate_plot':
+      return <CoordinatePlot config={config} />;
+    case 'angle_relationships':
+      return <AngleRelationships config={config} />;
+    case 'polygon_angles':
+      return <PolygonAngles config={config} />;
+    case 'unit_conversion':
+      return <UnitConversion config={config} />;
+    case 'rate_table':
+      return <RateTable config={config} />;
+    case 'liquid_volume':
+      return <LiquidVolume config={config} />;
     default:
       return <FractionModel config={config} display={activity.mode === 'display'} />;
   }

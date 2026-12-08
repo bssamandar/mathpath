@@ -183,7 +183,7 @@ async function setup() {
       asset_id: futureAsset,
       revision_no: 1,
       handoff_version: 1,
-      component: 'data_chart',
+      component: 'hologram_viewer',
       placement: 'topic_activity',
       mode: 'explore',
       prompt: JSON.stringify(bi('Savol')),

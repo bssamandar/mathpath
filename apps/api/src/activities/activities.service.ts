@@ -62,6 +62,13 @@ export const SUPPORTED = [
   'drag_drop',
   'matching_pairs',
   'geometry_constructor',
+  'data_chart',
+  'coordinate_plot',
+  'angle_relationships',
+  'polygon_angles',
+  'unit_conversion',
+  'rate_table',
+  'liquid_volume',
 ] as const;
 const supported = (c: string): boolean => (SUPPORTED as readonly string[]).includes(c);
 
