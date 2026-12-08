@@ -78,6 +78,7 @@ export const ru: Messages = {
   'lesson.videoError': 'Видео не загрузилось. Проверь интернет и попробуй ещё раз.',
   'lesson.retry': 'Повторить',
   'step.video': 'Видео',
+  'step.text': 'Текст',
   'step.activity': 'Интерактивное задание',
   'step.practice': 'Практика',
   'step.mastery_test': 'Итоговый тест',

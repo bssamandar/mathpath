@@ -76,6 +76,7 @@ export const en = {
   'lesson.videoError': 'The video did not load. Check your internet and try again.',
   'lesson.retry': 'Try again',
   'step.video': 'Video',
+  'step.text': 'Reading',
   'step.activity': 'Interactive task',
   'step.practice': 'Practice',
   'step.mastery_test': 'Final test',

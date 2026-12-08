@@ -21,12 +21,14 @@ export type LessonStep =
       prompt: LocalisedText;
     }
   | { type: 'practice'; minCorrect: number; prompt: LocalisedText }
+  | { type: 'text'; body: LocalisedText }
   | { type: 'mastery_test' }
   | { type: 'review' };
 
 export type StepType = LessonStep['type'];
 export const STEP_TYPES: readonly StepType[] = [
   'video',
+  'text',
   'activity',
   'practice',
   'mastery_test',
@@ -73,6 +75,8 @@ export function newStep(type: StepType): LessonStep {
   switch (type) {
     case 'video':
       return { type, mediaId: '', required: true };
+    case 'text':
+      return { type, body: {} };
     case 'activity':
       return { type, activity: 'fraction_model', config: {}, prompt: {} };
     case 'practice':

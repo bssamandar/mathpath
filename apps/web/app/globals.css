@@ -366,6 +366,12 @@ section.done {
   border: 1px dashed var(--color-border);
   border-radius: var(--radius);
 }
+.lesson-text p {
+  margin: 0 0 1rem;
+  line-height: 1.6;
+  white-space: pre-line;
+}
+
 .lesson-nav {
   justify-content: space-between;
   margin: calc(var(--space) * 6) 0 calc(var(--space) * 10);

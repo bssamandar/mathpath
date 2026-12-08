@@ -78,6 +78,7 @@ export const uz: Messages = {
   'lesson.videoError': 'Video yuklanmadi. Internetni tekshirib, qayta urinib ko‘r.',
   'lesson.retry': 'Qayta urinish',
   'step.video': 'Video',
+  'step.text': 'Matn',
   'step.activity': 'Interaktiv mashq',
   'step.practice': 'Mashq',
   'step.mastery_test': 'Yakuniy test',
