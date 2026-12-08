@@ -31,7 +31,8 @@ import { ContentModule } from '../content/content.module';
 import { DB } from '../database/database.module';
 import { IdentityModule } from '../identity/identity.module';
 import { AuthKeys } from '../identity/keys';
-import { MediaController, StudioMediaController } from './media.controller';
+import { MediaController, MediaLinksController, StudioMediaController } from './media.controller';
+import { MediaLinksService } from './media-links';
 import { MediaService } from './media.service';
 import { PlaybackTokens } from './playback-token';
 import { BullTranscodeQueue, NoTranscodeQueue, TranscodeQueue } from './transcode-queue';
@@ -41,7 +42,7 @@ export const OBJECT_STORE = Symbol('OBJECT_STORE');
 
 @Module({
   imports: [ContentModule, IdentityModule],
-  controllers: [StudioMediaController, MediaController],
+  controllers: [StudioMediaController, MediaController, MediaLinksController],
   providers: [
     {
       provide: OBJECT_STORE,
@@ -71,6 +72,17 @@ export const OBJECT_STORE = Symbol('OBJECT_STORE');
       provide: PlaybackTokens,
       inject: [AuthKeys],
       useFactory: (k: AuthKeys) => new PlaybackTokens(k),
+    },
+    {
+      provide: MediaLinksService,
+      inject: [DB, OBJECT_STORE, Entitlements, AuditService, BUSINESS_RULES],
+      useFactory: (
+        db: Kysely<Database>,
+        store: ObjectStore,
+        entitlements: Entitlements,
+        audit: AuditService,
+        rules: AppConfig,
+      ) => new MediaLinksService(db, store, entitlements, audit, rules.content),
     },
     {
       provide: MediaService,

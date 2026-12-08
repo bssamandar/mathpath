@@ -2560,7 +2560,7 @@ paths:
                 kind: { type: string, enum: [video, image, subtitle] }
                 contentType:
                   type: string
-                  enum: [video/mp4, image/png, image/jpeg, image/svg+xml, text/vtt]
+                  enum: [video/mp4, image/png, image/jpeg, image/webp, image/svg+xml, text/vtt]
                   description: video → video/mp4; image → png, jpeg or svg+xml; subtitle → text/vtt.
                 sizeBytes:
                   type: integer

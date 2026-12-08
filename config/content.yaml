@@ -24,6 +24,7 @@ media:
   segmentUrlTtlSeconds: 3600
   keyRequestsPerMinute: 30 # per session, for GET /media/{id}/key
   maxImageBytes: 5242880 # 5 MiB
+  maxImageSide: 4096 # pixels, width and height of a PNG, JPEG or WebP
   maxSubtitleBytes: 1048576 # 1 MiB
 # Four-eyes rule (C-18): nobody approves a version they wrote. While the team
 # has a single admin, an admin may approve their own version so a typo can be
