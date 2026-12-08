@@ -55,6 +55,7 @@ const expectedTables: TableName[] = [
   'promo_codes',
   'promo_redemptions',
   'refunds',
+  'news_posts',
   'report_sms_log',
   'trials',
   'xp_ledger',

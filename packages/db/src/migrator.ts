@@ -14,6 +14,7 @@ import * as m2026111902 from './migrations/2026111902_leagues';
 import * as m2026112001 from './migrations/2026112001_admin';
 import * as m2026112101 from './migrations/2026112101_refunds';
 import * as m2026112201 from './migrations/2026112201_report_sms';
+import * as m2026120801 from './migrations/2026120801_news';
 
 /**
  * The ordered list of migrations. Names sort chronologically; each module
@@ -38,6 +39,7 @@ export const migrations: Record<string, Migration> = {
   '2026112001_admin': m2026112001,
   '2026112101_refunds': m2026112101,
   '2026112201_report_sms': m2026112201,
+  '2026120801_news': m2026120801,
 };
 
 function migratorFor(db: Kysely<unknown>, list: Record<string, Migration>): Migrator {
