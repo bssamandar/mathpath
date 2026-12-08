@@ -32,6 +32,13 @@ export const SUPPORTED = [
   'percentage_grid',
   'step_solver',
   'average_balance',
+  'composite_area',
+  'quadrilateral_explorer',
+  'ratio_bar',
+  'angle_explorer',
+  'protractor',
+  'cube_volume',
+  'geometry_3d',
 ] as const;
 const supported = (c: string): boolean => (SUPPORTED as readonly string[]).includes(c);
 

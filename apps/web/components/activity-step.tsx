@@ -18,6 +18,14 @@ import {
   PlaceValue,
   StepSolver,
 } from './activity-numbers';
+import {
+  AngleExplorer,
+  CompositeArea,
+  CubeVolume,
+  Geometry3D,
+  QuadrilateralExplorer,
+  RatioBar,
+} from './activity-geometry';
 import { useI18n } from './i18n-provider';
 import { Button } from './ui';
 
@@ -150,6 +158,20 @@ function Drawing({ activity }: { activity: Activity }) {
       return <StepSolver config={config} />;
     case 'average_balance':
       return <AverageBalance config={config} />;
+    case 'composite_area':
+      return <CompositeArea config={config} />;
+    case 'quadrilateral_explorer':
+      return <QuadrilateralExplorer config={config} />;
+    case 'ratio_bar':
+      return <RatioBar config={config} />;
+    case 'angle_explorer':
+      return <AngleExplorer config={config} mode={activity.mode} />;
+    case 'protractor':
+      return <AngleExplorer config={config} mode={activity.mode} protractor />;
+    case 'cube_volume':
+      return <CubeVolume config={config} />;
+    case 'geometry_3d':
+      return <Geometry3D config={config} />;
     default:
       return <FractionModel config={config} />;
   }
