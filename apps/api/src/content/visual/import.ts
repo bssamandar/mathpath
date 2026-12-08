@@ -254,6 +254,8 @@ function columns(a: CanonicalVisual, authorId: string) {
     config: JSON.stringify(a.config),
     expected_answer: a.expectedAnswer ? JSON.stringify(a.expectedAnswer) : null,
     bindings: a.bindings ? JSON.stringify(a.bindings) : null,
+    generator: a.generator ? JSON.stringify(a.generator) : null,
+    response_spec: a.responseSpec ? JSON.stringify(a.responseSpec) : null,
     question_ref: a.questionRef,
     scene_start_second: a.sceneStartSecond,
     notes: a.notes,

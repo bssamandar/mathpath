@@ -689,6 +689,18 @@ export interface VisualAssetRevisionsTable {
     Record<string, unknown>[] | string | null | undefined,
     Record<string, unknown>[] | string | null
   >;
+  /** Handoff 2 topic_activity: `{variables, constraints}` of the question grammar. */
+  generator: ColumnType<
+    Record<string, unknown> | null,
+    Record<string, unknown> | string | null | undefined,
+    Record<string, unknown> | string | null
+  >;
+  /** Handoff 2: how an answer exercise is graded from the generated numbers. */
+  response_spec: ColumnType<
+    Record<string, unknown> | null,
+    Record<string, unknown> | string | null | undefined,
+    Record<string, unknown> | string | null
+  >;
   notes: string | null;
   content_hash: string;
   author_id: string;
@@ -697,10 +709,20 @@ export interface VisualAssetRevisionsTable {
   published_at: NullableTimestamp;
 }
 
+export interface ActivityInstancesTable {
+  id: string;
+  user_id: string;
+  revision_id: string;
+  seed: string;
+  params: Json<Record<string, string>>;
+  created_at: ColumnType<Date, Date | undefined, never>;
+}
+
 export interface ActivityAttemptsTable {
   id: string;
   user_id: string;
   revision_id: string;
+  instance_id: string | null;
   answer: ColumnType<
     Record<string, unknown> | null,
     Record<string, unknown> | string | null | undefined,
@@ -859,6 +881,7 @@ export interface Database {
   visual_assets: VisualAssetsTable;
   visual_asset_revisions: VisualAssetRevisionsTable;
   activity_attempts: ActivityAttemptsTable;
+  activity_instances: ActivityInstancesTable;
   promo_codes: PromoCodesTable;
   promo_redemptions: PromoRedemptionsTable;
   trials: TrialsTable;

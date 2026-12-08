@@ -55,6 +55,12 @@ Handoff 2, birinchi qism: `question_visual` ga `bindings` (rasm savol sonlariga 
 
 Hali yo'q (P4b): mustaqil parametrik `topic_activity` (`variables`/`constraints`/`bindings`), server tomonidagi "issued instance", `responseSpec` baholash turlari. Tekshirilmaydigan narsa: rasm savol so'ragan miqdorni ko'rsatishi (faqat rasm har bir namunada to'g'ri chizilishi isbotlanadi).
 
+## P4b holati (2026-12-08)
+
+Ishlaydi va test qilingan: parametrik `topic_activity` (`variables`/`constraints`/`bindings`), `responseSpec` (numeric, fraction), server tomonidagi `activity_instances` (seed saqlanadi, javob o'quvchiga yuborilmaydi, baholash seed'dan qayta hisoblab), "Boshqa masala" (`POST /activities/{id}/instances`), importda 20 namunada rasm bilan javob kesishmasi (`BINDING_ANSWER_MISMATCH`, `UNIT_MISMATCH`). Namuna: `docs/guides/examples/generated-triangle.visual.json`.
+
+Hali yo'q: boshqa `responseSpec` turlari (selection, matching, ordering, number_line_point, angle_measure, geometry_construction, cube_projection), parametrik explore rejimi (jonli o'zgartirish), mastery'ga hissa (Samandar javobini kutyapman). Brauzerda qo'lda ochib ko'rilmagan.
+
 ## 4. Hajm haqida ochiq gap
 
 Bu o'nlab komponent, baholash, Studio va media ishidan iborat; spec o'zi ham "demo bilan cheklanma" deydi. Men uni bosqichma-bosqich PR qilaman, har birini siz merge qilasiz. Hammasi bir sessiyada tugamaydi: har bosqich oxirida ZIP'ga qo'shiladigan hujjatlar (capabilities.json va boshqalar) faqat o'sha paytgacha haqiqatan ishlagan narsani "implemented" deb ko'rsatadi.

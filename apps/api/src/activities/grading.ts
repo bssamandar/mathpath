@@ -24,6 +24,8 @@ export const answerBody = z
   .object({
     value: z.string().max(60).optional(),
     unit: z.string().max(10).optional(),
+    /** Which issued task this answer is for (generated exercises). */
+    instanceId: z.uuid().optional(),
     placements: z.record(id, id).optional(),
     pairs: z
       .array(z.tuple([z.number().int().min(0).max(9), z.number().int().min(0).max(9)]))
