@@ -998,3 +998,15 @@ section.done {
     order: 2;
   }
 }
+
+.exercise {
+  display: grid;
+  gap: calc(var(--space) * 3);
+  margin-block-end: calc(var(--space) * 6);
+}
+.drawing {
+  width: 100%;
+  max-width: 28rem;
+  height: auto;
+  color: var(--color-text);
+}

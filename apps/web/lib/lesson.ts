@@ -87,6 +87,29 @@ export function resumeIndex(steps: readonly LessonStep[]): number {
   return open === -1 ? Math.max(0, steps.length - 1) : open;
 }
 
+/**
+ * Adds the topic's interactive exercises to the lesson as one `activity`
+ * step: in place of the lesson's own activity step when it has one, else
+ * before the practice (or at the end). The added step has index -1, which
+ * the server does not know, so it is never "completed" through the steps API.
+ */
+export function withExercises(lesson: Lesson, exercises: readonly { done: boolean }[]): Lesson {
+  if (exercises.length === 0) return lesson;
+  const completed = exercises.every((e) => e.done);
+  const existing = lesson.steps.findIndex((s) => s.type === 'activity');
+  if (existing !== -1) {
+    const steps = lesson.steps.map((s, i) =>
+      i === existing ? { ...s, completed: s.completed || completed } : s,
+    );
+    return { ...lesson, steps };
+  }
+  const at = lesson.steps.findIndex((s) => s.type === 'practice');
+  const added: LessonStep = { index: -1, type: 'activity', completed };
+  const steps = [...lesson.steps];
+  steps.splice(at === -1 ? steps.length : at, 0, added);
+  return { ...lesson, steps };
+}
+
 /** Subtitle tracks in the reader's language first, so the default one fits. */
 export function orderSubtitles<T extends { locale: string }>(
   tracks: readonly T[],

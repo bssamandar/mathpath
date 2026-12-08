@@ -1787,6 +1787,127 @@ paths:
                     type: array
                     items: { $ref: '#/components/schemas/NewsPost' }
 
+  /topics/{topicId}/activities:
+    get:
+      tags: [Assessment]
+      operationId: listActivities
+      summary: Published interactive exercises of a topic (empty while the feature is off).
+      description: |
+        Never contains the expected answer. `supported: false` means the
+        learner screens cannot draw that component yet. 402 `PAYMENT_REQUIRED`
+        for a paid topic without a plan.
+      x-permission: assessment:take
+      parameters:
+        - $ref: '#/components/parameters/TopicId'
+        - { name: locale, in: query, required: false, schema: { $ref: '#/components/schemas/Locale' } }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: '#/components/schemas/Activity' }
+        '402': { $ref: '#/components/responses/PaymentRequired' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /activities/{revisionId}/attempts:
+    post:
+      tags: [Assessment]
+      operationId: attemptActivity
+      summary: Send an answer (or "I understand" for an explore exercise); graded on the server.
+      description: |
+        `correct` is null for an explore exercise. A `reason` of `format` (not
+        a number) does not count as a try. 429 `ACTIVITY_TRY_LIMIT` after too
+        many tries in 24 hours. 404 for an unpublished or not yet drawable exercise.
+      x-permission: assessment:take
+      parameters:
+        - { name: revisionId, in: path, required: true, schema: { $ref: '#/components/schemas/Id' } }
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                value: { type: string, maxLength: 60, description: 'A number: 12, 0.5, 0,5 or 3/4.' }
+                unit: { type: string, maxLength: 10 }
+      responses:
+        '200':
+          description: Graded
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [correct, triesLeft]
+                properties:
+                  correct: { type: [boolean, 'null'] }
+                  reason: { type: string, enum: [format, unit] }
+                  triesLeft: { type: integer }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '402': { $ref: '#/components/responses/PaymentRequired' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+
+  /studio/topics/{topicId}/visuals:
+    get:
+      tags: [Studio]
+      operationId: studioListVisuals
+      summary: Interactive exercises of a topic with the state of their latest revision.
+      x-permission: content:author
+      parameters:
+        - $ref: '#/components/parameters/TopicId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      required: [revisionId, ref, revisionNo, status, component, placement, mode, supported]
+                      properties:
+                        revisionId: { $ref: '#/components/schemas/Id' }
+                        ref: { type: string }
+                        revisionNo: { type: integer }
+                        status: { type: string }
+                        component: { type: string }
+                        placement: { type: string }
+                        mode: { type: string }
+                        supported: { type: boolean }
+                        publishedAt: { type: [string, 'null'], format: date-time }
+
+  /studio/visual-revisions/{revisionId}/publish:
+    post:
+      tags: [Studio]
+      operationId: studioPublishVisual
+      summary: Publish a draft exercise revision; the earlier published one is archived.
+      x-permission: content:publish
+      parameters:
+        - { name: revisionId, in: path, required: true, schema: { $ref: '#/components/schemas/Id' } }
+      responses:
+        '200':
+          description: Published (or already published)
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status]
+                properties:
+                  status: { type: string, enum: [published] }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { description: Only a draft can be published }
+
   /studio/news:
     get:
       tags: [Studio]
@@ -2963,6 +3084,20 @@ components:
     Locale:
       type: string
       enum: [uz-Latn, ru, en]
+    Activity:
+      type: object
+      required: [revisionId, ref, component, mode, supported, prompt, config, unit, done]
+      properties:
+        revisionId: { $ref: '#/components/schemas/Id' }
+        ref: { type: string }
+        component: { type: string }
+        mode: { type: string, enum: [explore, answer] }
+        supported: { type: boolean }
+        prompt: { type: string }
+        config: { type: object, additionalProperties: true }
+        unit: { type: [string, 'null'] }
+        done: { type: boolean }
+
     NewsPost:
       type: object
       required: [id, title, body, pinned, publishedAt]

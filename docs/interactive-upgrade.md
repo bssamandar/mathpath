@@ -41,6 +41,14 @@ Manba: TECHNICAL-SPEC.md (B yo'nalishi). Bu reja repozitoriyadagi haqiqiy holatg
 
 Har bosqichda: eski v1 import va mavjud testlar regressiyasiz o'tadi, yangi testlar real natija bilan hisobotga yoziladi, bajarilmagani `not_run`/`partial` deb belgilanadi.
 
+## P2 holati (2026-12-08)
+
+Ishlaydi va testdan o'tgan (API, 8 test): `GET /topics/{id}/activities` (javob kaliti yo'q), `POST /activities/{revisionId}/attempts` (serverda aniq arifmetika bilan baholash, kuniga urinish limiti, format xatosi urinishga sanalmaydi), studio'da `POST /studio/visual-revisions/{id}/publish` (oldingi nashr arxivlanadi, audit yoziladi). Funksiya `config/content.yaml` dagi `interactive.enabled` bilan boshqariladi, standart `false`.
+
+Chizish: `triangle_area`, `number_line`, `fraction_model` (SVG). Boshqa komponentlar ro'yxatda `supported: false` bilan keladi va o'quvchiga "keyingi yangilanishda" deb ko'rsatiladi. Birlik testlari faqat yordamchi funksiyalarni qamraydi (`lib/activities.ts`); brauzerda to'liq ko'rib chiqish va E2E hali qilinmagan.
+
+Hali yo'q (keyingi bosqichlar): "issued instance" (P4, parametrli mashqlar bilan birga kerak), qolgan 16 komponent (P3), Studio'da ko'rib chiqish va preview (P6). Nashr hozir `content:publish` huquqi bilan bitta bosqichda; to'rt ko'z qoidasi P6 da qo'shiladi.
+
 ## 4. Hajm haqida ochiq gap
 
 Bu o'nlab komponent, baholash, Studio va media ishidan iborat; spec o'zi ham "demo bilan cheklanma" deydi. Men uni bosqichma-bosqich PR qilaman, har birini siz merge qilasiz. Hammasi bir sessiyada tugamaydi: har bosqich oxirida ZIP'ga qo'shiladigan hujjatlar (capabilities.json va boshqalar) faqat o'sha paytgacha haqiqatan ishlagan narsani "implemented" deb ko'rsatadi.

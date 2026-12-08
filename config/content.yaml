@@ -30,3 +30,8 @@ media:
 # fixed; every such approval is marked `selfReview: true` in the audit log.
 # Set to false once a second person can review.
 adminSelfReview: true
+# Interactive exercises (docs/interactive-upgrade.md). Staff can import and
+# check them while this is off; learners see them only when it is on.
+interactive:
+  enabled: false
+  maxTriesPerDay: 100
