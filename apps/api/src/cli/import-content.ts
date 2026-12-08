@@ -1,61 +1,166 @@
 /**
- * Imports chapter JSON files made from a textbook (docs/guides/content-import.md):
+ * Imports chapter JSON files (and visual sidecars) made from a textbook
+ * (docs/guides/content-import.md):
  *
- *   node dist/cli/import-content.js --check file.json ...           (no database)
- *   node dist/cli/import-content.js --actor <phone> [--publish-questions] file.json ...
+ *   node dist/cli/import-content.js --check 01-natural-numbers.json
+ *   node dist/cli/import-content.js --check 04-triangle-area.json --visual 04-triangle-area.visual.json
+ *   node dist/cli/import-content.js --dry-run --actor <phone> 04.json --visual 04.visual.json
+ *   node dist/cli/import-content.js --actor <phone> [--publish-questions] 04.json --visual 04.visual.json
  *
- * Reads DATABASE_URL. The actor must be an active admin; every change is
- * audited as theirs. Prints a report and exits 1 if anything was wrong.
+ * `--check` reads no database. `--dry-run` reads it and writes nothing. An
+ * import needs DATABASE_URL and an active admin as `--actor`; every change is
+ * audited as theirs and lands as a draft. `--report <file>` writes the same
+ * result as JSON. Exit code 1 when anything was wrong.
  */
-import { readFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 import { loadConfig } from '@mathpath/config';
 import { createDb, type Role } from '@mathpath/db';
 import { createMetrics } from '@mathpath/observability';
 import { AuditService } from '../audit/audit.service';
 import { SystemClock } from '../common/clock';
-import { checkChapterFile, IMPORT_ROLES, importChapter } from '../content/importer';
+import {
+  type ChapterFile,
+  checkChapterFile,
+  IMPORT_ROLES,
+  type ImportReport,
+  importChapter,
+} from '../content/importer';
 import { QuestionStudioService } from '../content/question-studio.service';
 import { StructureService } from '../content/structure.service';
 import { StudioService } from '../content/studio.service';
+import { checkSidecar, hasErrors, type Issue, type SidecarCheck } from '../content/visual/check';
+import { applyVisualImport, planVisualImport, type VisualPlan } from '../content/visual/import';
+
+const HELP = `Usage: import-content [options] <chapter.json>... [--visual <sidecar.visual.json>]
+
+  --check               validate only; reads no database
+  --dry-run             read the database, say what an import would do, write nothing
+  --actor <phone>       an active admin (needed to import or dry-run)
+  --visual <file>       the visual sidecar of the chapter file given
+  --publish-questions   also publish the question templates that pass (chapter file only)
+  --report <file>       write the result as JSON
+  --help                this text
+`;
 
 interface Args {
   check: boolean;
+  dryRun: boolean;
   actor: string | null;
   publishQuestions: boolean;
+  visual: string | null;
+  report: string | null;
   files: string[];
 }
 
 function parseArgs(argv: string[]): Args {
-  const args: Args = { check: false, actor: null, publishQuestions: false, files: [] };
+  const args: Args = {
+    check: false,
+    dryRun: false,
+    actor: null,
+    publishQuestions: false,
+    visual: null,
+    report: null,
+    files: [],
+  };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i]!;
     if (a === '--check') args.check = true;
+    else if (a === '--dry-run') args.dryRun = true;
     else if (a === '--publish-questions') args.publishQuestions = true;
     else if (a === '--actor') args.actor = argv[++i] ?? null;
-    else if (a.startsWith('--')) throw new Error(`unknown option ${a}`);
+    else if (a === '--visual') args.visual = argv[++i] ?? null;
+    else if (a === '--report') args.report = argv[++i] ?? null;
+    else if (a === '--help' || a === '-h') {
+      console.warn(HELP);
+      process.exit(0);
+    } else if (a.startsWith('--')) throw new Error(`unknown option ${a}`);
     else args.files.push(a);
   }
-  if (args.files.length === 0) throw new Error('give at least one JSON file');
+  if (args.files.length === 0 && !args.visual) throw new Error('give at least one JSON file');
+  if (args.visual && args.files.length > 1)
+    throw new Error('--visual goes with exactly one chapter file');
+  if (args.check && args.dryRun) throw new Error('use --check or --dry-run, not both');
   if (!args.check && !args.actor) throw new Error('--actor <phone number> is required');
   return args;
+}
+
+const readJson = async (path: string): Promise<unknown> => JSON.parse(await readFile(path, 'utf8'));
+
+function printIssues(issues: readonly Issue[]): void {
+  for (const i of issues) {
+    const who = [i.externalRef, i.topicSlug].filter(Boolean).join(' ');
+    console.warn(
+      `  - ${i.severity.toUpperCase()} ${i.code} ${i.pointer || '/'}${who ? ` (${who})` : ''}: ${i.message}`,
+    );
+  }
+}
+
+interface Report {
+  mode: 'check' | 'dry-run' | 'import';
+  ok: boolean;
+  files: Record<string, unknown>[];
 }
 
 async function main(): Promise<number> {
   const args = parseArgs(process.argv.slice(2));
   const rules = loadConfig();
   const clock = new SystemClock();
+  const report: Report = {
+    mode: args.check ? 'check' : args.dryRun ? 'dry-run' : 'import',
+    ok: true,
+    files: [],
+  };
   let failed = false;
+  const finish = async (): Promise<number> => {
+    report.ok = !failed;
+    if (args.report) await writeFile(args.report, `${JSON.stringify(report, null, 2)}\n`, 'utf8');
+    return failed ? 1 : 0;
+  };
+
+  // The chapter files, checked first; sampling a template reads no database.
+  const checker = new QuestionStudioService(null as never, null as never, clock, rules.content);
+  const chapters: { path: string; file: ChapterFile | null; problems: string[] }[] = [];
+  for (const path of args.files) {
+    const { file, problems } = checkChapterFile(await readJson(path), checker);
+    chapters.push({ path, file, problems });
+  }
+  let sidecar: SidecarCheck | null = null;
+  if (args.visual) {
+    sidecar = checkSidecar(await readJson(args.visual), args.visual, chapters[0]?.file ?? null);
+  }
 
   if (args.check) {
-    // Sampling a template reads no database, so the checker needs none.
-    const questions = new QuestionStudioService(null as never, null as never, clock, rules.content);
-    for (const path of args.files) {
-      const { problems } = checkChapterFile(JSON.parse(await readFile(path, 'utf8')), questions);
-      console.warn(`${path}: ${problems.length === 0 ? 'OK' : `${problems.length} problem(s)`}`);
-      problems.forEach((p) => console.warn(`  - ${p}`));
-      failed ||= problems.length > 0;
+    for (const c of chapters) {
+      console.warn(
+        `${c.path}: ${c.problems.length === 0 ? 'OK' : `${c.problems.length} problem(s)`}`,
+      );
+      c.problems.forEach((p) => console.warn(`  - ${p}`));
+      failed ||= c.problems.length > 0;
+      report.files.push({ file: c.path, kind: 'chapter', problems: c.problems });
     }
-    return failed ? 1 : 0;
+    if (sidecar) {
+      const errors = sidecar.issues.filter((i) => i.severity === 'error').length;
+      const status = errors > 0 ? `${errors} error(s)` : 'OK';
+      const note = sidecar.referencesChecked
+        ? ''
+        : ' (topics, questions and scenes NOT checked: no chapter file given)';
+      console.warn(`${sidecar.file}: ${status}, ${sidecar.assets.length} valid asset(s)${note}`);
+      printIssues(sidecar.issues);
+      failed ||= hasErrors(sidecar.issues);
+      report.files.push({
+        file: sidecar.file,
+        kind: 'visual',
+        referencesChecked: sidecar.referencesChecked,
+        assets: sidecar.assets.map((a) => ({
+          externalRef: a.externalRef,
+          topicSlug: a.topicSlug,
+          component: a.component,
+          mode: a.mode,
+        })),
+        issues: sidecar.issues,
+      });
+    }
+    return finish();
   }
 
   const connectionString = process.env.DATABASE_URL;
@@ -82,34 +187,93 @@ async function main(): Promise<number> {
       studio: new StudioService(db, audit, clock, rules.content),
       questions: new QuestionStudioService(db, audit, clock, rules.content),
     };
-    for (const path of args.files) {
-      const { file, problems } = checkChapterFile(
-        JSON.parse(await readFile(path, 'utf8')),
-        services.questions,
-      );
-      if (!file || problems.length > 0) {
-        console.warn(`${path}: not imported, ${problems.length} problem(s)`);
-        problems.forEach((p) => console.warn(`  - ${p}`));
+
+    // Everything is checked and planned before the first write, so a bad sidecar
+    // cannot leave a chapter half imported.
+    const willExist = new Set(chapters[0]?.file?.topics.map((t) => t.slug) ?? []);
+    let plan: VisualPlan | null = null;
+    if (sidecar && !hasErrors(sidecar.issues))
+      plan = await planVisualImport(db, sidecar, willExist);
+    const planBlocked = plan ? hasErrors(plan.issues) : false;
+
+    for (const c of chapters) {
+      if (!c.file || c.problems.length > 0) {
+        console.warn(`${c.path}: not imported, ${c.problems.length} problem(s)`);
+        c.problems.forEach((p) => console.warn(`  - ${p}`));
         failed = true;
+        report.files.push({ file: c.path, kind: 'chapter', imported: false, problems: c.problems });
         continue;
       }
-      const report = await importChapter(services, actor, file, {
+      if (args.dryRun) {
+        console.warn(`${c.path}: dry run, valid; nothing written`);
+        report.files.push({
+          file: c.path,
+          kind: 'chapter',
+          dryRun: true,
+          topics: c.file.topics.length,
+        });
+        continue;
+      }
+      if ((sidecar && hasErrors(sidecar.issues)) || planBlocked) {
+        console.warn(`${c.path}: not imported because its visual sidecar has errors`);
+        failed = true;
+        report.files.push({
+          file: c.path,
+          kind: 'chapter',
+          imported: false,
+          reason: 'visual sidecar has errors',
+        });
+        continue;
+      }
+      const result: ImportReport = await importChapter(services, actor, c.file, {
         publishQuestions: args.publishQuestions,
       });
-      console.warn(`${path}: ${JSON.stringify(report.created)}`);
+      console.warn(`${c.path}: ${JSON.stringify(result.created)}`);
       console.warn(
-        `  lessons saved: ${report.lessonsSaved.length}, published questions: ${report.published}`,
+        `  lessons saved: ${result.lessonsSaved.length}, published questions: ${result.published}`,
       );
-      if (report.needVideo.length)
-        console.warn(`  need a video in Studio: ${report.needVideo.join(', ')}`);
-      report.skipped.forEach((s) => console.warn(`  skipped: ${s}`));
-      report.problems.forEach((p) => console.warn(`  problem: ${p}`));
-      failed ||= report.problems.length > 0;
+      if (result.needVideo.length)
+        console.warn(`  need a video in Studio: ${result.needVideo.join(', ')}`);
+      result.skipped.forEach((s) => console.warn(`  skipped: ${s}`));
+      result.problems.forEach((p) => console.warn(`  problem: ${p}`));
+      failed ||= result.problems.length > 0;
+      report.files.push({ file: c.path, kind: 'chapter', imported: true, ...result });
+    }
+
+    if (sidecar) {
+      const issues = [...sidecar.issues, ...(plan?.issues ?? [])];
+      console.warn(
+        `${sidecar.file}: ${args.dryRun ? 'dry run' : 'import'}, ${sidecar.assets.length} asset(s)`,
+      );
+      printIssues(issues);
+      if (hasErrors(issues)) failed = true;
+      const entry: Record<string, unknown> = {
+        file: sidecar.file,
+        kind: 'visual',
+        referencesChecked: sidecar.referencesChecked,
+        issues,
+      };
+      if (plan && !hasErrors(issues)) {
+        // A real import re-plans, because the chapter import above may have just created the topics.
+        const fresh = args.dryRun ? plan : await planVisualImport(db, sidecar);
+        entry.plan = fresh.items;
+        if (hasErrors(fresh.issues)) {
+          failed = true;
+          printIssues(fresh.issues);
+          entry.issues = [...issues, ...fresh.issues];
+        } else if (!args.dryRun && !failed) {
+          entry.applied = await applyVisualImport(db, audit, actor, sidecar, fresh);
+        }
+        const counts: Record<string, number> = {};
+        for (const i of fresh.items) counts[i.action] = (counts[i.action] ?? 0) + 1;
+        console.warn(`  ${args.dryRun ? 'would do' : 'result'}: ${JSON.stringify(counts)}`);
+      }
+      report.files.push(entry);
     }
   } finally {
     await db.destroy();
   }
-  return failed ? 1 : 0;
+  return finish();
 }
 
 main().then(

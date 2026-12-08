@@ -1,5 +1,7 @@
 # MathPath: darslik asosida kontent yaratish uchun prompt
 
+> **Eskirgan.** Interaktiv mashqlar (`.visual.json`) bilan ishlaydigan joriy prompt: [content-prompt-v3.md](content-prompt-v3.md). Bu fayl faqat asosiy fayl (`schemaVersion: 1`) uchun tarixiy nusxa.
+
 Bu faylni to'liq o'qib chiqing va boshqa AIga (Claude, ChatGPT va hokazo) bering. Keyin darslikni (PDF yoki matn) biriktiring va oxirida "Kirish ma'lumotlari" bo'limini to'ldiring.
 
 ---

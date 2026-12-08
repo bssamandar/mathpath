@@ -67,3 +67,52 @@ database into issues or CI logs. The report holds only slugs and counts.
   "coming soon" for them, so the prompt asks for few of them.
 - Only `numeric`, `single_choice` and `multiple_choice` questions exist.
 - The importer adds content; it does not delete or rename. Fix mistakes in Studio.
+
+## Visual sidecars (`.visual.json`, handoff format 1)
+
+Interactive exercises and pictures go in a second file next to the chapter
+file: `NN-chapter.visual.json`. Its format (`handoffVersion: 1`) is described
+for authors in [content-prompt-v3.md](content-prompt-v3.md); the code is in
+`apps/api/src/content/visual/`. Examples:
+[examples/triangle-area.visual.json](examples/triangle-area.visual.json) and
+[examples/all-components.visual.json](examples/all-components.visual.json)
+(one asset for each of the 19 components).
+
+```bash
+# 1. No database. Chapter + sidecar: topics, questions and video scenes are checked too.
+node apps/api/dist/cli/import-content.js --check 04-triangle-area.json --visual 04-triangle-area.visual.json
+# Sidecar alone also works, but then links are NOT checked and the output says so.
+node apps/api/dist/cli/import-content.js --check --visual 04-triangle-area.visual.json
+
+# 2. Reads the database, writes nothing: what would each asset do?
+node apps/api/dist/cli/import-content.js --dry-run --actor +998901234567 04-triangle-area.json --visual 04-triangle-area.visual.json
+
+# 3. Import as drafts. Add --report result.json for a machine-readable report.
+node apps/api/dist/cli/import-content.js --actor +998901234567 04-triangle-area.json --visual 04-triangle-area.visual.json --report result.json
+```
+
+What the importer does with an asset (matched by `externalRef` inside the course):
+
+| Situation                                               | Result                                                                                              |
+| ------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| New                                                     | `create`: asset and revision 1 as a draft                                                           |
+| Same content as the newest revision                     | `noop`                                                                                              |
+| Newest revision is a draft                              | `update_draft`: the draft is replaced                                                               |
+| Newest revision is published or archived                | `new_revision`: a new draft; the published one is never touched (the database refuses to change it) |
+| Newest revision is in review or approved                | `conflict`: nothing is written, finish or withdraw the review first                                 |
+| Topic or course missing, asset belongs to another topic | `blocked`                                                                                           |
+
+All visuals of a chapter are written in one transaction, after the chapter
+file; a plan with any error stops the whole run before the first write.
+Nothing is deleted when an asset disappears from a later file. Every error names
+the file, a JSON Pointer, the `externalRef`, a code and the reason; the exit
+code is 1 when any error is found.
+
+Expected answers are recomputed from the config with exact arithmetic
+(areas, volumes, fractions, percentages, averages, expressions); a file whose
+`expectedAnswer` disagrees is rejected (`ANSWER_MISMATCH`).
+
+**Not yet done** (see `docs/interactive-upgrade.md` for the plan): showing the
+exercises to learners and grading them on the server, Studio screens for
+visuals, handoff format 2, safe image upload. Until then imported visuals are
+stored and checked, but learners do not see them.

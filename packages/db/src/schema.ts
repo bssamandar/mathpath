@@ -651,6 +651,46 @@ export interface RefundsTable {
 
 export type ReportSmsStatus = 'sending' | 'sent' | 'failed';
 
+export type VisualPlacement = 'topic_activity' | 'question_visual' | 'video_visual';
+export type VisualMode = 'explore' | 'answer' | 'display';
+
+export interface VisualAssetsTable {
+  id: string;
+  course_id: string;
+  topic_id: string;
+  /** Stable name inside the course, so a second import finds the same asset. */
+  external_ref: string;
+  created_by: string;
+  created_at: ColumnType<Date, Date | undefined, never>;
+}
+
+export interface VisualAssetRevisionsTable {
+  id: string;
+  asset_id: string;
+  revision_no: number;
+  status: ColumnType<VersionStatus, VersionStatus | undefined, VersionStatus>;
+  handoff_version: 1 | 2;
+  component: string;
+  placement: VisualPlacement;
+  mode: VisualMode;
+  prompt: Json<LocalisedText>;
+  config: Json<Record<string, unknown>>;
+  /** Grading input; never sent to a learner before the answer. */
+  expected_answer: ColumnType<
+    Record<string, unknown> | null,
+    Record<string, unknown> | string | null | undefined,
+    Record<string, unknown> | string | null
+  >;
+  question_ref: string | null;
+  scene_start_second: number | null;
+  notes: string | null;
+  content_hash: string;
+  author_id: string;
+  created_at: ColumnType<Date, Date | undefined, never>;
+  updated_at: ColumnType<Date, Date | undefined, Date>;
+  published_at: NullableTimestamp;
+}
+
 export type NewsStatus = 'draft' | 'published' | 'archived';
 
 export interface NewsPostsTable {
@@ -796,6 +836,8 @@ export interface Database {
   refunds: RefundsTable;
   report_sms_log: ReportSmsLogTable;
   news_posts: NewsPostsTable;
+  visual_assets: VisualAssetsTable;
+  visual_asset_revisions: VisualAssetRevisionsTable;
   promo_codes: PromoCodesTable;
   promo_redemptions: PromoRedemptionsTable;
   trials: TrialsTable;
