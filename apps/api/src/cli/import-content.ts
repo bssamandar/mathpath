@@ -6,6 +6,7 @@
  *   node dist/cli/import-content.js --check 04-triangle-area.json --visual 04-triangle-area.visual.json
  *   node dist/cli/import-content.js --dry-run --actor <phone> 04.json --visual 04.visual.json
  *   node dist/cli/import-content.js --actor <phone> [--publish-questions] 04.json --visual 04.visual.json
+ *   node dist/cli/import-content.js --check 04.json --media assets/assets-index.json
  *
  * `--check` reads no database. `--dry-run` reads it and writes nothing. An
  * import needs DATABASE_URL and an active admin as `--actor`; every change is
@@ -13,8 +14,10 @@
  * result as JSON. Exit code 1 when anything was wrong.
  */
 import { readFile, writeFile } from 'node:fs/promises';
+import { dirname, join } from 'node:path';
 import { loadConfig } from '@mathpath/config';
 import { createDb, type Role } from '@mathpath/db';
+import { mediaEnvSchema, objectStoreFromEnv, type ObjectStore } from '@mathpath/media';
 import { createMetrics } from '@mathpath/observability';
 import { AuditService } from '../audit/audit.service';
 import { SystemClock } from '../common/clock';
@@ -25,6 +28,8 @@ import {
   type ImportReport,
   importChapter,
 } from '../content/importer';
+import { checkAssetsIndex, hasMediaErrors, type MediaCheck } from '../content/media/assets-index';
+import { applyMediaImport, planMediaImport } from '../content/media/import';
 import { QuestionStudioService } from '../content/question-studio.service';
 import { StructureService } from '../content/structure.service';
 import { StudioService } from '../content/studio.service';
@@ -38,6 +43,7 @@ const HELP = `Usage: import-content [options] <chapter.json>... [--visual <sidec
   --actor <phone>       an active admin (needed to import or dry-run)
   --visual <file>       the visual sidecar of the chapter file given
   --publish-questions   also publish the question templates that pass (chapter file only)
+  --media <file>        an assets-index.json; the files it lists sit next to it
   --report <file>       write the result as JSON
   --help                this text
 `;
@@ -48,6 +54,7 @@ interface Args {
   actor: string | null;
   publishQuestions: boolean;
   visual: string | null;
+  media: string | null;
   report: string | null;
   files: string[];
 }
@@ -59,6 +66,7 @@ function parseArgs(argv: string[]): Args {
     actor: null,
     publishQuestions: false,
     visual: null,
+    media: null,
     report: null,
     files: [],
   };
@@ -69,6 +77,7 @@ function parseArgs(argv: string[]): Args {
     else if (a === '--publish-questions') args.publishQuestions = true;
     else if (a === '--actor') args.actor = argv[++i] ?? null;
     else if (a === '--visual') args.visual = argv[++i] ?? null;
+    else if (a === '--media') args.media = argv[++i] ?? null;
     else if (a === '--report') args.report = argv[++i] ?? null;
     else if (a === '--help' || a === '-h') {
       console.warn(HELP);
@@ -76,9 +85,10 @@ function parseArgs(argv: string[]): Args {
     } else if (a.startsWith('--')) throw new Error(`unknown option ${a}`);
     else args.files.push(a);
   }
-  if (args.files.length === 0 && !args.visual) throw new Error('give at least one JSON file');
-  if (args.visual && args.files.length > 1)
-    throw new Error('--visual goes with exactly one chapter file');
+  if (args.files.length === 0 && !args.visual && !args.media)
+    throw new Error('give at least one JSON file');
+  if ((args.visual || args.media) && args.files.length > 1)
+    throw new Error('--visual and --media go with exactly one chapter file');
   if (args.check && args.dryRun) throw new Error('use --check or --dry-run, not both');
   if (!args.check && !args.actor) throw new Error('--actor <phone number> is required');
   return args;
@@ -93,6 +103,13 @@ function printIssues(issues: readonly Issue[]): void {
       `  - ${i.severity.toUpperCase()} ${i.code} ${i.pointer || '/'}${who ? ` (${who})` : ''}: ${i.message}`,
     );
   }
+}
+
+function printMediaIssues(
+  issues: readonly { severity: string; code: string; pointer: string; message: string }[],
+): void {
+  for (const i of issues)
+    console.warn(`  - ${i.severity.toUpperCase()} ${i.code} ${i.pointer || '/'}: ${i.message}`);
 }
 
 interface Report {
@@ -129,6 +146,43 @@ async function main(): Promise<number> {
     sidecar = checkSidecar(await readJson(args.visual), args.visual, chapters[0]?.file ?? null);
   }
 
+  let media: MediaCheck | null = null;
+  if (args.media) {
+    const dir = dirname(args.media);
+    const limits = {
+      maxImageBytes: rules.content.media.maxImageBytes,
+      maxImageSide: rules.content.media.maxImageSide,
+      maxVideoBytes: rules.content.video.maxUploadBytes,
+    };
+    const files = new Map<string, Buffer>();
+    const index = (await readJson(args.media)) as { assets?: { fileName?: unknown }[] };
+    for (const a of Array.isArray(index?.assets) ? index.assets : []) {
+      const name = a?.fileName;
+      if (typeof name === 'string' && /^[A-Za-z0-9][A-Za-z0-9._-]{0,98}$/.test(name))
+        files.set(name, await readFile(join(dir, name)).catch(() => null as never));
+    }
+    media = checkAssetsIndex(index, (n) => files.get(n) ?? null, limits, chapters[0]?.file ?? null);
+  }
+  const reportMedia = (m: MediaCheck, file: string, extra: Record<string, unknown> = {}) => {
+    const errors = m.issues.filter((i) => i.severity === 'error').length;
+    console.warn(
+      `${file}: ${errors > 0 ? `${errors} error(s)` : 'OK'}, ${m.assets.length} valid file(s)${m.referencesChecked ? '' : ' (links NOT checked: no chapter file given)'}`,
+    );
+    printMediaIssues(m.issues);
+    report.files.push({
+      file,
+      kind: 'media',
+      referencesChecked: m.referencesChecked,
+      assets: m.assets.map((a) => ({
+        assetRef: a.assetRef,
+        contentType: a.contentType,
+        sha256: a.sha256,
+      })),
+      issues: m.issues,
+      ...extra,
+    });
+  };
+
   if (args.check) {
     for (const c of chapters) {
       console.warn(
@@ -159,6 +213,10 @@ async function main(): Promise<number> {
         })),
         issues: sidecar.issues,
       });
+    }
+    if (media) {
+      reportMedia(media, args.media!);
+      failed ||= hasMediaErrors(media.issues);
     }
     return finish();
   }
@@ -269,6 +327,34 @@ async function main(): Promise<number> {
         console.warn(`  ${args.dryRun ? 'would do' : 'result'}: ${JSON.stringify(counts)}`);
       }
       report.files.push(entry);
+    }
+
+    if (media) {
+      const willExistTopics = new Set(chapters[0]?.file?.topics.map((t) => t.slug) ?? []);
+      const mplan = hasMediaErrors(media.issues)
+        ? null
+        : await planMediaImport(db, media, args.dryRun ? willExistTopics : new Set());
+      const issues = [...media.issues, ...(mplan?.issues ?? [])];
+      const entry: Record<string, unknown> = {};
+      if (mplan && !hasMediaErrors(issues)) {
+        entry.plan = mplan.items;
+        const counts: Record<string, number> = {};
+        for (const i of mplan.items) counts[i.action] = (counts[i.action] ?? 0) + 1;
+        console.warn(`  media ${args.dryRun ? 'would do' : 'plan'}: ${JSON.stringify(counts)}`);
+        if (!args.dryRun && !failed) {
+          const store: ObjectStore | null = objectStoreFromEnv(mediaEnvSchema.parse(process.env));
+          if (!store)
+            throw new Error('S3_ENDPOINT, S3_ACCESS_KEY_ID and S3_SECRET_ACCESS_KEY must be set');
+          try {
+            entry.applied = await applyMediaImport(db, store, audit, actor, media);
+          } finally {
+            (store as { destroy?: () => void }).destroy?.();
+          }
+          console.warn(`  media result: ${JSON.stringify(entry.applied)}`);
+        }
+      }
+      reportMedia({ ...media, issues }, args.media!, entry);
+      failed ||= hasMediaErrors(issues);
     }
   } finally {
     await db.destroy();
