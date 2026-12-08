@@ -27,6 +27,10 @@ export const answerBody = z
     /** Which issued task this answer is for (generated exercises). */
     instanceId: z.uuid().optional(),
     placements: z.record(id, id).optional(),
+    /** single_choice: one option id; multiple_choice: option ids; ordering: item ids in order. */
+    choice: id.optional(),
+    choices: z.array(id).max(8).optional(),
+    order: z.array(id).max(8).optional(),
     pairs: z
       .array(z.tuple([z.number().int().min(0).max(9), z.number().int().min(0).max(9)]))
       .max(10)

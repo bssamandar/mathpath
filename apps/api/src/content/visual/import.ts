@@ -256,6 +256,7 @@ function columns(a: CanonicalVisual, authorId: string) {
     bindings: a.bindings ? JSON.stringify(a.bindings) : null,
     generator: a.generator ? JSON.stringify(a.generator) : null,
     response_spec: a.responseSpec ? JSON.stringify(a.responseSpec) : null,
+    explore: a.explore ? JSON.stringify(a.explore) : null,
     question_ref: a.questionRef,
     scene_start_second: a.sceneStartSecond,
     notes: a.notes,

@@ -231,3 +231,123 @@ export function Construct({
     </form>
   );
 }
+
+type Option = { id: string; text: string };
+
+/** Pick one answer (radio buttons) or several (check boxes). */
+export function ChoiceList({
+  options,
+  multiple,
+  busy,
+  done,
+  onSubmit,
+}: {
+  options: Option[];
+  multiple: boolean;
+  busy: boolean;
+  done: boolean;
+  onSubmit(body: Record<string, unknown>): void;
+}) {
+  const { t } = useI18n();
+  const [picked, setPicked] = useState<string[]>([]);
+  return (
+    <form
+      className="sort"
+      onSubmit={(e) => {
+        e.preventDefault();
+        onSubmit(multiple ? { choices: picked } : { choice: picked[0] });
+      }}
+    >
+      <fieldset className="choices" disabled={done}>
+        <legend className="visually-hidden">
+          {t(multiple ? 'activity.pickSeveral' : 'activity.pickOne')}
+        </legend>
+        {options.map((o) => (
+          <label key={o.id} className="row">
+            <input
+              type={multiple ? 'checkbox' : 'radio'}
+              name="choice"
+              value={o.id}
+              checked={picked.includes(o.id)}
+              onChange={(e) =>
+                setPicked((p) =>
+                  multiple
+                    ? e.target.checked
+                      ? [...p, o.id]
+                      : p.filter((x) => x !== o.id)
+                    : [o.id],
+                )
+              }
+            />
+            <span>{o.text}</span>
+          </label>
+        ))}
+      </fieldset>
+      <Button type="submit" busy={busy} disabled={done || picked.length === 0}>
+        {t('activity.check')}
+      </Button>
+    </form>
+  );
+}
+
+/** Put items in order with up and down buttons (works with a keyboard and on a phone). */
+export function OrderList({
+  options,
+  busy,
+  done,
+  onSubmit,
+}: {
+  options: Option[];
+  busy: boolean;
+  done: boolean;
+  onSubmit(body: Record<string, unknown>): void;
+}) {
+  const { t } = useI18n();
+  const [order, setOrder] = useState(options);
+  const move = (i: number, by: -1 | 1) =>
+    setOrder((list) => {
+      const next = [...list];
+      const j = i + by;
+      if (j < 0 || j >= next.length) return list;
+      [next[i], next[j]] = [next[j]!, next[i]!];
+      return next;
+    });
+  return (
+    <form
+      className="sort"
+      onSubmit={(e) => {
+        e.preventDefault();
+        onSubmit({ order: order.map((o) => o.id) });
+      }}
+    >
+      <ol className="order">
+        {order.map((o, i) => (
+          <li key={o.id} className="row">
+            <span className="chip">{o.text}</span>
+            <button
+              type="button"
+              className="button secondary"
+              aria-label={t('activity.moveUp', { item: o.text })}
+              disabled={done || i === 0}
+              onClick={() => move(i, -1)}
+            >
+              ↑
+            </button>
+            <button
+              type="button"
+              className="button secondary"
+              aria-label={t('activity.moveDown', { item: o.text })}
+              disabled={done || i === order.length - 1}
+              onClick={() => move(i, 1)}
+            >
+              ↓
+            </button>
+          </li>
+        ))}
+      </ol>
+      <Button type="submit" busy={busy} disabled={done}>
+        {t('activity.check')}
+      </Button>
+    </form>
+  );
+}

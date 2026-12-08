@@ -41,7 +41,10 @@ export const BINDABLE: Record<ComponentName, readonly string[]> = {
   average_balance: Array.from({ length: 12 }, (_, i) => `/values/${i}`),
   angle_explorer: ['/angle'],
   protractor: ['/angle'],
-  geometry_constructor: [],
+  geometry_constructor: [
+    '/tolerance',
+    ...Array.from({ length: 4 }, (_, i) => [`/points/${i}/0`, `/points/${i}/1`]).flat(),
+  ],
   quadrilateral_explorer: ['/base', '/height', '/offset', '/topBase'],
   data_chart: Array.from({ length: 12 }, (_, i) => `/categories/${i}/value`),
   coordinate_plot: Array.from({ length: 10 }, (_, i) => [
@@ -81,7 +84,7 @@ function toNumber(r: Rational): number | null {
   return Number.isFinite(n) ? n : null;
 }
 
-const SAFE = /^\/[A-Za-z]+(\/\d{1,2})?$/;
+const SAFE = /^(\/([A-Za-z]+|\d{1,2})){1,3}$/;
 
 function setAt(root: Record<string, unknown>, path: string, value: number): void {
   const parts = path.split('/').slice(1);
@@ -162,6 +165,8 @@ export function materialize(
   config: Record<string, unknown>,
   bindings: readonly Binding[],
   params: Readonly<Record<string, string>>,
+  /** The exercise is an `answer` exercise (its config may then carry `ask`, a blank cell, ...). */
+  answering = false,
 ): Record<string, unknown> {
   const scope = new Map<string, Rational>();
   for (const [name, text] of Object.entries(params)) {
@@ -203,8 +208,8 @@ export function materialize(
   const wrong = semanticProblems({
     component,
     config: parsed.data,
-    placement: 'question_visual',
-    mode: 'display',
+    placement: answering ? 'topic_activity' : 'question_visual',
+    mode: answering ? 'answer' : 'display',
   } as unknown as VisualAsset).find((p) => p.severity === 'error');
   if (wrong) {
     throw new BindingError('BINDING_SEMANTIC', `${wrong.path}: ${wrong.message}`, b0(bindings));

@@ -69,6 +69,28 @@ export class ActivitiesController {
     );
   }
 
+  /** POST /activities/{revisionId}/explore: the picture and read-outs at slider values. */
+  @Post('activities/:revisionId/explore')
+  @HttpCode(200)
+  @Access('assessment:take')
+  explore(
+    @Param('revisionId') revisionId: string,
+    @Body() raw: unknown,
+    @Query('locale') locale: unknown,
+    @Req() req: AuthedRequest,
+  ) {
+    const { values } = parseInput(
+      z.strictObject({ values: z.record(z.string().regex(/^[a-z][a-z0-9]{0,11}$/), z.number()) }),
+      raw ?? {},
+    );
+    return this.activities.explore(
+      req.auth!.userId,
+      parseInput(id, revisionId),
+      values,
+      readerLocale(req as unknown as Request, locale, this.rules.content.defaultLocale),
+    );
+  }
+
   /** GET /studio/topics/{topicId}/visuals */
   @Get('studio/topics/:topicId/visuals')
   @Access('content:author')

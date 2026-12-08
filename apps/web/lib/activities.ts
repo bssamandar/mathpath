@@ -8,7 +8,17 @@ export interface Activity {
   ref: string;
   component: string;
   mode: 'explore' | 'answer' | 'display';
-  kind: 'number' | 'drag_drop' | 'matching' | 'construct' | 'explore';
+  kind:
+    | 'number'
+    | 'drag_drop'
+    | 'matching'
+    | 'construct'
+    | 'explore'
+    | 'choice'
+    | 'multi'
+    | 'order';
+  /** Choice, multiple-choice and ordering: ids and text in this learner's order. */
+  options?: { id: string; text: string }[];
   supported: boolean;
   prompt: string;
   config: Record<string, unknown>;
@@ -16,6 +26,21 @@ export interface Activity {
   done: boolean;
   /** Set when the numbers are drawn per learner: attempts must name this instance. */
   instanceId?: string;
+  /** A parametric explore exercise: sliders and read-outs. */
+  explore?: ExploreState;
+}
+
+export interface ExploreState {
+  parameters: {
+    name: string;
+    label: string;
+    min: number;
+    max: number;
+    step: number;
+    value: number;
+    unit?: string;
+  }[];
+  readouts: { label: string; value: string; unit?: string }[];
 }
 
 export interface Grade {
