@@ -188,6 +188,34 @@ describe('learner drawings', () => {
     }
   });
 
+  it('writes chart values above the bars when asked, five digits and more grouped (F-16/F-17)', () => {
+    const base = samples.find((x) => x.component === 'data_chart')!;
+    const categories = [6100, 6500, 87000].map((value, i) => ({
+      label: { 'uz-Latn': `K${i}`, ru: `К${i}` },
+      value,
+    }));
+    for (const locale of ['uz-Latn', 'ru'] as const) {
+      const html = render(
+        asActivity({
+          ...base,
+          mode: 'explore',
+          config: { chart: 'bar', categories, showValueLabels: true },
+        }),
+        locale,
+      );
+      for (const v of ['6100', '6500', '87\u00a0000']) {
+        expect(html).toContain(`aria-hidden="true">${v}</text>`);
+      }
+      // the screen reader label keeps every value
+      expect(html).toMatch(/aria-label="[^"]*87\u00a0000/);
+    }
+    const plain = render(
+      asActivity({ ...base, mode: 'explore', config: { chart: 'bar', categories } }),
+      'uz-Latn',
+    );
+    expect(plain).not.toContain('class="value-label"');
+  });
+
   it('never writes the measure of an angle that has to be read', () => {
     const angle = {
       ...samples.find((s) => s.component === 'angle_explorer')!,

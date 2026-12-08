@@ -93,6 +93,33 @@ describe('the seven handoff 2 components', () => {
     ).toContain('ASK_ONLY_ANSWER');
   });
 
+  it('data_chart: value labels (F-16/F-17) on bar and line charts, never writing the answer', () => {
+    const cats = [450, 470, 610].map((v, i) => ({ label: bi(`k${i}`), value: v }));
+    const chart = (ask: object, chartKind = 'bar') => ({
+      chart: chartKind,
+      categories: cats,
+      ask,
+      showValueLabels: true,
+    });
+    expect(codes('data_chart', chart({ type: 'total' }), answer(1530))).toEqual([]);
+    expect(codes('data_chart', chart({ type: 'range' }, 'line'), answer(160))).toEqual([]);
+    expect(codes('data_chart', chart({ type: 'value', category: 1 }), answer(470))).toContain(
+      'ANSWER_SHOWN',
+    );
+    expect(codes('data_chart', chart({ type: 'max' }), answer(610))).toContain('ANSWER_SHOWN');
+    expect(codes('data_chart', { chart: 'bar', categories: cats, showValueLabels: true })).toEqual(
+      [],
+    );
+    expect(
+      codes('data_chart', {
+        chart: 'pictogram',
+        iconValue: 10,
+        categories: cats,
+        showValueLabels: true,
+      }),
+    ).toContain('VALUE_LABELS_CHART');
+  });
+
   it('data_chart: a pictogram is a whole number of icons', () => {
     const c = (v: number, icon?: number) => ({
       chart: 'pictogram',

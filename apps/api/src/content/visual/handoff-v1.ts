@@ -190,6 +190,8 @@ const data_chart = z.strictObject({
     .max(12),
   /** Pictogram: what one icon stands for. */
   iconValue: positive.optional(),
+  /** Bar and line charts: write each value above its bar or point (grouped, never overlapping). */
+  showValueLabels: z.boolean().optional(),
   /** What the exercise asks; needed in answer mode. */
   ask: z
     .strictObject({

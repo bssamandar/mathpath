@@ -83,3 +83,51 @@ export function anglePair(
       };
   }
 }
+
+export interface ValueLabel {
+  x: number;
+  y: number;
+  size: number;
+}
+
+/**
+ * Where to write each value above its bar or point (F-16/F-17): centred on
+ * its slot, the font shrunk (9 down to 7) to fit the slot, and a label that
+ * would still touch its left neighbour lifted above it, so no two overlap on
+ * any screen (the drawing scales as one). `tops` are the y of each bar top;
+ * `widthOf` estimates a text's width at size 1.
+ */
+export function valueLabelLayout(
+  texts: string[],
+  centres: number[],
+  tops: number[],
+  slot: number,
+  widthOf: (text: string) => number = (s) => s.length * 0.6,
+): ValueLabel[] {
+  const widest = Math.max(...texts.map(widthOf));
+  const size = Math.max(7, Math.min(9, (slot * 0.95) / widest));
+  const out: ValueLabel[] = [];
+  texts.forEach((text, i) => {
+    let y = tops[i]! - 4;
+    // lift until no earlier label is touched (each lift moves above the one in the way)
+    for (let moved = true; moved; ) {
+      moved = false;
+      for (let k = 0; k < i; k += 1) {
+        const prev = out[k]!;
+        const apart = Math.abs(centres[i]! - prev.x);
+        const reach = ((widthOf(text) + widthOf(texts[k]!)) * size) / 2 + 1;
+        if (apart < reach && Math.abs(y - prev.y) < size + 1) {
+          y = prev.y - size - 1;
+          moved = true;
+        }
+      }
+    }
+    out.push({ x: centres[i]!, y, size });
+  });
+  return out;
+}
+
+/** The axis top when values are written above the bars: room for up to three lifted rows. */
+export function labelledTop(max: number, rows = 1): number {
+  return niceMax(max * (1 + 0.12 * rows));
+}

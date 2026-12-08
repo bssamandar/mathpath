@@ -387,6 +387,22 @@ export function semanticProblems(a: VisualAsset): Problem[] {
       if (a.mode !== 'answer' && c.ask)
         add('/config/ask', 'ASK_ONLY_ANSWER', 'ask only belongs to answer mode');
       if (c.ask?.type === 'value') at(c.ask.category, 'category');
+      if (c.showValueLabels && c.chart === 'pictogram')
+        add(
+          '/config/showValueLabels',
+          'VALUE_LABELS_CHART',
+          'value labels are drawn on bar and line charts only',
+        );
+      if (
+        c.showValueLabels &&
+        a.mode === 'answer' &&
+        (c.ask?.type === 'value' || c.ask?.type === 'max' || c.ask?.type === 'min')
+      )
+        add(
+          '/config/showValueLabels',
+          'ANSWER_SHOWN',
+          `with value labels the chart writes the answer to "${c.ask.type}"`,
+        );
       if (c.ask?.type === 'difference') {
         at(c.ask.category, 'category');
         at(c.ask.other, 'other');
