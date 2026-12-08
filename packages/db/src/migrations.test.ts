@@ -78,6 +78,7 @@ const expectedTables: TableName[] = [
   'topics',
   'visual_asset_revisions',
   'visual_assets',
+  'activity_attempts',
   'tracks',
   'user_roles',
   'users',

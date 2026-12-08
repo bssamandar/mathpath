@@ -691,6 +691,20 @@ export interface VisualAssetRevisionsTable {
   published_at: NullableTimestamp;
 }
 
+export interface ActivityAttemptsTable {
+  id: string;
+  user_id: string;
+  revision_id: string;
+  answer: ColumnType<
+    Record<string, unknown> | null,
+    Record<string, unknown> | string | null | undefined,
+    never
+  >;
+  /** Null for an explore exercise: nothing to grade. */
+  correct: boolean | null;
+  created_at: ColumnType<Date, Date | undefined, never>;
+}
+
 export type NewsStatus = 'draft' | 'published' | 'archived';
 
 export interface NewsPostsTable {
@@ -838,6 +852,7 @@ export interface Database {
   news_posts: NewsPostsTable;
   visual_assets: VisualAssetsTable;
   visual_asset_revisions: VisualAssetRevisionsTable;
+  activity_attempts: ActivityAttemptsTable;
   promo_codes: PromoCodesTable;
   promo_redemptions: PromoRedemptionsTable;
   trials: TrialsTable;

@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { Suspense, use, useCallback, useEffect, useState } from 'react';
+import { ActivityStep } from '../../../components/activity-step';
 import { useI18n } from '../../../components/i18n-provider';
 import { SignedIn } from '../../../components/signed-in';
 import { MasteryStep } from '../../../components/mastery-step';
@@ -11,7 +12,8 @@ import { Button, ErrorText } from '../../../components/ui';
 import { useLoad } from '../../../components/use-load';
 import { VideoPlayer } from '../../../components/video-player';
 import { api } from '../../../lib/api';
-import { type Lesson, type LessonStep, resumeIndex } from '../../../lib/lesson';
+import type { Activity } from '../../../lib/activities';
+import { type Lesson, type LessonStep, resumeIndex, withExercises } from '../../../lib/lesson';
 
 /** The lesson player (UX S4–S5): one step at a time, with a stepper on top. */
 export default function LearnPage({ params }: { params: Promise<{ topicId: string }> }) {
@@ -31,7 +33,17 @@ function LessonView({ topicId }: { topicId: string }) {
     () => api<Lesson>(`/topics/${topicId}/lesson?locale=${encodeURIComponent(locale)}`),
     [topicId, locale],
   );
-  const { data: lesson, error } = useLoad(load);
+  const { data: base, error } = useLoad(load);
+  // Interactive exercises are optional: while the feature is off the list is empty.
+  const loadActivities = useCallback(
+    () =>
+      api<{ items: Activity[] }>(
+        `/topics/${topicId}/activities?locale=${encodeURIComponent(locale)}`,
+      ).then((r) => r.items),
+    [topicId, locale],
+  );
+  const { data: activities, reload: reloadActivities } = useLoad(loadActivities);
+  const lesson = base && activities ? withExercises(base, activities) : base;
   const [current, setCurrent] = useState<number | null>(null);
   const [seen, setSeen] = useState<Set<number>>(new Set());
   const [finished, setFinished] = useState(false);
@@ -48,7 +60,7 @@ function LessonView({ topicId }: { topicId: string }) {
    * attempts. A failure here is not worth interrupting the learner for.
    */
   const completeStep = (s: LessonStep | undefined) => {
-    if (!s || s.completed || (s.type !== 'video' && s.type !== 'activity')) return;
+    if (!s || s.index < 0 || s.completed || (s.type !== 'video' && s.type !== 'activity')) return;
     api(`/topics/${topicId}/steps/${s.index}/complete`, { method: 'POST' }).catch(() => {});
   };
   const goTo = (index: number) => {
@@ -98,6 +110,8 @@ function LessonView({ topicId }: { topicId: string }) {
                 step={step}
                 topicId={topicId}
                 courseId={courseId}
+                activities={activities ?? []}
+                onActivityChange={reloadActivities}
                 onDone={() => {
                   markSeen(current);
                   completeStep(step);
@@ -150,12 +164,16 @@ function StepView({
   step,
   topicId,
   courseId,
+  activities,
+  onActivityChange,
   onDone,
   onPractise,
 }: {
   step: LessonStep;
   topicId: string;
   courseId: string | null;
+  activities: Activity[];
+  onActivityChange(): void;
   onDone(): void;
   onPractise(): void;
 }) {
@@ -183,6 +201,9 @@ function StepView({
   }
   if (step.type === 'mastery_test') {
     return <MasteryStep topicId={topicId} courseId={courseId} onPractise={onPractise} />;
+  }
+  if (step.type === 'activity' && activities.length > 0) {
+    return <ActivityStep activities={activities} onChange={onActivityChange} />;
   }
   return (
     <section className="step-placeholder">

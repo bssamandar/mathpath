@@ -1,0 +1,306 @@
+'use client';
+
+import { useState } from 'react';
+import {
+  type Activity,
+  type Grade,
+  lineTicks,
+  slicePath,
+  triangleLayout,
+  unitLabel,
+} from '../lib/activities';
+import { api, ApiError } from '../lib/api';
+import { useI18n } from './i18n-provider';
+import { Button } from './ui';
+
+/** The exercises of one topic, one after another. Staff publish them; the server grades them. */
+export function ActivityStep({
+  activities,
+  onChange,
+}: {
+  activities: Activity[];
+  onChange(): void;
+}) {
+  return (
+    <div className="activities">
+      {activities.map((a) => (
+        <Exercise key={a.revisionId} activity={a} onChange={onChange} />
+      ))}
+    </div>
+  );
+}
+
+function Exercise({ activity, onChange }: { activity: Activity; onChange(): void }) {
+  const { t } = useI18n();
+  const [value, setValue] = useState('');
+  const [result, setResult] = useState<Grade | { error: string } | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [done, setDone] = useState(activity.done);
+
+  if (!activity.supported) {
+    return (
+      <section className="step-placeholder">
+        <p className="lead">{activity.prompt}</p>
+        <p className="hint">{t('lesson.comingSoon')}</p>
+      </section>
+    );
+  }
+
+  async function send(body: { value?: string; unit?: string }) {
+    setBusy(true);
+    try {
+      const grade = await api<Grade>(`/activities/${activity.revisionId}/attempts`, {
+        method: 'POST',
+        body,
+      });
+      setResult(grade);
+      if (grade.correct !== false) {
+        setDone(true);
+        onChange();
+      }
+    } catch (e) {
+      setResult({ error: e instanceof ApiError && e.status === 429 ? 'limit' : 'failed' });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const answering = activity.mode === 'answer';
+  return (
+    <section className="exercise" aria-label={activity.prompt}>
+      <p className="lead">{activity.prompt}</p>
+      <Drawing activity={activity} />
+      {answering ? (
+        <form
+          className="row"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void send({ value, ...(activity.unit ? { unit: activity.unit } : {}) });
+          }}
+        >
+          <label className="visually-hidden" htmlFor={`a-${activity.ref}`}>
+            {t('activity.answer')}
+          </label>
+          <input
+            id={`a-${activity.ref}`}
+            className="input"
+            inputMode="decimal"
+            autoComplete="off"
+            value={value}
+            onChange={(e) => setValue(e.target.value)}
+            disabled={done}
+          />
+          {activity.unit && <span aria-hidden="true">{unitLabel(activity.unit)}</span>}
+          <Button type="submit" busy={busy} disabled={done || value.trim() === ''}>
+            {t('activity.check')}
+          </Button>
+        </form>
+      ) : (
+        <Button type="button" busy={busy} disabled={done} onClick={() => void send({})}>
+          {t('activity.understood')}
+        </Button>
+      )}
+      <p role="status" className={done ? 'ok' : 'hint'}>
+        {done && t('activity.done')}
+        {!done &&
+          result &&
+          'error' in result &&
+          t(result.error === 'limit' ? 'activity.errorLimit' : 'activity.errorFailed')}
+        {!done && result && 'correct' in result && result.reason && t(`activity.${result.reason}`)}
+        {!done &&
+          result &&
+          'correct' in result &&
+          !result.reason &&
+          result.correct === false &&
+          t('activity.wrong')}
+      </p>
+    </section>
+  );
+}
+
+function num(config: Record<string, unknown>, key: string): number {
+  return Number(config[key]);
+}
+
+/** One drawing per component. Each is plain SVG with a text alternative. */
+function Drawing({ activity }: { activity: Activity }) {
+  if (activity.component === 'triangle_area') return <TriangleArea config={activity.config} />;
+  if (activity.component === 'number_line') {
+    return <NumberLine config={activity.config} showTarget={activity.mode === 'answer'} />;
+  }
+  return <FractionModel config={activity.config} />;
+}
+
+function TriangleArea({ config }: { config: Record<string, unknown> }) {
+  const { t } = useI18n();
+  const base = num(config, 'base');
+  const height = num(config, 'height');
+  const unit = String(config.unit);
+  const l = triangleLayout(base, height, num(config, 'apexOffset'));
+  const grid = [];
+  if (config.showGrid === true) {
+    for (let x = 0; x <= base; x += 1) {
+      grid.push(
+        <line
+          key={`x${x}`}
+          x1={l.a.x + x * l.scale}
+          y1={l.apex.y}
+          x2={l.a.x + x * l.scale}
+          y2={l.a.y}
+        />,
+      );
+    }
+    for (let y = 0; y <= height; y += 1) {
+      grid.push(
+        <line
+          key={`y${y}`}
+          x1={l.a.x}
+          y1={l.a.y - y * l.scale}
+          x2={l.b.x}
+          y2={l.a.y - y * l.scale}
+        />,
+      );
+    }
+  }
+  return (
+    <figure>
+      <svg
+        viewBox="0 0 300 200"
+        className="drawing"
+        role="img"
+        aria-label={t('activity.triangle', { base, height, unit })}
+      >
+        <g stroke="var(--color-border)" strokeWidth="0.5">
+          {grid}
+        </g>
+        <polygon
+          points={`${l.a.x},${l.a.y} ${l.b.x},${l.b.y} ${l.apex.x},${l.apex.y}`}
+          fill="var(--color-accent-soft, #cfe8ff)"
+          stroke="currentColor"
+          strokeWidth="2"
+        />
+        {config.showAltitude === true && (
+          <line
+            x1={l.apex.x}
+            y1={l.apex.y}
+            x2={l.foot.x}
+            y2={l.foot.y}
+            stroke="currentColor"
+            strokeDasharray="4 3"
+          />
+        )}
+        <text
+          x={(l.a.x + l.b.x) / 2}
+          y={l.a.y + 16}
+          textAnchor="middle"
+          fontSize="12"
+          fill="currentColor"
+        >
+          {base} {unit}
+        </text>
+        <text x={l.foot.x + 4} y={(l.apex.y + l.foot.y) / 2} fontSize="12" fill="currentColor">
+          {height} {unit}
+        </text>
+      </svg>
+    </figure>
+  );
+}
+
+function NumberLine({
+  config,
+  showTarget,
+}: {
+  config: Record<string, unknown>;
+  showTarget: boolean;
+}) {
+  const { t } = useI18n();
+  const min = num(config, 'min');
+  const max = num(config, 'max');
+  const ticks = lineTicks(min, max, num(config, 'ticks'));
+  const x = (at: number) => 20 + at * 260;
+  const target = config.target === undefined ? null : (num(config, 'target') - min) / (max - min);
+  const labelEvery = Math.ceil(ticks.length / 11);
+  return (
+    <figure>
+      <svg
+        viewBox="0 0 300 70"
+        className="drawing"
+        role="img"
+        aria-label={t('activity.line', { min, max })}
+      >
+        <line x1="20" y1="35" x2="280" y2="35" stroke="currentColor" strokeWidth="2" />
+        {ticks.map((k, i) => (
+          <g key={i}>
+            <line x1={x(k.at)} y1="29" x2={x(k.at)} y2="41" stroke="currentColor" />
+            {(i % labelEvery === 0 || i === ticks.length - 1) && (
+              <text x={x(k.at)} y="58" textAnchor="middle" fontSize="11" fill="currentColor">
+                {k.value}
+              </text>
+            )}
+          </g>
+        ))}
+        {showTarget && target !== null && (
+          <circle cx={x(target)} cy="35" r="6" fill="var(--color-accent, #c0392b)" />
+        )}
+      </svg>
+    </figure>
+  );
+}
+
+function FractionModel({ config }: { config: Record<string, unknown> }) {
+  const { t } = useI18n();
+  const parts = num(config, 'parts');
+  const [picked, setPicked] = useState<Set<number>>(new Set());
+  const toggle = (i: number) =>
+    setPicked((s) => {
+      const n = new Set(s);
+      if (!n.delete(i)) n.add(i);
+      return n;
+    });
+  const circle = config.shape === 'circle';
+  return (
+    <figure>
+      <svg
+        viewBox="0 0 300 130"
+        className="drawing"
+        role="group"
+        aria-label={t('activity.parts', { parts })}
+      >
+        {Array.from({ length: parts }, (_, i) => {
+          const shared = {
+            fill: picked.has(i) ? 'var(--color-accent, #c0392b)' : 'var(--color-surface, #fff)',
+            stroke: 'currentColor',
+            strokeWidth: 1.5,
+            role: 'checkbox',
+            'aria-checked': picked.has(i),
+            'aria-label': String(i + 1),
+            tabIndex: 0,
+            style: { cursor: 'pointer' },
+            onClick: () => toggle(i),
+            onKeyDown: (e: React.KeyboardEvent) => {
+              if (e.key === ' ' || e.key === 'Enter') {
+                e.preventDefault();
+                toggle(i);
+              }
+            },
+          } as const;
+          return circle ? (
+            <path key={i} d={slicePath(i, parts, 55, 150, 65)} {...shared} />
+          ) : (
+            <rect
+              key={i}
+              x={20 + (i * 260) / parts}
+              y="35"
+              width={260 / parts}
+              height="60"
+              {...shared}
+            />
+          );
+        })}
+      </svg>
+      <figcaption className="hint">
+        {picked.size}/{parts}
+      </figcaption>
+    </figure>
+  );
+}
