@@ -28,6 +28,7 @@ import {
   isKeyed,
   learnerView,
 } from './grading';
+import { studentConfig } from './student-config';
 import { pickText } from '../content/documents';
 import { type Binding, BindingError, materialize } from '../content/visual/bindings';
 import {
@@ -474,7 +475,7 @@ export class ActivitiesService {
             locale,
             this.rules.defaultLocale,
           )
-        : config,
+        : studentConfig(r.component, r.mode, config),
       unit,
       done,
       instanceId: instance?.id ?? null,

@@ -347,7 +347,13 @@ function NumberLine({
   const max = num(config, 'max');
   const ticks = lineTicks(min, max, num(config, 'ticks'));
   const x = (at: number) => 20 + at * 260;
-  const target = config.target === undefined ? null : (num(config, 'target') - min) / (max - min);
+  // In answer mode the server sends only where the marker sits (targetAt, 0..1).
+  const target =
+    config.targetAt !== undefined
+      ? num(config, 'targetAt')
+      : config.target === undefined
+        ? null
+        : (num(config, 'target') - min) / (max - min);
   const labelEvery = Math.ceil(ticks.length / 11);
   return (
     <figure>

@@ -143,7 +143,12 @@ export function placeDigits(n: number): { digit: number; place: number }[] {
 
 /** "3000 + 400 + 5": the non-zero places, largest first. */
 export function expandedForm(n: number): string {
-  return placeDigits(n)
+  return expandedFromPlaces(placeDigits(n));
+}
+
+/** The expanded form from digits in their places. */
+export function expandedFromPlaces(places: readonly { digit: number; place: number }[]): string {
+  return places
     .filter((p) => p.digit !== 0)
     .map((p) => String(p.digit * 10 ** p.place))
     .join(' + ');

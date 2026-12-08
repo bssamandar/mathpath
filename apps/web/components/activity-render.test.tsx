@@ -9,6 +9,8 @@ import { resolve } from 'node:path';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import type { Activity } from '../lib/activities';
+// The server's own reduction (pure, no dependencies), so these drawings get exactly what is sent.
+import { studentConfig } from '../../api/src/activities/student-config';
 import { ActivityStep } from './activity-step';
 import { I18nProvider } from './i18n-provider';
 
@@ -84,7 +86,7 @@ function learnerConfig(s: Sample): Record<string, unknown> {
     const g = c as unknown as { shape: string; points: unknown[] };
     return { shape: g.shape, pointCount: g.points.length, grid: 12 };
   }
-  return s.config;
+  return studentConfig(s.component, s.mode, s.config);
 }
 const kindOf = (s: Sample): Activity['kind'] =>
   s.component === 'drag_drop'
@@ -159,6 +161,31 @@ describe('learner drawings', () => {
     );
     expect(html).not.toContain('<table');
     expect(html).toContain('= ?');
+  });
+
+  it('draws the digits of a place value answer in a table with classes, zeros kept, never the number', () => {
+    const base = samples.find((x) => x.component === 'place_value')!;
+    for (const locale of ['uz-Latn', 'ru'] as const) {
+      const html = render(
+        asActivity({
+          ...base,
+          mode: 'answer',
+          config: { number: 9010060, showExpanded: true, view: 'table', showClasses: true },
+          expectedAnswer: { value: 9010060 },
+        }),
+        locale,
+      );
+      expect(html).toContain('<table');
+      expect(html).not.toMatch(/9\s?010\s?060|9 000 000/);
+      expect(
+        html
+          .match(/<td>(\d)<\/td>/g)!
+          .map((d) => d.replace(/\D/g, ''))
+          .join(''),
+      ).toBe('9010060');
+      expect(html).toContain(locale === 'ru' ? 'Класс миллионов' : 'Millionlar sinfi');
+      expect(html).toContain(locale === 'ru' ? 'Класс тысяч' : 'Minglar sinfi');
+    }
   });
 
   it('never writes the measure of an angle that has to be read', () => {

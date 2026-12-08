@@ -23,6 +23,10 @@ const unit = z.enum(['cm', 'm']);
 const place_value = z.strictObject({
   number: z.number().int().min(1).max(10_000_000),
   showExpanded: z.boolean(),
+  /** "table": digits in a place value table; "expanded": the expanded form. Default: expanded when answered, else table. */
+  view: z.enum(['table', 'expanded']).optional(),
+  /** Adds a row naming the classes (units, thousands, millions) above the places. */
+  showClasses: z.boolean().optional(),
 });
 const number_line = z.strictObject({
   min: num,

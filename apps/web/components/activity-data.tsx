@@ -510,7 +510,11 @@ export function LiquidVolume({ config }: { config: Config }) {
   const unit = unitLabel(String(config.unit), locale);
   const beaker = config.shape === 'beaker';
   const [x, y, w, h] = [100, 14, 80, 160];
-  const level = fillFraction(filled, capacity);
+  // In answer mode the server sends the level as a share of the vessel, not the amount.
+  const level =
+    config.level !== undefined
+      ? Math.max(0, Math.min(1, Number(config.level)))
+      : fillFraction(filled, capacity);
   const top = y + h - h * level;
   return (
     <figure>

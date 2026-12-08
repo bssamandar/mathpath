@@ -224,7 +224,11 @@ export function AngleExplorer({
   protractor?: boolean;
 }) {
   const { t } = useI18n();
-  const start = n(config, 'angle');
+  // In answer mode the server sends the ray's direction, not the measure.
+  const ray = config.ray as [number, number] | undefined;
+  const start = ray
+    ? Math.round(((Math.atan2(ray[1], ray[0]) * 180) / Math.PI) * 1e3) / 1e3
+    : n(config, 'angle');
   const [angle, setAngle] = useState(start);
   const exploring = mode === 'explore';
   const shown = exploring ? angle : start;
