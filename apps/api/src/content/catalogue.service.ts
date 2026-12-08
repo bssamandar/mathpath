@@ -57,6 +57,8 @@ export interface LessonStepView {
   activity?: string;
   config?: Record<string, unknown>;
   prompt?: string;
+  /** Reading text of a `text` step. */
+  body?: string;
 }
 
 export interface LessonView {
@@ -250,6 +252,8 @@ export class CatalogueService {
     switch (step.type) {
       case 'video':
         return { ...base, mediaId: step.mediaId };
+      case 'text':
+        return { ...base, body: this.text(step.body, locale) };
       case 'activity':
         return {
           ...base,

@@ -16,5 +16,5 @@ overrides:
   multer: 2.5.0 # via @nestjs/platform-express (high severity advisory)
   postcss: 8.5.23 # via next and vite (high/moderate advisories)
   glob: 14.0.2 # via @vitest/coverage-v8 (moderate advisory)
-  minimatch: 11.0.1 # via typescript-eslint (moderate advisory)
+  minimatch: 11.0.11 # via eslint (GHSA-cf2h-pxjq-68xw, GHSA-c859-jr93-m5j4, GHSA-3924-r96c-gp9w); security fix overrides the version-age rule
   cross-spawn: 7.1.2 # via eslint, lint-staged and others (critical advisory GHSA-ghv9-86vm-4v8m)

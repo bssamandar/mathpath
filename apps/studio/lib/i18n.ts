@@ -117,6 +117,7 @@ export const uz = {
   'editor.preview': 'Ko‘rinishi',
   'editor.required': 'Majburiy',
   'editor.prompt': 'Topshiriq matni',
+  'editor.body': 'Tushuntirish matni',
   'editor.activity': 'Interaktiv mashq turi',
   'editor.activityConfig': 'Sozlamalar (JSON)',
   'editor.minCorrect': 'Kamida to‘g‘ri javoblar',
@@ -124,6 +125,7 @@ export const uz = {
     'Savollar mavzuning savol bankidan olinadi. Ularni “Savollar” sahifasida qo‘shing.',
 
   'step.video': 'Video',
+  'step.text': 'Matn',
   'step.activity': 'Interaktiv mashq',
   'step.practice': 'Mashq',
   'step.mastery_test': 'Yakuniy test',

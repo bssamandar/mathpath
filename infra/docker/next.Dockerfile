@@ -30,7 +30,7 @@ RUN pnpm install --frozen-lockfile \
  && cp -r "apps/${APP}/.next/standalone/." /out/ \
  && cp -r "apps/${APP}/.next/static" "/out/apps/${APP}/.next/static"
 
-FROM gcr.io/distroless/nodejs22-debian13:nonroot@sha256:c73ddeb03e1dc2d579aa111c83d6699c6b8b487e35c0c631d4a3a20229fc25ee
+FROM gcr.io/distroless/nodejs22-debian13:nonroot@sha256:df9874dc88ade797f8d64afe03815591fc71eb3d8d4a86bf2bda04275b21dab1
 ARG APP
 # Files stay owned by root, so the app cannot change its own code. Next.js
 # writes only to .next/cache, which compose mounts as a tmpfs.

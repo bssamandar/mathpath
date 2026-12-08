@@ -354,6 +354,22 @@ services:
     security_opt: ['no-new-privileges:true']
     networks: [private]
 
+  # Loads chapter JSON files made from a textbook (docs/guides/content-import.md):
+  #   infra/compose.sh run --rm import-content --actor +998... /content/file.json
+  import-content:
+    image: ${IMAGE_API:?}
+    profiles: [tasks]
+    entrypoint: [/nodejs/bin/node, dist/cli/import-content.js]
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgres://mathpath_app:${MATHPATH_APP_PASSWORD:?}@postgres:5432/mathpath
+    volumes:
+      - ${CONTENT_DIR:-./content}:/content:ro
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ['no-new-privileges:true']
+    networks: [private]
+
   provision-storage:
     image: ${IMAGE_API:?}
     profiles: [tasks]

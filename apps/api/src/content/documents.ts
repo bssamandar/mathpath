@@ -35,6 +35,7 @@ const activityStep = z
     prompt: localisedText.default({}),
   })
   .strict();
+const textStep = z.object({ type: z.literal('text'), body: localisedText.default({}) }).strict();
 const practiceStep = z
   .object({
     type: z.literal('practice'),
@@ -47,6 +48,7 @@ const reviewStep = z.object({ type: z.literal('review') }).strict();
 
 export const lessonStep = z.discriminatedUnion('type', [
   videoStep,
+  textStep,
   activityStep,
   practiceStep,
   masteryStep,
@@ -97,6 +99,7 @@ export function incompleteFields(
   if (version.steps.length === 0) errors.push({ field: 'steps', message: 'a lesson needs steps' });
   version.steps.forEach((step, i) => {
     if ('prompt' in step) check(`steps/${i}/prompt`, step.prompt, true);
+    if (step.type === 'text') check(`steps/${i}/body`, step.body);
   });
   return errors;
 }

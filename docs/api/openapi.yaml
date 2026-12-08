@@ -2973,12 +2973,13 @@ components:
             required: [index, type, completed]
             properties:
               index: { type: integer }
-              type: { type: string, enum: [video, activity, practice, mastery_test, review] }
+              type: { type: string, enum: [video, text, activity, practice, mastery_test, review] }
               completed: { type: boolean }
               mediaId: { $ref: '#/components/schemas/Id' }
               activity: { type: string, enum: [drag_drop, number_line, fraction_model, step_solver] }
               config: { type: object, description: Activity configuration (no answers for graded activities). }
               prompt: { type: string }
+              body: { type: string, description: Reading text of a text step, plain text with blank lines between paragraphs. }
 
     LearningPath:
       type: object
@@ -3552,11 +3553,12 @@ components:
             type: object
             required: [type]
             properties:
-              type: { type: string, enum: [video, activity, practice, mastery_test, review] }
+              type: { type: string, enum: [video, text, activity, practice, mastery_test, review] }
               mediaId: { $ref: '#/components/schemas/Id' }
               activity: { type: string }
               config: { type: object }
               prompt: { $ref: '#/components/schemas/LocalizedText' }
+              body: { $ref: '#/components/schemas/LocalizedText' }
         questionPool:
           type: object
           properties:

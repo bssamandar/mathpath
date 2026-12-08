@@ -117,6 +117,17 @@ export function StepEditor({
         />
       )}
 
+      {step.type === 'text' && (
+        <LocalisedFields
+          label={t('editor.body')}
+          value={step.body}
+          error={errors[`${path}/body`]}
+          disabled={disabled}
+          multiline
+          onChange={(body) => onChange({ ...step, body })}
+        />
+      )}
+
       {step.type === 'activity' && (
         <>
           <div className="field">

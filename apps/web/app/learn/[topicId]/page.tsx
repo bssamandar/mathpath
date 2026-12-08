@@ -163,6 +163,16 @@ function StepView({
   if (step.type === 'video' && step.mediaId) {
     return <VideoPlayer mediaId={step.mediaId} onEnded={onDone} />;
   }
+  if (step.type === 'text') {
+    return (
+      <section className="lesson-text">
+        {(step.body ?? '').split(/\n{2,}/).map((paragraph, i) => (
+          // Plain text only (C-13): paragraphs are split on blank lines, never parsed as markup.
+          <p key={i}>{paragraph}</p>
+        ))}
+      </section>
+    );
+  }
   if (step.type === 'practice') {
     return (
       <>

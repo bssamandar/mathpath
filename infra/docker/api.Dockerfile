@@ -11,7 +11,7 @@ RUN pnpm install --frozen-lockfile \
  && pnpm --filter @mathpath/api deploy --prod --legacy /out \
  && cp -r config /out/config
 
-FROM gcr.io/distroless/nodejs22-debian13:nonroot@sha256:c73ddeb03e1dc2d579aa111c83d6699c6b8b487e35c0c631d4a3a20229fc25ee
+FROM gcr.io/distroless/nodejs22-debian13:nonroot@sha256:df9874dc88ade797f8d64afe03815591fc71eb3d8d4a86bf2bda04275b21dab1
 WORKDIR /app
 COPY --from=build /out /app
 ENV NODE_ENV=production CONFIG_DIR=/app/config

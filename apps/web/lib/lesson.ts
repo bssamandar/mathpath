@@ -30,7 +30,7 @@ export interface CourseTree {
 
 export type TopicState = 'not_started' | 'learning' | 'mastered' | 'needs_review';
 
-export type StepType = 'video' | 'activity' | 'practice' | 'mastery_test' | 'review';
+export type StepType = 'video' | 'text' | 'activity' | 'practice' | 'mastery_test' | 'review';
 
 export interface LessonStep {
   index: number;
@@ -40,6 +40,7 @@ export interface LessonStep {
   activity?: string;
   config?: Record<string, unknown>;
   prompt?: string;
+  body?: string;
 }
 
 export interface Lesson {
