@@ -5,6 +5,7 @@ import { unitLabel } from '../lib/activities';
 import { ChoiceList, Construct, DragDrop, MatchingPairs, OrderList } from './activity-interactive';
 import { Drawing } from './activity-step';
 import { useI18n } from './i18n-provider';
+import { NumberText } from './math-text';
 
 /**
  * An exercise as a learner sees it, with every answer control present but
@@ -15,7 +16,9 @@ export function ActivityPreview({ activity }: { activity: Activity }) {
   const shared = { busy: false, done: false, onSubmit: () => undefined };
   return (
     <section className="exercise" aria-label={activity.prompt}>
-      <p className="lead">{activity.prompt}</p>
+      <p className="lead">
+        <NumberText text={activity.prompt} />
+      </p>
       <Drawing activity={activity} />
       {activity.explore && (
         <ul className="readouts">

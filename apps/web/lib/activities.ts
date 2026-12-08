@@ -82,11 +82,9 @@ export function unitLabel(unit: string, locale = 'en'): string {
   return name + (power === '2' ? '²' : power === '3' ? '³' : '');
 }
 
-/** A number as written in the reader's language: 2,5 in Uzbek and Russian, 2.5 in English. */
-export function formatNumber(value: number, locale = 'en'): string {
-  const text = String(Number(value.toFixed(3)));
-  return locale === 'en' ? text : text.replace('.', ',');
-}
+/** A number as written in the reader's language: see lib/number-format.ts. */
+import { groupDigits } from './number-format';
+export { formatNumber } from './number-format';
 
 /** Positions of the ticks of a number line, from 0 (left) to 1 (right), with their values. */
 export function lineTicks(
@@ -147,10 +145,13 @@ export function expandedForm(n: number): string {
 }
 
 /** The expanded form from digits in their places. */
-export function expandedFromPlaces(places: readonly { digit: number; place: number }[]): string {
+export function expandedFromPlaces(
+  places: readonly { digit: number; place: number }[],
+  locale: string = 'en',
+): string {
   return places
     .filter((p) => p.digit !== 0)
-    .map((p) => String(p.digit * 10 ** p.place))
+    .map((p) => groupDigits(String(p.digit) + '0'.repeat(p.place), locale))
     .join(' + ');
 }
 

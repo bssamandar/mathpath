@@ -2,6 +2,26 @@ import { describe, expect, it } from 'vitest';
 import { check, readNumber } from './answer';
 
 describe('readNumber', () => {
+  it('reads thousands written in groups of three, with any kind of space (F-04)', () => {
+    for (const text of ['500000', '500 000', '500\u00a0000', '500\u202f000', ' 500 000 ']) {
+      expect(String(readNumber(text)!.value), JSON.stringify(text)).toBe('500000');
+      expect(readNumber(text)!.form).toBe('integer');
+    }
+    expect(String(readNumber('5 938 263')!.value)).toBe('5938263');
+    expect(String(readNumber('-1 000')!.value)).toBe('-1000');
+    expect(String(readNumber('1 234,5')!.value)).toBe('2469/2');
+    expect(readNumber('1 234,50')).toMatchObject({ form: 'decimal', places: 2 });
+    for (const bad of ['50 0000', '5000 000', '1 23', '1  000x', '1 2 3']) {
+      expect(readNumber(bad), bad).toBeNull();
+    }
+    // a mixed number still reads as one
+    expect(readNumber('1 2/3')).toMatchObject({ form: 'mixed' });
+  });
+  it('reads 22,5 and 22.5 as the same decimal', () => {
+    expect(String(readNumber('22,5')!.value)).toBe('45/2');
+    expect(String(readNumber('22.5')!.value)).toBe('45/2');
+    expect(readNumber('22,6')!.value.equals(readNumber('22.5')!.value)).toBe(false);
+  });
   it('rejects long input before parsing it', () => {
     expect(readNumber(`1${' '.repeat(10_000)}x`)).toBeNull();
     expect(readNumber(`${' '.repeat(30)}3   /   4${' '.repeat(30)}`)).toMatchObject({

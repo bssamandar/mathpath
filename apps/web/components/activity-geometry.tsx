@@ -14,7 +14,7 @@ import {
   viewCells,
   type Pt,
 } from '../lib/activity-geometry';
-import { unitLabel } from '../lib/activities';
+import { formatNumber, unitLabel } from '../lib/activities';
 import { useI18n } from './i18n-provider';
 
 type Config = Record<string, unknown>;
@@ -93,7 +93,7 @@ export function CompositeArea({ config }: { config: Config }) {
 
 /** Parallelogram, rhombus or trapezoid with its height marked. */
 export function QuadrilateralExplorer({ config }: { config: Config }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const shape = config.shape as 'parallelogram' | 'rhombus' | 'trapezoid';
   const [base, height, offset] = [n(config, 'base'), n(config, 'height'), n(config, 'offset')];
   const top = config.topBase === undefined ? undefined : n(config, 'topBase');
@@ -125,10 +125,10 @@ export function QuadrilateralExplorer({ config }: { config: Config }) {
           fontSize="12"
           fill="currentColor"
         >
-          {base}
+          {formatNumber(base, locale)}
         </text>
         <text x={foot.x + 4} y={(p[3]!.y + foot.y) / 2} fontSize="12" fill="currentColor">
-          {height}
+          {formatNumber(height, locale)}
         </text>
         {top !== undefined && (
           <text

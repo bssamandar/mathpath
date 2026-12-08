@@ -229,6 +229,17 @@ describe('grading', () => {
     expect(gradeAnswer(want, { value: '0.7' }).correct).toBe(false);
     expect(gradeAnswer(want, { value: 'abc' })).toEqual({ correct: false, reason: 'format' });
   });
+  it('accepts grouped thousands with any space and rejects wrong groups (F-04)', () => {
+    const want = { value: 500000 };
+    for (const v of ['500000', '500 000', '500\u00a0000', '500\u202f000']) {
+      expect(gradeAnswer(want, { value: v }), JSON.stringify(v)).toEqual({ correct: true });
+    }
+    expect(gradeAnswer(want, { value: '50 0000' })).toEqual({ correct: false, reason: 'format' });
+    expect(gradeAnswer({ value: 22.5 }, { value: '22,5' }).correct).toBe(true);
+    expect(gradeAnswer({ value: 22.5 }, { value: '22.5' }).correct).toBe(true);
+    expect(gradeAnswer({ value: 22.5 }, { value: '22,6' }).correct).toBe(false);
+    expect(gradeAnswer({ value: 5938263 }, { value: '5 938 263' }).correct).toBe(true);
+  });
   it('needs the unit when the answer has one', () => {
     const want = { value: 24, unit: 'cm2' };
     expect(gradeAnswer(want, { value: '24', unit: 'cm2' }).correct).toBe(true);
@@ -373,6 +384,20 @@ describe('interactive exercises', () => {
     expect(
       (
         await attempt(student.auth, build, {
+          // the same parallelogram, moved (F-44: a copy, not just the same area)
+          points: [
+            [2, 1],
+            [6, 1],
+            [7, 4],
+            [3, 4],
+          ],
+        }).expect(200)
+      ).body.correct,
+    ).toBe(true);
+    expect(
+      (
+        await attempt(student.auth, build, {
+          // a rectangle with the same area is not a copy
           points: [
             [0, 0],
             [4, 0],
@@ -381,7 +406,7 @@ describe('interactive exercises', () => {
           ],
         }).expect(200)
       ).body.correct,
-    ).toBe(true);
+    ).toBe(false);
     expect(
       (
         await attempt(student.auth, build, {

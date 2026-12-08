@@ -1,6 +1,7 @@
 'use client';
 
 import {
+  formatNumber,
   expandedFromPlaces,
   fractionOperationTex,
   gridCells,
@@ -60,9 +61,9 @@ export function PlaceValue({
   config: Record<string, unknown>;
   answering?: boolean;
 }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const places = placesOf(config);
-  const expanded = expandedFromPlaces(places);
+  const expanded = expandedFromPlaces(places, locale);
   const view =
     config.view === 'table' || config.view === 'expanded'
       ? config.view
@@ -204,7 +205,7 @@ export function StepSolver({ config }: { config: Record<string, unknown> }) {
 
 /** Bars that stand for the values; the learner works out the level they would even out to. */
 export function AverageBalance({ config }: { config: Record<string, unknown> }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const values = (config.values as number[]).map(Number);
   const top = Math.max(...values, 1);
   const w = 260 / values.length;
@@ -214,7 +215,9 @@ export function AverageBalance({ config }: { config: Record<string, unknown> }) 
         viewBox="0 0 300 160"
         className="drawing"
         role="img"
-        aria-label={t('activity.bars', { values: values.join(', ') })}
+        aria-label={t('activity.bars', {
+          values: values.map((v) => formatNumber(v, locale)).join('; '),
+        })}
       >
         {values.map((v, i) => (
           <g key={i}>
@@ -233,7 +236,7 @@ export function AverageBalance({ config }: { config: Record<string, unknown> }) 
               fontSize="11"
               fill="currentColor"
             >
-              {v}
+              {formatNumber(v, locale)}
             </text>
           </g>
         ))}

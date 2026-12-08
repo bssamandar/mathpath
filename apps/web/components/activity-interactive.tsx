@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { gridPointAt } from '../lib/activities';
 import { useI18n } from './i18n-provider';
+import { NumberText } from './math-text';
 import { Button } from './ui';
 
 interface Props<C> {
@@ -32,7 +33,9 @@ export function DragDrop({
     >
       {config.items.map((item) => (
         <label key={item.id} className="row">
-          <span className="chip">{item.text}</span>
+          <span className="chip">
+            <NumberText text={item.text} />
+          </span>
           <select
             className="input"
             value={placed[item.id] ?? ''}
@@ -42,7 +45,7 @@ export function DragDrop({
             <option value="">{t('activity.choose')}</option>
             {config.targets.map((target) => (
               <option key={target.id} value={target.id}>
-                {target.text}
+                <NumberText text={target.text} />
               </option>
             ))}
           </select>
@@ -278,7 +281,9 @@ export function ChoiceList({
                 )
               }
             />
-            <span>{o.text}</span>
+            <span>
+              <NumberText text={o.text} />
+            </span>
           </label>
         ))}
       </fieldset>
@@ -322,7 +327,9 @@ export function OrderList({
       <ol className="order">
         {order.map((o, i) => (
           <li key={o.id} className="row">
-            <span className="chip">{o.text}</span>
+            <span className="chip">
+              <NumberText text={o.text} />
+            </span>
             <button
               type="button"
               className="button secondary"

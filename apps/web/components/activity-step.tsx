@@ -4,6 +4,7 @@ import { useState } from 'react';
 import {
   type Activity,
   type Grade,
+  formatNumber,
   lineTicks,
   slicePath,
   triangleLayout,
@@ -39,6 +40,7 @@ import {
 import { ExploreControls } from './activity-explore';
 import { ChoiceList, Construct, DragDrop, MatchingPairs, OrderList } from './activity-interactive';
 import { useI18n } from './i18n-provider';
+import { NumberText } from './math-text';
 import { Button } from './ui';
 
 /** The exercises of one topic, one after another. Staff publish them; the server grades them. */
@@ -69,7 +71,9 @@ function Exercise({ activity: first, onChange }: { activity: Activity; onChange(
   if (!activity.supported) {
     return (
       <section className="step-placeholder">
-        <p className="lead">{activity.prompt}</p>
+        <p className="lead">
+          <NumberText text={activity.prompt} />
+        </p>
         <p className="hint">{t('lesson.comingSoon')}</p>
       </section>
     );
@@ -119,7 +123,9 @@ function Exercise({ activity: first, onChange }: { activity: Activity; onChange(
   const shared = { busy, done, onSubmit: (body: Record<string, unknown>) => void send(body) };
   return (
     <section className="exercise" aria-label={activity.prompt}>
-      <p className="lead">{activity.prompt}</p>
+      <p className="lead">
+        <NumberText text={activity.prompt} />
+      </p>
       <Drawing activity={activity} />
       {activity.explore && (
         <ExploreControls
@@ -325,10 +331,10 @@ function TriangleArea({ config }: { config: Record<string, unknown> }) {
           fontSize="12"
           fill="currentColor"
         >
-          {base} {unit}
+          {formatNumber(base, locale)} {unit}
         </text>
         <text x={l.foot.x + 4} y={(l.apex.y + l.foot.y) / 2} fontSize="12" fill="currentColor">
-          {height} {unit}
+          {formatNumber(height, locale)} {unit}
         </text>
       </svg>
     </figure>
@@ -342,7 +348,7 @@ function NumberLine({
   config: Record<string, unknown>;
   showTarget: boolean;
 }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const min = num(config, 'min');
   const max = num(config, 'max');
   const ticks = lineTicks(min, max, num(config, 'ticks'));
@@ -369,7 +375,7 @@ function NumberLine({
             <line x1={x(k.at)} y1="29" x2={x(k.at)} y2="41" stroke="currentColor" />
             {(i % labelEvery === 0 || i === ticks.length - 1) && (
               <text x={x(k.at)} y="58" textAnchor="middle" fontSize="11" fill="currentColor">
-                {k.value}
+                {formatNumber(k.value, locale)}
               </text>
             )}
           </g>
