@@ -651,6 +651,20 @@ export interface RefundsTable {
 
 export type ReportSmsStatus = 'sending' | 'sent' | 'failed';
 
+export type NewsStatus = 'draft' | 'published' | 'archived';
+
+export interface NewsPostsTable {
+  id: string;
+  title: Json<LocalisedText>;
+  body: Json<LocalisedText>;
+  status: ColumnType<NewsStatus, NewsStatus | undefined, NewsStatus>;
+  pinned: ColumnType<boolean, boolean | undefined, boolean>;
+  author_id: string;
+  created_at: ColumnType<Date, Date | undefined, never>;
+  updated_at: ColumnType<Date, Date | undefined, Date>;
+  published_at: NullableTimestamp;
+}
+
 export interface ReportSmsLogTable {
   parent_id: string;
   /** The Monday of the reported week. */
@@ -781,6 +795,7 @@ export interface Database {
   payment_callbacks: PaymentCallbacksTable;
   refunds: RefundsTable;
   report_sms_log: ReportSmsLogTable;
+  news_posts: NewsPostsTable;
   promo_codes: PromoCodesTable;
   promo_redemptions: PromoRedemptionsTable;
   trials: TrialsTable;

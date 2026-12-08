@@ -43,6 +43,9 @@ export function StaffShell({ children }: { children: (me: Me) => ReactNode }) {
         </Link>
         <nav>
           <Link href="/">{t('nav.tree')}</Link>
+          {(me.roles.includes('admin') || me.roles.includes('reviewer')) && (
+            <Link href="/news">{t('nav.news')}</Link>
+          )}
           {me.roles.includes('admin') && (
             <>
               <Link href="/users">{t('nav.users')}</Link>

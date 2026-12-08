@@ -56,6 +56,8 @@ tags:
   - name: Certificates
   - name: Classroom
   - name: Reports
+  - name: News
+    description: Announcements on the home page.
   - name: Studio
     description: Content management (authors, reviewers).
   - name: Admin
@@ -738,7 +740,13 @@ paths:
       security: []
       x-permission: public
       parameters:
-        - { name: locale, in: query, required: false, schema: { $ref: '#/components/schemas/Locale' }, description: 'Language of the returned texts. Without it, Accept-Language decides, then the default locale; a missing translation falls back to the default.' }
+        - {
+            name: locale,
+            in: query,
+            required: false,
+            schema: { $ref: '#/components/schemas/Locale' },
+            description: 'Language of the returned texts. Without it, Accept-Language decides, then the default locale; a missing translation falls back to the default.',
+          }
       responses:
         '200':
           description: OK (cacheable, ETag)
@@ -761,7 +769,13 @@ paths:
       x-permission: public
       parameters:
         - { name: courseId, in: path, required: true, schema: { $ref: '#/components/schemas/Id' } }
-        - { name: locale, in: query, required: false, schema: { $ref: '#/components/schemas/Locale' }, description: 'Language of the returned texts. Without it, Accept-Language decides, then the default locale; a missing translation falls back to the default.' }
+        - {
+            name: locale,
+            in: query,
+            required: false,
+            schema: { $ref: '#/components/schemas/Locale' },
+            description: 'Language of the returned texts. Without it, Accept-Language decides, then the default locale; a missing translation falls back to the default.',
+          }
       responses:
         '200':
           description: OK
@@ -782,7 +796,13 @@ paths:
       x-permission: content:read
       parameters:
         - $ref: '#/components/parameters/TopicId'
-        - { name: locale, in: query, required: false, schema: { $ref: '#/components/schemas/Locale' }, description: 'Language of the returned texts. Without it, Accept-Language decides, then the default locale; a missing translation falls back to the default.' }
+        - {
+            name: locale,
+            in: query,
+            required: false,
+            schema: { $ref: '#/components/schemas/Locale' },
+            description: 'Language of the returned texts. Without it, Accept-Language decides, then the default locale; a missing translation falls back to the default.',
+          }
       responses:
         '200':
           description: OK
@@ -843,7 +863,12 @@ paths:
       x-permission: content:read
       parameters:
         - { name: mediaId, in: path, required: true, schema: { $ref: '#/components/schemas/Id' } }
-        - { name: playlist, in: path, required: true, schema: { type: string, pattern: '^(master|\\d{3,4}p|audio)\\.m3u8$' } }
+        - {
+            name: playlist,
+            in: path,
+            required: true,
+            schema: { type: string, pattern: '^(master|\\d{3,4}p|audio)\\.m3u8$' },
+          }
         - { name: token, in: query, required: true, schema: { type: string } }
       responses:
         '200':
@@ -896,7 +921,12 @@ paths:
       parameters:
         - $ref: '#/components/parameters/StudentId'
         - { name: courseId, in: query, required: true, schema: { $ref: '#/components/schemas/Id' } }
-        - { name: locale, in: query, required: false, schema: { type: string, enum: [uz-Latn, ru, en] } }
+        - {
+            name: locale,
+            in: query,
+            required: false,
+            schema: { type: string, enum: [uz-Latn, ru, en] },
+          }
       responses:
         '200':
           description: OK
@@ -916,7 +946,12 @@ paths:
       parameters:
         - $ref: '#/components/parameters/StudentId'
         - { name: courseId, in: query, required: true, schema: { $ref: '#/components/schemas/Id' } }
-        - { name: locale, in: query, required: false, schema: { type: string, enum: [uz-Latn, ru, en] } }
+        - {
+            name: locale,
+            in: query,
+            required: false,
+            schema: { type: string, enum: [uz-Latn, ru, en] },
+          }
       responses:
         '200':
           description: OK
@@ -938,7 +973,12 @@ paths:
       x-permission: learning:write
       parameters:
         - $ref: '#/components/parameters/TopicId'
-        - { name: stepIndex, in: path, required: true, schema: { type: integer, minimum: 0, maximum: 100 } }
+        - {
+            name: stepIndex,
+            in: path,
+            required: true,
+            schema: { type: integer, minimum: 0, maximum: 100 },
+          }
       responses:
         '204': { description: Recorded. }
         '402': { $ref: '#/components/responses/PaymentRequired' }
@@ -1094,8 +1134,18 @@ paths:
               additionalProperties: false
               properties:
                 response: { $ref: '#/components/schemas/AnswerResponse' }
-                clientElapsedMs: { type: integer, minimum: 0, description: Advisory only; the server measures its own time. }
-                offlineQueuedAt: { type: string, format: date-time, description: Set when the answer was queued offline (practice only). }
+                clientElapsedMs:
+                  {
+                    type: integer,
+                    minimum: 0,
+                    description: Advisory only; the server measures its own time.,
+                  }
+                offlineQueuedAt:
+                  {
+                    type: string,
+                    format: date-time,
+                    description: Set when the answer was queued offline (practice only).,
+                  }
       responses:
         '200':
           description: Graded (or accepted for tests).
@@ -1266,7 +1316,12 @@ paths:
           required: true
           description: Client-generated UUID. Repeating it returns the original order.
           schema: { type: string, format: uuid }
-        - { name: locale, in: query, required: false, schema: { $ref: '#/components/schemas/Locale' } }
+        - {
+            name: locale,
+            in: query,
+            required: false,
+            schema: { $ref: '#/components/schemas/Locale' },
+          }
       requestBody:
         required: true
         content:
@@ -1362,7 +1417,12 @@ paths:
       summary: Turn off auto-renewal; access continues until the period ends.
       x-permission: billing:manage
       parameters:
-        - { name: subscriptionId, in: path, required: true, schema: { $ref: '#/components/schemas/Id' } }
+        - {
+            name: subscriptionId,
+            in: path,
+            required: true,
+            schema: { $ref: '#/components/schemas/Id' },
+          }
       responses:
         '200':
           description: Cancelled at period end.
@@ -1461,7 +1521,12 @@ paths:
       security: []
       x-permission: provider:click
       parameters:
-        - { name: stage, in: path, required: true, schema: { type: string, enum: [prepare, complete] } }
+        - {
+            name: stage,
+            in: path,
+            required: true,
+            schema: { type: string, enum: [prepare, complete] },
+          }
       requestBody:
         required: true
         content:
@@ -1505,7 +1570,12 @@ paths:
       security: []
       x-permission: public
       parameters:
-        - { name: serial, in: path, required: true, schema: { type: string, pattern: '^MP-[A-Z0-9]{4}-[A-Z0-9]{4}$' } }
+        - {
+            name: serial,
+            in: path,
+            required: true,
+            schema: { type: string, pattern: '^MP-[A-Z0-9]{4}-[A-Z0-9]{4}$' },
+          }
       responses:
         '200':
           description: OK
@@ -1669,7 +1739,13 @@ paths:
           required: false
           description: The Monday of a past or this week; defaults to this week.
           schema: { type: string, format: date }
-        - { name: locale, in: query, required: false, schema: { $ref: '#/components/schemas/Locale' }, description: Language of topic titles. }
+        - {
+            name: locale,
+            in: query,
+            required: false,
+            schema: { $ref: '#/components/schemas/Locale' },
+            description: Language of topic titles.,
+          }
       responses:
         '200':
           description: OK
@@ -1684,6 +1760,103 @@ paths:
         '422': { $ref: '#/components/responses/Unprocessable' }
 
   # ──────────────────────────── Studio ────────────────────────────
+  /news:
+    get:
+      tags: [News]
+      operationId: listNews
+      summary: Published news for the home page, pinned first, then newest first.
+      security: []
+      x-permission: public
+      parameters:
+        - {
+            name: locale,
+            in: query,
+            required: false,
+            schema: { $ref: '#/components/schemas/Locale' },
+          }
+      responses:
+        '200':
+          description: OK (cacheable for a minute)
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: '#/components/schemas/NewsPost' }
+
+  /studio/news:
+    get:
+      tags: [Studio]
+      operationId: studioListNews
+      summary: Every post, drafts included.
+      x-permission: content:publish
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: '#/components/schemas/StudioNewsPost' }
+    post:
+      tags: [Studio]
+      operationId: studioCreateNews
+      summary: Write a post (a draft until published). The title needs the Uzbek text.
+      x-permission: content:publish
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [title]
+              properties:
+                title: { $ref: '#/components/schemas/LocalizedText' }
+                body: { $ref: '#/components/schemas/LocalizedText' }
+                pinned: { type: boolean }
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/StudioNewsPost' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+
+  /studio/news/{newsId}:
+    patch:
+      tags: [Studio]
+      operationId: studioUpdateNews
+      summary: Edit, pin, publish, unpublish (draft) or archive a post.
+      x-permission: content:publish
+      parameters:
+        - { name: newsId, in: path, required: true, schema: { $ref: '#/components/schemas/Id' } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                title: { $ref: '#/components/schemas/LocalizedText' }
+                body: { $ref: '#/components/schemas/LocalizedText' }
+                pinned: { type: boolean }
+                status: { type: string, enum: [draft, published, archived] }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/StudioNewsPost' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+
   /studio/tree:
     get:
       tags: [Studio]
@@ -1904,7 +2077,13 @@ paths:
       summary: Save a draft. Only drafts in `draft` or `changes_requested` can be edited.
       x-permission: content:author
       parameters:
-        - { name: If-Match, in: header, required: true, schema: { type: string }, description: ETag of the version being edited (prevents lost updates). }
+        - {
+            name: If-Match,
+            in: header,
+            required: true,
+            schema: { type: string },
+            description: ETag of the version being edited (prevents lost updates).,
+          }
       requestBody:
         required: true
         content:
@@ -2023,7 +2202,13 @@ paths:
       summary: Save a draft. Only drafts in `draft` or `changes_requested` can be edited.
       x-permission: content:author
       parameters:
-        - { name: If-Match, in: header, required: true, schema: { type: string }, description: ETag of the version being edited (prevents lost updates). }
+        - {
+            name: If-Match,
+            in: header,
+            required: true,
+            schema: { type: string },
+            description: ETag of the version being edited (prevents lost updates).,
+          }
       requestBody:
         required: true
         content:
@@ -2075,7 +2260,11 @@ paths:
                       type: object
                       properties:
                         params: { type: object, additionalProperties: { type: string } }
-                        instance: { type: object, description: 'What a learner would see: stem per locale, input kind and choices.' }
+                        instance:
+                          {
+                            type: object,
+                            description: 'What a learner would see: stem per locale, input kind and choices.',
+                          }
                         answer: { type: object, description: The answer key the server keeps. }
                   warnings:
                     type: array
@@ -2271,7 +2460,12 @@ paths:
         results, never the term itself. Phone numbers come back masked.
       x-permission: admin:users
       parameters:
-        - { name: q, in: query, required: true, schema: { type: string, minLength: 3, maxLength: 64 } }
+        - {
+            name: q,
+            in: query,
+            required: true,
+            schema: { type: string, minLength: 3, maxLength: 64 },
+          }
         - $ref: '#/components/parameters/Cursor'
         - $ref: '#/components/parameters/Limit'
       responses:
@@ -2342,7 +2536,11 @@ paths:
       summary: Accounts flagged by the risk engine, newest first.
       x-permission: admin:risk
       parameters:
-        - { name: status, in: query, schema: { type: string, enum: [open, cleared, restricted, banned], default: open } }
+        - {
+            name: status,
+            in: query,
+            schema: { type: string, enum: [open, cleared, restricted, banned], default: open },
+          }
         - $ref: '#/components/parameters/Cursor'
         - $ref: '#/components/parameters/Limit'
       responses:
@@ -2406,7 +2604,12 @@ paths:
         Errors: 400 VALIDATION_FAILED (a name instead of a phone number or ID).
       x-permission: admin:billing
       parameters:
-        - { name: q, in: query, required: true, schema: { type: string, minLength: 3, maxLength: 64 } }
+        - {
+            name: q,
+            in: query,
+            required: true,
+            schema: { type: string, minLength: 3, maxLength: 64 },
+          }
       responses:
         '200':
           description: OK
@@ -2529,7 +2732,12 @@ paths:
       summary: Stop a promo code; orders already paid keep their price.
       x-permission: admin:billing
       parameters:
-        - { name: promoCodeId, in: path, required: true, schema: { $ref: '#/components/schemas/Id' } }
+        - {
+            name: promoCodeId,
+            in: path,
+            required: true,
+            schema: { $ref: '#/components/schemas/Id' },
+          }
       responses:
         '200':
           description: Deactivated.
@@ -2551,7 +2759,11 @@ paths:
       parameters:
         - { name: actorId, in: query, schema: { $ref: '#/components/schemas/Id' } }
         - { name: targetId, in: query, schema: { $ref: '#/components/schemas/Id' } }
-        - { name: action, in: query, schema: { type: string, pattern: '^[a-z_]+(\.[a-z_]+)*$', maxLength: 64 } }
+        - {
+            name: action,
+            in: query,
+            schema: { type: string, pattern: '^[a-z_]+(\.[a-z_]+)*$', maxLength: 64 },
+          }
         - { name: from, in: query, schema: { type: string, format: date-time } }
         - { name: to, in: query, schema: { type: string, format: date-time } }
         - $ref: '#/components/parameters/Cursor'
@@ -2751,6 +2963,28 @@ components:
     Locale:
       type: string
       enum: [uz-Latn, ru, en]
+    NewsPost:
+      type: object
+      required: [id, title, body, pinned, publishedAt]
+      properties:
+        id: { $ref: '#/components/schemas/Id' }
+        title: { type: string }
+        body: { type: string, description: Plain text; blank lines separate paragraphs. }
+        pinned: { type: boolean }
+        publishedAt: { type: string, format: date-time }
+
+    StudioNewsPost:
+      type: object
+      required: [id, title, body, status, pinned, publishedAt, updatedAt]
+      properties:
+        id: { $ref: '#/components/schemas/Id' }
+        title: { $ref: '#/components/schemas/LocalizedText' }
+        body: { $ref: '#/components/schemas/LocalizedText' }
+        status: { type: string, enum: [draft, published, archived] }
+        pinned: { type: boolean }
+        publishedAt: { type: string, format: date-time, nullable: true }
+        updatedAt: { type: string, format: date-time }
+
     LocalizedText:
       type: object
       description: Text per locale (CMS only; other endpoints return a plain string in the caller's locale).
@@ -2778,7 +3012,12 @@ components:
       description: RFC 9457 problem details.
       required: [type, title, status, requestId]
       properties:
-        type: { type: string, format: uri-reference, examples: ['https://docs.mathpath.uz/errors/daily-limit-reached'] }
+        type:
+          {
+            type: string,
+            format: uri-reference,
+            examples: ['https://docs.mathpath.uz/errors/daily-limit-reached'],
+          }
         title: { type: string }
         status: { type: integer }
         detail: { type: string }
@@ -2884,7 +3123,8 @@ components:
         policyVersion: { type: string }
         scopes:
           type: array
-          items: { type: string, enum: [learning, leaderboard, teacher_sharing, marketing_to_parent] }
+          items:
+            { type: string, enum: [learning, leaderboard, teacher_sharing, marketing_to_parent] }
         otpChallengeId: { $ref: '#/components/schemas/Id' }
         otpCode: { type: string, pattern: '^[0-9]{4,8}$' }
 
@@ -2976,10 +3216,20 @@ components:
               type: { type: string, enum: [video, text, activity, practice, mastery_test, review] }
               completed: { type: boolean }
               mediaId: { $ref: '#/components/schemas/Id' }
-              activity: { type: string, enum: [drag_drop, number_line, fraction_model, step_solver] }
-              config: { type: object, description: Activity configuration (no answers for graded activities). }
+              activity:
+                { type: string, enum: [drag_drop, number_line, fraction_model, step_solver] }
+              config:
+                {
+                  type: object,
+                  description: Activity configuration (no answers for graded activities).,
+                }
               prompt: { type: string }
-              body: { type: string, description: Reading text of a text step, plain text with blank lines between paragraphs. }
+              body:
+                {
+                  type: string,
+                  description: Reading text of a text step,
+                  plain text with blank lines between paragraphs.,
+                }
 
     LearningPath:
       type: object
@@ -2995,7 +3245,8 @@ components:
             properties:
               topicId: { $ref: '#/components/schemas/Id' }
               title: { type: string }
-              reason: { type: string, enum: [next_in_course, prerequisite_gap, review_due, assigned] }
+              reason:
+                { type: string, enum: [next_in_course, prerequisite_gap, review_due, assigned] }
               state: { $ref: '#/components/schemas/MasteryState' }
 
     Progress:
@@ -3080,7 +3331,12 @@ components:
           type: array
           items: { type: string, format: uri }
         previousResponse: { $ref: '#/components/schemas/AnswerResponse' }
-        closed: { type: boolean, description: Practice only. The item is finished (right, or solution shown). }
+        closed:
+          {
+            type: boolean,
+            description: Practice only. The item is finished (right,
+            or solution shown).,
+          }
         lastFeedback: { $ref: '#/components/schemas/AnswerFeedback' }
 
     QuestionType:
@@ -3105,7 +3361,8 @@ components:
           required: [value]
           additionalProperties: false
           properties:
-            value: { type: string, maxLength: 200, description: Numeric or LaTeX/ASCII-math expression. }
+            value:
+              { type: string, maxLength: 200, description: Numeric or LaTeX/ASCII-math expression. }
         - type: object
           title: PairsResponse
           required: [pairs]
@@ -3133,7 +3390,8 @@ components:
       type: object
       required: [accepted]
       properties:
-        accepted: { type: boolean, description: false when the answer could not be read; no try is used. }
+        accepted:
+          { type: boolean, description: false when the answer could not be read; no try is used. }
         correct: { type: [boolean, 'null'], description: null in tests until submission. }
         reason:
           type: string
@@ -3141,7 +3399,11 @@ components:
           description: Why the answer was not right, so the screen can say "simplify the fraction".
         triesLeft: { type: integer }
         hint: { type: [string, 'null'] }
-        solution: { type: [string, 'null'], description: 'Full worked solution, shown per feedback policy.' }
+        solution:
+          {
+            type: [string, 'null'],
+            description: 'Full worked solution, shown per feedback policy.',
+          }
         correctAnswer:
           type: [string, 'null']
           description: The right answer (inline LaTeX allowed), once a practice item is finished without it.
@@ -3189,7 +3451,8 @@ components:
             reached and the parent is told in their report.
           required: [action, topicId]
           properties:
-            action: { type: string, enum: [continue, retry_practice, prerequisite_review, take_break] }
+            action:
+              { type: string, enum: [continue, retry_practice, prerequisite_review, take_break] }
             topicId: { type: ['string', 'null'], format: uuid }
             topicTitle: { type: ['string', 'null'] }
             reason:
@@ -3210,7 +3473,12 @@ components:
         learner's language.
       required: [xp, badges, questsCompleted]
       properties:
-        xp: { type: integer, minimum: 0, description: Includes XP from quests finished by this event. }
+        xp:
+          {
+            type: integer,
+            minimum: 0,
+            description: Includes XP from quests finished by this event.,
+          }
         badges: { type: array, items: { type: string } }
         questsCompleted:
           type: array
@@ -3262,7 +3530,8 @@ components:
       properties:
         xpTotal: { type: integer }
         level: { type: integer, minimum: 1 }
-        levelProgress: { type: number, minimum: 0, maximum: 1, description: Share of the way to the next level. }
+        levelProgress:
+          { type: number, minimum: 0, maximum: 1, description: Share of the way to the next level. }
         xpLeftToday:
           type: integer
           description: XP left before today's cap (Tashkent day). Mastery and quest XP are not capped.
@@ -3282,7 +3551,19 @@ components:
             properties:
               code:
                 type: string
-                enum: [first_correct, streak_3, streak_7, streak_30, mastery_1, mastery_5, mastery_10, level_5, level_10, quests_10]
+                enum:
+                  [
+                    first_correct,
+                    streak_3,
+                    streak_7,
+                    streak_30,
+                    mastery_1,
+                    mastery_5,
+                    mastery_10,
+                    level_5,
+                    level_10,
+                    quests_10,
+                  ]
               awardedAt: { type: string, format: date-time }
         quests:
           type: array
@@ -3359,7 +3640,8 @@ components:
 
     Refund:
       type: object
-      required: [refundId, paymentId, status, amount, reason, requestedBy, failure, createdAt, completedAt]
+      required:
+        [refundId, paymentId, status, amount, reason, requestedBy, failure, createdAt, completedAt]
       properties:
         refundId: { $ref: '#/components/schemas/Id' }
         paymentId: { $ref: '#/components/schemas/Id' }
@@ -3377,14 +3659,28 @@ components:
     AdminPayment:
       type: object
       required:
-        [id, orderId, provider, providerTxnId, amount, status, planCode, owner, createdAt, paidAt, cancelledAt, refunds]
+        [
+          id,
+          orderId,
+          provider,
+          providerTxnId,
+          amount,
+          status,
+          planCode,
+          owner,
+          createdAt,
+          paidAt,
+          cancelledAt,
+          refunds,
+        ]
       properties:
         id: { $ref: '#/components/schemas/Id' }
         orderId: { $ref: '#/components/schemas/Id' }
         provider: { type: string, enum: [payme, click] }
         providerTxnId: { type: string }
         amount: { $ref: '#/components/schemas/Money' }
-        status: { type: string, enum: [pending, paid, cancelled, refunded, partially_refunded, failed] }
+        status:
+          { type: string, enum: [pending, paid, cancelled, refunded, partially_refunded, failed] }
         planCode: { type: string }
         owner:
           type: object
@@ -3403,7 +3699,19 @@ components:
     PromoCode:
       type: object
       required:
-        [id, code, discountType, value, planCodes, maxRedemptions, perUserLimit, validFrom, validTo, isActive, redemptions]
+        [
+          id,
+          code,
+          discountType,
+          value,
+          planCodes,
+          maxRedemptions,
+          perUserLimit,
+          validFrom,
+          validTo,
+          isActive,
+          redemptions,
+        ]
       properties:
         id: { $ref: '#/components/schemas/Id' }
         code: { type: string }
@@ -3485,8 +3793,21 @@ components:
         questions (showing to answering, at most 5 minutes each); lesson videos
         are not counted yet.
       required:
-        [studentId, weekStart, weekEnd, minutesByDay, minutesActive, minutesLastWeek, daysActive,
-         questionsAnswered, rightFirstTime, xpEarned, streak, topicsMastered, concerns]
+        [
+          studentId,
+          weekStart,
+          weekEnd,
+          minutesByDay,
+          minutesActive,
+          minutesLastWeek,
+          daysActive,
+          questionsAnswered,
+          rightFirstTime,
+          xpEarned,
+          streak,
+          topicsMastered,
+          concerns,
+        ]
       properties:
         studentId: { $ref: '#/components/schemas/Id' }
         weekStart: { type: string, format: date }
@@ -3774,7 +4095,8 @@ components:
               id: { $ref: '#/components/schemas/Id' }
               slug: { type: string }
               title: { $ref: '#/components/schemas/LocalizedText' }
-              isActive: { type: boolean, description: Inactive tracks are hidden from the catalogue. }
+              isActive:
+                { type: boolean, description: Inactive tracks are hidden from the catalogue. }
               courses:
                 type: array
                 items:
@@ -3805,7 +4127,8 @@ components:
                                 id: { $ref: '#/components/schemas/Id' }
                                 slug: { type: string }
                                 isFree: { type: boolean }
-                                publishedVersionId: { oneOf: [{ $ref: '#/components/schemas/Id' }, { type: 'null' }] }
+                                publishedVersionId:
+                                  { oneOf: [{ $ref: '#/components/schemas/Id' }, { type: 'null' }] }
                                 title: { $ref: '#/components/schemas/LocalizedText' }
                                 latest:
                                   oneOf:
@@ -3819,7 +4142,20 @@ components:
 
     MediaAsset:
       type: object
-      required: [id, kind, status, contentType, sizeBytes, locale, videoId, durationS, renditions, error, previewUrl]
+      required:
+        [
+          id,
+          kind,
+          status,
+          contentType,
+          sizeBytes,
+          locale,
+          videoId,
+          durationS,
+          renditions,
+          error,
+          previewUrl,
+        ]
       properties:
         id: { $ref: '#/components/schemas/Id' }
         kind: { type: string, enum: [video, image, subtitle] }
@@ -3838,7 +4174,8 @@ components:
               name: { type: string, examples: ['360p', 'audio'] }
               height: { type: [integer, 'null'], description: null for the audio-only fallback }
               bandwidth: { type: integer }
-        error: { type: [string, 'null'], description: Why a failed upload or transcode was refused. }
+        error:
+          { type: [string, 'null'], description: Why a failed upload or transcode was refused. }
         previewUrl:
           type: [string, 'null']
           format: uri
