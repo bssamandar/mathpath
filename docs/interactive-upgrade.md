@@ -1,0 +1,52 @@
+# Interaktiv kontent kengaytmasi: amalga oshirish rejasi
+
+Manba: TECHNICAL-SPEC.md (B yo'nalishi). Bu reja repozitoriyadagi haqiqiy holatga qarab tuzilgan. Reja o'zgarsa, shu fayl yangilanadi. Bajarilmagan qism "bajarildi" deb yozilmaydi.
+
+## 1. Repo auditi: hozirgi holat (2026-12-08, develop)
+
+- `activity` qadamlari bazada saqlanadi (`topic_versions.steps`, zod: `documents.ts`), lekin o'quvchi ekranida hech qaysi aktivlik renderi yo'q: hammasi "tez orada" deb chiqadi (`apps/web/app/learn/[topicId]/page.tsx`). Demak 19 komponentning 19 tasi ham renderer, tekshiruvchi (grader) va Studio muharriri bilan noldan yoziladi. `drag_drop` ham, `number_line` ham hozir ishlamaydi.
+- Savol generatori (`packages/questions`) ratsional evaluator bilan ishlaydi, javob kaliti serverda, `attempt_items.answer_key` ichida. Bu v2 server baholash uchun tayyor poydevor.
+- Importer: `apps/api/src/content/importer.ts` va `src/cli/import-content.ts`. Qat'iy zod, `--check` bazasiz, idempotent, qoralama. v1 shaklini o'zgartirmaymiz.
+- Studio: topic muharriri `step-editor.tsx`, savol muharriri bor. Grafik konfiguratsiya muharriri yo'q.
+- Media: HLS video, SeaweedFS/R2, rasm uchun xavfsiz yuklash yo'q (SVG tozalash, MIME tekshiruvi yo'q).
+- `videoScript` bazaga saqlanmaydi (hujjatlashtirilgan xatti-harakat).
+- Kutubxonalar: JSXGraph va Three.js loyihada yo'q.
+
+## 2. Asosiy qarorlar (har biri muqobili bilan)
+
+| Qaror      | Tanlov                                                                                                                | Muqobil                                | Sabab                                                                                                                                                       |
+| ---------- | --------------------------------------------------------------------------------------------------------------------- | -------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2D grafik  | O'z SVG komponentlarimiz + pointer/keyboard hodisalar                                                                 | JSXGraph                               | Hajmi katta (~300 KB), litsenziya (LGPL/MIT ikkilik) va mobil tezlik; bizga kerak shakllar oddiy. Murakkab geometriya yasash uchun keyinroq qayta ko'ramiz. |
+| 3D         | Izometrik SVG (kublar, proyeksiyalar)                                                                                 | Three.js                               | Kublar va ko'rinishlar uchun yetarli, bundle ga +600 KB qo'shmaydi, har qurilmada ishlaydi va baholanadi. Spec ham izometrik fallbackni ruxsat etadi.       |
+| Baholash   | Serverdagi grader registri, tayyor (compiled) kod, JSONda ijro etiladigan narsa yo'q                                  | Klientda tekshirish                    | Javob kaliti brauzerga chiqmasligi shart (T08).                                                                                                             |
+| Handoff v1 | Aynan berilgan schema bo'yicha qabul, ichki canonical modelga adapter                                                 | v1 ni v2 ga ko'chirish                 | Eski fayllar o'zgarishsiz ishlashi shart.                                                                                                                   |
+| Handoff v2 | Alohida `handoffVersion: 2` strict schema, `bindings` ni mavjud ratsional evaluator hisoblaydi                        | `sqrt`/`sin` ni kontentda ruxsat etish | Spec ham taqiqlaydi: trigonometriya faqat ishonchli komponent kodida.                                                                                       |
+| Saqlash    | Yangi jadvallar (`visual_assets`, `activity_attempts`, ...), eski jadvallarga tegmaymiz, migratsiyalar qaytariladigan | `topic_versions.steps` ichiga yozish   | Steps limit 9, versiya muzlashi va progress buzilishi xavfi; sidecar mustaqil bo'lishi kerak.                                                               |
+| Nashr      | Hech narsa avtomatik nashr qilinmaydi; funksiya flag orqasida, default o'chiq                                         | Darhol yoqish                          | Spec va sizning talabingiz.                                                                                                                                 |
+
+## 3. Bosqichlar (har biri alohida PR, ketma-ket, stacked emas)
+
+| #   | Bosqich                                                                                                                                                                                                   | Natija                                                          | Spec testlari                |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- | ---------------------------- |
+| P1  | Poydevor: DB migratsiya, handoff v1 strict schema (+JSON Schema, parity testi), canonical model, `--visual` bilan `--check`/`--dry-run`/import, machine-readable report                                   | v1 sidecar import qilinadi (renderersiz)                        | T01, T02 (schema qismi), T07 |
+| P2  | Renderer registry va server baholash: `activity_attempts`, issued instance, o'quvchi payloadida javob kaliti yo'q, o'quvchi ekranida topic_activity. Pilot: triangle_area, number_line, fraction_model    | Sidecar mashq o'quvchi ekranida ishlaydi va serverda baholanadi | T02, T03 (pilot), T04, T08   |
+| P3a | Sonlar bilan ishlaydigan komponentlar: place_value, decimal_grid, step_solver, fraction_operation, percentage_grid, ratio_bar, average_balance                                                            | 7 tur                                                           | T03, T04, T05                |
+| P3b | 2D geometriya: composite_area, angle_explorer, protractor, geometry_constructor, quadrilateral_explorer                                                                                                   | 5 tur                                                           | T03, T04                     |
+| P3c | Kublar va sudrash: cube_volume, geometry_3d (izometrik), drag_drop, matching_pairs (klaviatura muqobili bilan)                                                                                            | 4 tur                                                           | T03, T04                     |
+| P4  | Handoff v2: `bindings`, parametrik topic_activity va question_visual, `responseSpec` graderlari (selection, matching, ordering, number_line_point, angle_measure, geometry_construction, cube_projection) | Dinamik savol bilan grafik bir instance'dan                     | T05, T06, T08                |
+| P5  | v2 qo'shimcha ko'rinishlar: data_chart, coordinate_plot, angle_relationships, polygon_angles, unit_conversion, rate_table, liquid_volume                                                                  | 7 tur                                                           | T03, T04, T11                |
+| P6  | Studio: import yuklash, preview (uz/ru), 20 variant, config muharriri, order/placement, revision diff, validatsiya bilan nashrni bloklash                                                                 | Muallif Studio'dan ishlaydi                                     | T09                          |
+| P7  | Xavfsiz media: SVG/PNG/WebP yuklash, `assets-index.json`, sanitizatsiya, hash/MIME, videoScript storyboard saqlash                                                                                        | Media integratsiyasi                                            | T08, T10                     |
+| P8  | Yakun: 65 mavzu coverage matrix, capabilities.json, schema fayllari, namunalar, `content-generation-prompt-v3.md`, implementation-report, ZIP paket                                                       | Kontent AIlari uchun manba                                      | T11, T12                     |
+
+Har bosqichda: eski v1 import va mavjud testlar regressiyasiz o'tadi, yangi testlar real natija bilan hisobotga yoziladi, bajarilmagani `not_run`/`partial` deb belgilanadi.
+
+## 4. Hajm haqida ochiq gap
+
+Bu o'nlab komponent, baholash, Studio va media ishidan iborat; spec o'zi ham "demo bilan cheklanma" deydi. Men uni bosqichma-bosqich PR qilaman, har birini siz merge qilasiz. Hammasi bir sessiyada tugamaydi: har bosqich oxirida ZIP'ga qo'shiladigan hujjatlar (capabilities.json va boshqalar) faqat o'sha paytgacha haqiqatan ishlagan narsani "implemented" deb ko'rsatadi.
+
+## 5. Spec bilan ziddiyat va tushunmovchiliklar
+
+- Spec "9 step", mavjud kod 10 gacha ruxsat beradi, importer esa matn qadami bilan birga 10 ga yetkazadi. v1 talabini saqlaymiz (kontent AIga 9 deymiz).
+- Spec v1 handoff schema'da `externalRef` faqat `^[a-z0-9]+(-[a-z0-9]+)*$`; asosiy savollar uchun 3 dan 64 belgi. Ikkalasi adapterda alohida tekshiriladi.
+- v1 handoff faqat `school-maths`/`grade-5` uchun (schema `const`); ichki validator kursni DB'dan tekshiradi, hardcode qilmaydi.

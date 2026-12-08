@@ -76,6 +76,8 @@ const expectedTables: TableName[] = [
   'topic_prerequisites',
   'topic_versions',
   'topics',
+  'visual_asset_revisions',
+  'visual_assets',
   'tracks',
   'user_roles',
   'users',
