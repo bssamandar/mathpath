@@ -105,6 +105,13 @@ export const uz: Messages = {
   'activity.view.front': 'Jismning old tomondan ko‘rinishi: {count} ta kvadrat.',
   'activity.view.top': 'Jismning yuqoridan ko‘rinishi: {count} ta kvadrat.',
   'activity.view.side': 'Jismning yon tomondan ko‘rinishi: {count} ta kvadrat.',
+  'activity.choose': 'Tanlang…',
+  'activity.point': '{n}-nuqta',
+  'activity.reset': 'Qaytadan boshlash',
+  'activity.construct':
+    'To‘rdan nuqta tanlang yoki {count} ta nuqtaning koordinatalarini yozing va shakl yasang: {shape}.',
+  'activity.grid2': 'Ikkala yo‘nalishda 0 dan {size} gacha kvadrat to‘r.',
+  'activity.shape.triangle': 'uchburchak',
   'place.0': 'Birliklar',
   'place.1': 'O‘nliklar',
   'place.2': 'Yuzliklar',

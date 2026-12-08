@@ -8,24 +8,27 @@ import { Clock } from '../common/clock';
 import { BUSINESS_RULES } from '../config/tokens';
 import { Entitlements } from '../content/catalogue.service';
 import { ContentModule } from '../content/content.module';
+import { LearningModule } from '../learning/learning.module';
+import { LearningService } from '../learning/learning.service';
 import { DB } from '../database/database.module';
 import { ActivitiesController } from './activities.controller';
 import { ActivitiesService } from './activities.service';
 
 @Module({
-  imports: [ContentModule],
+  imports: [ContentModule, LearningModule],
   controllers: [ActivitiesController],
   providers: [
     {
       provide: ActivitiesService,
-      inject: [DB, AuditService, Clock, Entitlements, BUSINESS_RULES],
+      inject: [DB, AuditService, Clock, Entitlements, BUSINESS_RULES, LearningService],
       useFactory: (
         db: Kysely<Database>,
         audit: AuditService,
         clock: Clock,
         entitlements: Entitlements,
         rules: AppConfig,
-      ) => new ActivitiesService(db, audit, clock, entitlements, rules.content),
+        learning: LearningService,
+      ) => new ActivitiesService(db, audit, clock, entitlements, rules.content, learning),
     },
   ],
 })

@@ -26,6 +26,7 @@ import {
   QuadrilateralExplorer,
   RatioBar,
 } from './activity-geometry';
+import { Construct, DragDrop, MatchingPairs } from './activity-interactive';
 import { useI18n } from './i18n-provider';
 import { Button } from './ui';
 
@@ -62,7 +63,7 @@ function Exercise({ activity, onChange }: { activity: Activity; onChange(): void
     );
   }
 
-  async function send(body: { value?: string; unit?: string }) {
+  async function send(body: Record<string, unknown>) {
     setBusy(true);
     try {
       const grade = await api<Grade>(`/activities/${activity.revisionId}/attempts`, {
@@ -81,7 +82,8 @@ function Exercise({ activity, onChange }: { activity: Activity; onChange(): void
     }
   }
 
-  const answering = activity.mode === 'answer';
+  const answering = activity.kind === 'number';
+  const shared = { busy, done, onSubmit: (body: Record<string, unknown>) => void send(body) };
   return (
     <section className="exercise" aria-label={activity.prompt}>
       <p className="lead">{activity.prompt}</p>
@@ -111,6 +113,12 @@ function Exercise({ activity, onChange }: { activity: Activity; onChange(): void
             {t('activity.check')}
           </Button>
         </form>
+      ) : activity.kind === 'drag_drop' ? (
+        <DragDrop config={activity.config as never} {...shared} />
+      ) : activity.kind === 'matching' ? (
+        <MatchingPairs config={activity.config as never} {...shared} />
+      ) : activity.kind === 'construct' ? (
+        <Construct config={activity.config as never} {...shared} />
       ) : (
         <Button type="button" busy={busy} disabled={done} onClick={() => void send({})}>
           {t('activity.understood')}
@@ -140,6 +148,7 @@ function num(config: Record<string, unknown>, key: string): number {
 
 /** One drawing per component. Each is plain SVG with a text alternative. */
 function Drawing({ activity }: { activity: Activity }) {
+  if (['drag_drop', 'matching', 'construct'].includes(activity.kind)) return null;
   if (activity.component === 'triangle_area') return <TriangleArea config={activity.config} />;
   if (activity.component === 'number_line') {
     return <NumberLine config={activity.config} showTarget={activity.mode === 'answer'} />;
@@ -147,7 +156,7 @@ function Drawing({ activity }: { activity: Activity }) {
   const config = activity.config;
   switch (activity.component) {
     case 'place_value':
-      return <PlaceValue config={config} />;
+      return <PlaceValue config={config} answering={activity.mode === 'answer'} />;
     case 'fraction_operation':
       return <FractionOperation config={config} />;
     case 'decimal_grid':

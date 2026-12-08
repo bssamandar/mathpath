@@ -107,7 +107,7 @@ export function expectedFor(a: VisualAsset): Expected | null {
     case 'protractor':
       return { value: R((a.config as Config<'angle_explorer'>).angle), unit: 'degree' };
     case 'place_value':
-      return null;
+      return { value: ri((a.config as Config<'place_value'>).number) };
     default:
       return null;
   }

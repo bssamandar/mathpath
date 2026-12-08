@@ -423,6 +423,16 @@ export class LearningService {
     });
   }
 
+  /**
+   * A learner finished an interactive exercise: the topic counts as started.
+   * Only moves `not_started` forward; it never lowers or changes mastery.
+   */
+  async markLearning(trx: Transaction<Database>, userId: string, topicId: string): Promise<void> {
+    const current = await this.progressRow(trx, userId, topicId);
+    if (current && current.state !== 'not_started') return;
+    await this.saveProgress(trx, userId, topicId, { state: 'learning' });
+  }
+
   /** Steps completed and the mastery state, for the lesson and course screens. */
   async topicStates(userId: string, topicIds: readonly string[]) {
     return this.progressMap(userId, topicIds);

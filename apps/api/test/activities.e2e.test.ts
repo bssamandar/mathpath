@@ -108,6 +108,21 @@ async function setup() {
           expectedAnswer: { value: 0.75 },
         }),
         asset({
+          externalRef: 'drag-001',
+          component: 'drag_drop',
+          mode: 'explore',
+          config: {
+            items: [
+              { id: 'two', text: bi('2') },
+              { id: 'three', text: bi('3') },
+            ],
+            targets: [
+              { id: 'even', text: bi('juft'), itemIds: ['two'] },
+              { id: 'odd', text: bi('toq'), itemIds: ['three'] },
+            ],
+          },
+        }),
+        asset({
           externalRef: 'match-001',
           component: 'matching_pairs',
           mode: 'explore',
@@ -115,7 +130,23 @@ async function setup() {
             pairs: [
               { left: bi('1/2'), right: bi('0,5') },
               { left: bi('1/4'), right: bi('0,25') },
+              { left: bi('3/4'), right: bi('0,75') },
             ],
+          },
+        }),
+        asset({
+          externalRef: 'build-001',
+          component: 'geometry_constructor',
+          mode: 'explore',
+          config: {
+            shape: 'parallelogram',
+            points: [
+              [0, 0],
+              [4, 0],
+              [5, 3],
+              [1, 3],
+            ],
+            tolerance: 0.1,
           },
         }),
       ],
@@ -133,6 +164,35 @@ async function setup() {
     .execute();
   const ids = Object.fromEntries(rows.map((r) => [r.external_ref, r.id]));
   await t.db.updateTable('topics').set({ is_free: true }).execute();
+  // A component this build cannot draw yet (handoff 2 adds it): stored directly, as a later import would.
+  const future = newId();
+  const first = await t.db
+    .selectFrom('visual_assets')
+    .selectAll()
+    .limit(1)
+    .executeTakeFirstOrThrow();
+  const futureAsset = newId();
+  await t.db
+    .insertInto('visual_assets')
+    .values({ ...first, id: futureAsset, external_ref: 'future-001' })
+    .execute();
+  await t.db
+    .insertInto('visual_asset_revisions')
+    .values({
+      id: future,
+      asset_id: futureAsset,
+      revision_no: 1,
+      handoff_version: 1,
+      component: 'data_chart',
+      placement: 'topic_activity',
+      mode: 'explore',
+      prompt: JSON.stringify(bi('Savol')),
+      config: JSON.stringify({}),
+      content_hash: 'x',
+      author_id: admin.id,
+    })
+    .execute();
+  ids['future-001'] = future;
   return { admin, ids, topicId: rows[0]!.topic_id };
 }
 
@@ -190,20 +250,20 @@ describe('interactive exercises', () => {
     const student = await userWith(['student']);
     expect((await list(student.auth, topicId).expect(200)).body.items).toEqual([]);
 
-    for (const ref of ['tri-area-001', 'line-001', 'frac-model-001', 'frac-op-001', 'match-001'])
+    for (const ref of ['tri-area-001', 'line-001', 'frac-model-001', 'frac-op-001', 'future-001'])
       await publish(admin.auth, ids[ref]!).expect(200);
     const { items } = (await list(student.auth, topicId).expect(200)).body;
     expect(items.map((i: { ref: string }) => i.ref).sort()).toEqual([
       'frac-model-001',
       'frac-op-001',
+      'future-001',
       'line-001',
-      'match-001',
       'tri-area-001',
     ]);
     const tri = items.find((i: { ref: string }) => i.ref === 'tri-area-001');
     expect(tri).toMatchObject({ supported: true, unit: 'cm2', mode: 'answer', done: false });
     expect(items.find((i: { ref: string }) => i.ref === 'frac-op-001').supported).toBe(true);
-    expect(items.find((i: { ref: string }) => i.ref === 'match-001').supported).toBe(false);
+    expect(items.find((i: { ref: string }) => i.ref === 'future-001').supported).toBe(false);
     expect(JSON.stringify(items)).not.toContain('expected');
     expect(items[0].prompt).toBe('Savol');
   });
@@ -234,13 +294,13 @@ describe('interactive exercises', () => {
     turnOn();
     const { admin, ids } = await setup();
     await publish(admin.auth, ids['frac-model-001']!).expect(200);
-    await publish(admin.auth, ids['match-001']!).expect(200);
+    await publish(admin.auth, ids['future-001']!).expect(200);
     const student = await userWith(['student']);
     expect((await attempt(student.auth, ids['frac-model-001']!, {}).expect(200)).body.correct).toBe(
       null,
     );
     await attempt(student.auth, ids['line-001']!, { value: '7' }).expect(404); // draft
-    await attempt(student.auth, ids['match-001']!, {}).expect(404); // no renderer yet
+    await attempt(student.auth, ids['future-001']!, {}).expect(404); // no renderer yet
   });
 
   it('limits tries per day', async () => {
@@ -267,5 +327,94 @@ describe('interactive exercises', () => {
       .execute();
     expect(published).toHaveLength(1);
     expect(await verifyAuditChain(t.db)).toMatchObject({ ok: true });
+  });
+
+  it('grades sorting, matching and construction on the server without sending the key', async () => {
+    turnOn();
+    const { admin, ids, topicId } = await setup();
+    for (const ref of ['drag-001', 'match-001', 'build-001'])
+      await publish(admin.auth, ids[ref]!).expect(200);
+    const student = await userWith(['student']);
+    const { items } = (await list(student.auth, topicId).expect(200)).body;
+    const by = (ref: string) => items.find((i: { ref: string }) => i.ref === ref);
+    expect(by('drag-001')).toMatchObject({ kind: 'drag_drop', supported: true });
+    expect(by('match-001')).toMatchObject({ kind: 'matching' });
+    expect(by('build-001')).toMatchObject({ kind: 'construct' });
+    const payload = JSON.stringify(items);
+    for (const secret of ['itemIds', '"pairs"', '"points"', 'tolerance'])
+      expect(payload).not.toContain(secret);
+
+    const drag = ids['drag-001']!;
+    expect(
+      (await attempt(student.auth, drag, { placements: { two: 'odd', three: 'even' } }).expect(200))
+        .body.correct,
+    ).toBe(false);
+    expect(
+      (await attempt(student.auth, drag, { placements: { two: 'even', three: 'odd' } }).expect(200))
+        .body.correct,
+    ).toBe(true);
+
+    const rights: string[] = by('match-001').config.rights;
+    const lefts = ['0,5', '0,25', '0,75'];
+    const pairs = lefts.map((r, left) => [left, rights.indexOf(r)]);
+    expect(
+      (await attempt(student.auth, ids['match-001']!, { pairs }).expect(200)).body.correct,
+    ).toBe(true);
+    expect(
+      (
+        await attempt(student.auth, ids['match-001']!, {
+          pairs: pairs.map(([l, r]) => [l, (r! + 1) % 3]),
+        }).expect(200)
+      ).body.correct,
+    ).toBe(false);
+
+    const build = ids['build-001']!;
+    expect(
+      (
+        await attempt(student.auth, build, {
+          points: [
+            [0, 0],
+            [4, 0],
+            [4, 3],
+            [0, 3],
+          ],
+        }).expect(200)
+      ).body.correct,
+    ).toBe(true);
+    expect(
+      (
+        await attempt(student.auth, build, {
+          points: [
+            [0, 0],
+            [6, 0],
+            [4, 3],
+            [1, 3],
+          ],
+        }).expect(200)
+      ).body.correct,
+    ).toBe(false);
+    await attempt(student.auth, build, { points: [[0, 0]] }).expect(400);
+    await attempt(student.auth, build, { extra: true }).expect(400);
+  });
+
+  it('counts a finished exercise as starting the topic, without touching mastery', async () => {
+    turnOn();
+    const { admin, ids, topicId } = await setup();
+    await publish(admin.auth, ids['frac-model-001']!).expect(200);
+    const student = await userWith(['student']);
+    expect(await t.db.selectFrom('topic_progress').selectAll().execute()).toEqual([]);
+    await attempt(student.auth, ids['frac-model-001']!, {}).expect(200);
+    const row = await t.db.selectFrom('topic_progress').selectAll().executeTakeFirstOrThrow();
+    expect(row).toMatchObject({
+      user_id: student.id,
+      topic_id: topicId,
+      state: 'learning',
+      mastery: null,
+    });
+    // a wrong answer does not start it
+    await publish(admin.auth, ids['line-001']!).expect(200);
+    await t.db.deleteFrom('topic_progress').execute();
+    await attempt(student.auth, ids['line-001']!, { value: '3' }).expect(200);
+    expect(await t.db.selectFrom('topic_progress').selectAll().execute()).toEqual([]);
   });
 });

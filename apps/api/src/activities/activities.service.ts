@@ -18,6 +18,15 @@ import type { AuditService } from '../audit/audit.service';
 import type { Clock } from '../common/clock';
 import { ProblemException } from '../common/problem';
 import type { Entitlements } from '../content/catalogue.service';
+import type { LearningService } from '../learning/learning.service';
+import {
+  type AnswerBody,
+  gradeConstruction,
+  gradeDragDrop,
+  gradeMatching,
+  isKeyed,
+  learnerView,
+} from './grading';
 import { pickText } from '../content/documents';
 import type { StudioActor } from '../content/studio.service';
 
@@ -39,6 +48,9 @@ export const SUPPORTED = [
   'protractor',
   'cube_volume',
   'geometry_3d',
+  'drag_drop',
+  'matching_pairs',
+  'geometry_constructor',
 ] as const;
 const supported = (c: string): boolean => (SUPPORTED as readonly string[]).includes(c);
 
@@ -47,6 +59,8 @@ export interface LearnerActivity {
   ref: string;
   component: string;
   mode: 'explore' | 'answer';
+  /** What the learner does: type a number, sort, match, construct, or just look. */
+  kind: 'number' | 'drag_drop' | 'matching' | 'construct' | 'explore';
   supported: boolean;
   prompt: string;
   /** What the drawing needs. Never holds the expected answer. */
@@ -64,10 +78,7 @@ export interface Grade {
   triesLeft: number;
 }
 
-export interface LearnerAnswer {
-  value?: string;
-  unit?: string;
-}
+export type LearnerAnswer = AnswerBody;
 
 /** `3/4`, `0.75` and `0,75` are all fine; anything else is a format error. */
 export function readNumber(raw: string): Rational | null {
@@ -89,6 +100,13 @@ export function gradeAnswer(
   return { correct: parsed.equals(want) };
 }
 
+function kindOf(component: string, mode: string): LearnerActivity['kind'] {
+  if (component === 'drag_drop') return 'drag_drop';
+  if (component === 'matching_pairs') return 'matching';
+  if (component === 'geometry_constructor') return 'construct';
+  return mode === 'answer' ? 'number' : 'explore';
+}
+
 const notFound = () =>
   new ProblemException(404, 'ACTIVITY_NOT_FOUND', 'This exercise does not exist.');
 
@@ -99,6 +117,7 @@ export class ActivitiesService {
     private readonly clock: Clock,
     private readonly entitlements: Entitlements,
     private readonly rules: AppConfig['content'],
+    private readonly learning: LearningService,
   ) {}
 
   get enabled(): boolean {
@@ -155,10 +174,14 @@ export class ActivitiesService {
       revisionId: r.id,
       ref: r.external_ref,
       component: r.component,
-      mode: r.mode === 'answer' ? 'answer' : 'explore',
+      mode: r.mode === 'answer' || isKeyed(r.component) ? 'answer' : 'explore',
+      kind: kindOf(r.component, r.mode),
       supported: supported(r.component),
       prompt: pickText(r.prompt as LocalisedText, locale, this.rules.defaultLocale),
-      config: r.config,
+      // A sorting, matching or construction config holds its own key: strip it.
+      config: isKeyed(r.component)
+        ? learnerView(r.component, r.config, `${userId}:${r.id}`, locale, this.rules.defaultLocale)
+        : r.config,
       unit: typeof r.expected_answer?.unit === 'string' ? r.expected_answer.unit : null,
       done: done.has(r.id),
     }));
@@ -175,6 +198,7 @@ export class ActivitiesService {
         'r.id',
         'r.mode',
         'r.component',
+        'r.config',
         'r.expected_answer',
         't.id as topic_id',
         't.is_free',
@@ -209,7 +233,13 @@ export class ActivitiesService {
         );
       }
       let result: { correct: boolean | null; reason?: 'format' | 'unit' } = { correct: null };
-      if (rev.mode === 'answer') {
+      const seed = `${userId}:${revisionId}`;
+      if (rev.component === 'drag_drop') result = { correct: gradeDragDrop(rev.config, given) };
+      else if (rev.component === 'matching_pairs')
+        result = { correct: gradeMatching(rev.config, seed, given) };
+      else if (rev.component === 'geometry_constructor')
+        result = { correct: gradeConstruction(rev.config, given) };
+      else if (rev.mode === 'answer') {
         result = gradeAnswer(rev.expected_answer as { value: number; unit?: string }, given);
       }
       // A refused format is not a try: a typo should not cost one.
@@ -220,11 +250,13 @@ export class ActivitiesService {
             id: newId(),
             user_id: userId,
             revision_id: revisionId,
-            answer: rev.mode === 'answer' ? JSON.stringify(given) : null,
+            answer: rev.mode === 'answer' || isKeyed(rev.component) ? JSON.stringify(given) : null,
             correct: result.correct,
           })
           .execute();
       }
+      // Finishing an exercise counts as starting the topic in the learner's progress.
+      if (result.correct !== false) await this.learning.markLearning(trx, userId, rev.topic_id);
       const spent = result.reason === 'format' ? used : used + 1;
       return { ...result, triesLeft: Math.max(0, limit - spent) };
     });
