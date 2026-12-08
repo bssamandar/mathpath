@@ -288,7 +288,7 @@ async function main(): Promise<number> {
       });
       console.warn(`${c.path}: ${JSON.stringify(result.created)}`);
       console.warn(
-        `  lessons saved: ${result.lessonsSaved.length}, published questions: ${result.published}`,
+        `  lessons saved: ${result.lessonsSaved.length}, unchanged: ${result.lessonsUnchanged.length}, published questions: ${result.published}`,
       );
       if (result.needVideo.length)
         console.warn(`  need a video in Studio: ${result.needVideo.join(', ')}`);

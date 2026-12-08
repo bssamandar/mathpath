@@ -5,6 +5,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { newId, type Role } from '@mathpath/db';
+import { verifyAuditChain } from '../src/audit/audit.service';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { checkChapterFile, importChapter } from '../src/content/importer';
 import { QuestionStudioService } from '../src/content/question-studio.service';
@@ -82,6 +83,37 @@ describe('content import', () => {
     expect(again.problems).toEqual([]);
     expect(await t.db.selectFrom('question_templates').select('id').execute()).toHaveLength(2);
     expect(await t.db.selectFrom('topic_versions').select('id').execute()).toHaveLength(1);
+  });
+
+  it('is a no-op when nothing changed: no draft rewritten, no audit entry (QA importer)', async () => {
+    const { actor, services, questions } = await setup();
+    const { file } = checkChapterFile(sample(), questions);
+    await importChapter(services, actor, file!, { publishQuestions: false });
+    const snapshot = async () => ({
+      versions: await t.db
+        .selectFrom('topic_versions')
+        .select(['id', 'version_no', 'status', 'updated_at', 'steps', 'title'])
+        .execute(),
+      audit: await t.db.selectFrom('audit_log').select(['id']).execute(),
+      templates: await t.db.selectFrom('question_template_versions').select(['id']).execute(),
+    });
+    const before = await snapshot();
+    const again = await importChapter(services, actor, file!, { publishQuestions: false });
+    expect(again.lessonsSaved).toEqual([]);
+    expect(again.lessonsUnchanged).toEqual(['adding-like-fractions']);
+    expect(await snapshot()).toEqual(before);
+    expect(await verifyAuditChain(t.db)).toMatchObject({ ok: true });
+
+    // a real change is still written, once, with its audit entry
+    const changed = sample();
+    changed.topics[0].summary = { 'uz-Latn': 'Yangi qisqa mazmun', ru: 'Новое краткое описание' };
+    const next = checkChapterFile(changed, questions).file!;
+    const third = await importChapter(services, actor, next, { publishQuestions: false });
+    expect(third.lessonsSaved).toEqual(['adding-like-fractions']);
+    const after = await snapshot();
+    expect(after.audit.length).toBe(before.audit.length + 1);
+    expect(after.versions[0]!.id).toBe(before.versions[0]!.id);
+    expect(await verifyAuditChain(t.db)).toMatchObject({ ok: true });
   });
 
   it('publishes question templates only when asked', async () => {
