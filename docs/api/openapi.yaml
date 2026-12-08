@@ -1836,6 +1836,9 @@ paths:
               properties:
                 value: { type: string, maxLength: 60, description: 'A number: 12, 0.5, 0,5 or 3/4.' }
                 unit: { type: string, maxLength: 10 }
+                instanceId:
+                  $ref: '#/components/schemas/Id'
+                  description: Required for an exercise whose numbers are drawn per learner (the `instanceId` it was served with).
       responses:
         '200':
           description: Graded
@@ -1846,10 +1849,32 @@ paths:
                 required: [correct, triesLeft]
                 properties:
                   correct: { type: [boolean, 'null'] }
-                  reason: { type: string, enum: [format, unit] }
+                  reason: { type: string, enum: [format, unit, not_simplified, form] }
                   triesLeft: { type: integer }
         '400': { $ref: '#/components/responses/BadRequest' }
         '402': { $ref: '#/components/responses/PaymentRequired' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+
+  /activities/{revisionId}/instances:
+    post:
+      tags: [Assessment]
+      operationId: newActivityInstance
+      summary: Draw a new set of numbers for a generated exercise ("another task").
+      description: |
+        Only for an exercise published with variables. The numbers are drawn on
+        the server from a stored seed; the answer is never sent. 404 for a fixed
+        exercise, 429 `ACTIVITY_TRY_LIMIT` after too many new tasks in 24 hours.
+      x-permission: assessment:take
+      parameters:
+        - { name: revisionId, in: path, required: true, schema: { $ref: '#/components/schemas/Id' } }
+        - { name: locale, in: query, required: false, schema: { type: string, enum: [uz, ru, en] } }
+      responses:
+        '200':
+          description: The new task
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Activity' }
         '404': { $ref: '#/components/responses/NotFound' }
         '429': { $ref: '#/components/responses/TooManyRequests' }
 
@@ -3097,6 +3122,9 @@ components:
         config: { type: object, additionalProperties: true }
         unit: { type: [string, 'null'] }
         done: { type: boolean }
+        instanceId:
+          $ref: '#/components/schemas/Id'
+          description: Present when the numbers are drawn per learner; send it with every attempt.
 
     NewsPost:
       type: object

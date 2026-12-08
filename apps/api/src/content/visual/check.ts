@@ -7,8 +7,15 @@ import { z } from 'zod';
 import { contentHash } from '../documents';
 import type { ChapterFile } from '../importer';
 import { templateBody } from '@mathpath/questions';
-import { asset, type ComponentName, SLUG, type VisualAsset } from './handoff-v1';
+import { asset, type ComponentName, NUMERIC_ANSWER, SLUG, type VisualAsset } from './handoff-v1';
 import { type Binding, bindingList, bindingProblems, checkInstances } from './bindings';
+import {
+  checkGenerated,
+  type Generator,
+  generatorSchema,
+  type ResponseSpec,
+  responseSpecSchema,
+} from './generated';
 import { expectedFor, semanticProblems } from './semantics';
 
 export interface Issue {
@@ -27,6 +34,10 @@ export interface CanonicalVisual {
   handoffVersion: 1 | 2;
   /** Handoff 2 only: how the picture follows the question's numbers. */
   bindings: Binding[] | null;
+  /** Handoff 2 topic_activity: numbers drawn per learner. */
+  generator: Generator | null;
+  /** Handoff 2: the expression an answer exercise is graded against. */
+  responseSpec: ResponseSpec | null;
   externalRef: string;
   topicSlug: string;
   component: string;
@@ -68,6 +79,8 @@ export function canonical(
   a: VisualAsset,
   version: 1 | 2 = 1,
   bindings: Binding[] | null = null,
+  generator: Generator | null = null,
+  responseSpec: ResponseSpec | null = null,
 ): CanonicalVisual {
   const body = {
     handoffVersion: version,
@@ -84,8 +97,17 @@ export function canonical(
     notes: a.notes ?? null,
   };
   // Format 1 keeps the exact hash it always had, so re-importing an old file changes nothing.
-  const hashed = version === 1 ? body : { ...body, bindings };
-  return { ...body, bindings, hash: contentHash(hashed) };
+  // Newer fields enter the hash only when present, so earlier hashes stay the same too.
+  const hashed =
+    version === 1
+      ? body
+      : {
+          ...body,
+          bindings,
+          ...(generator ? { generator } : {}),
+          ...(responseSpec ? { responseSpec } : {}),
+        };
+  return { ...body, bindings, generator, responseSpec, hash: contentHash(hashed) };
 }
 
 export function checkSidecar(
@@ -202,28 +224,61 @@ export function checkSidecar(
     const base = `/assets/${index}`;
     const ref = (rawAsset as { externalRef?: unknown } | null)?.externalRef;
     const named = typeof ref === 'string' ? { externalRef: ref } : {};
-    // Handoff 2 adds `bindings` to an otherwise unchanged asset; it is checked on its own.
+    // Handoff 2 adds fields to an otherwise unchanged asset; each is checked on its own.
     let bindings: Binding[] | null = null;
+    let generator: Generator | null = null;
+    let responseSpec: ResponseSpec | null = null;
+    let parametricAnswer = false;
+    let bothSources = false;
     let forAsset: unknown = rawAsset;
-    if (
-      top.data.handoffVersion === 2 &&
-      typeof rawAsset === 'object' &&
-      rawAsset !== null &&
-      'bindings' in rawAsset
-    ) {
-      const { bindings: rawBindings, ...rest } = rawAsset as Record<string, unknown>;
+    const rawMode = (rawAsset as { mode?: unknown } | null)?.mode;
+    const fail = (
+      key: string,
+      path: readonly PropertyKey[],
+      i: { code: string; message: string },
+    ) =>
+      add({
+        severity: 'error',
+        pointer: `${base}/${key}${pointer(path)}`,
+        code: i.code === 'unrecognized_keys' ? 'UNKNOWN_FIELD' : 'SCHEMA',
+        message: i.message,
+        ...named,
+      });
+    if (top.data.handoffVersion === 2 && typeof rawAsset === 'object' && rawAsset !== null) {
+      const {
+        bindings: rawBindings,
+        variables: rawVariables,
+        constraints: rawConstraints,
+        responseSpec: rawSpec,
+        ...rest
+      } = rawAsset as Record<string, unknown>;
       forAsset = rest;
-      const list = bindingList.safeParse(rawBindings);
-      if (list.success) bindings = list.data;
-      else
-        for (const i of list.error.issues)
-          add({
-            severity: 'error',
-            pointer: `${base}/bindings${pointer(i.path)}`,
-            code: i.code === 'unrecognized_keys' ? 'UNKNOWN_FIELD' : 'SCHEMA',
-            message: i.message,
-            ...named,
-          });
+      if (rawBindings !== undefined) {
+        const list = bindingList.safeParse(rawBindings);
+        if (list.success) bindings = list.data;
+        else for (const i of list.error.issues) fail('bindings', i.path, i);
+      }
+      if (rawVariables !== undefined || rawConstraints !== undefined) {
+        const g = generatorSchema.safeParse({
+          variables: rawVariables ?? {},
+          constraints: rawConstraints ?? [],
+        });
+        if (g.success) generator = g.data;
+        else for (const i of g.error.issues) fail('', i.path, i);
+      }
+      if (rawSpec !== undefined) {
+        const r = responseSpecSchema.safeParse(rawSpec);
+        if (r.success) responseSpec = r.data;
+        else for (const i of r.error.issues) fail('responseSpec', i.path, i);
+      }
+      // A generated answer exercise has no stored expectedAnswer: parse it as the exercise
+      // it is, then give it back its mode. The answer comes from responseSpec.
+      if ((generator || responseSpec) && rawMode === 'answer') {
+        const { expectedAnswer: fixed, ...withoutKey } = rest;
+        forAsset = { ...withoutKey, mode: 'explore' };
+        parametricAnswer = responseSpec !== null;
+        bothSources = responseSpec !== null && fixed !== undefined;
+      }
     }
     const parsed = asset.safeParse(forAsset);
     if (!parsed.success) {
@@ -239,15 +294,51 @@ export function checkSidecar(
     }
     const a = parsed.data;
     const ctx = { externalRef: a.externalRef, topicSlug: a.topicSlug };
-    if (bindings && a.placement !== 'question_visual')
-      add({
-        severity: 'error',
-        pointer: `${base}/bindings`,
-        code: 'BINDINGS_NOT_ALLOWED',
-        message:
-          'bindings only work on a question_visual (a picture shown with a generated question)',
-        ...ctx,
-      });
+    const answerMode = parametricAnswer || rawMode === 'answer';
+    const rule = (pointerKey: string, code: string, message: string) =>
+      add({ severity: 'error', pointer: `${base}${pointerKey}`, code, message, ...ctx });
+    if (bindings && a.placement === 'video_visual')
+      rule(
+        '/bindings',
+        'BINDINGS_NOT_ALLOWED',
+        'bindings work on a question_visual or a generated topic_activity',
+      );
+    if (generator && a.placement !== 'topic_activity')
+      rule(
+        '/variables',
+        'GENERATOR_NOT_ALLOWED',
+        'variables and constraints belong to a topic_activity',
+      );
+    if (bindings && a.placement === 'topic_activity' && !generator)
+      rule(
+        '/bindings',
+        'BINDINGS_NEED_GENERATOR',
+        'a topic_activity needs variables for its bindings to follow',
+      );
+    if (responseSpec && !generator)
+      rule(
+        '/responseSpec',
+        'RESPONSE_SPEC_NEEDS_GENERATOR',
+        'responseSpec grades a generated exercise: add variables',
+      );
+    if (responseSpec && rawMode !== 'answer')
+      rule(
+        '/responseSpec',
+        'RESPONSE_SPEC_ONLY_ANSWER',
+        'responseSpec only belongs to mode "answer"',
+      );
+    if (generator && rawMode === 'answer' && !responseSpec)
+      rule(
+        '/responseSpec',
+        'ANSWER_SOURCE',
+        'a generated answer exercise needs responseSpec (a fixed expectedAnswer would not follow the numbers)',
+      );
+    if (bothSources)
+      rule('/expectedAnswer', 'ANSWER_SOURCE', 'give responseSpec or expectedAnswer, not both');
+    if (parametricAnswer && !(NUMERIC_ANSWER as readonly string[]).includes(a.component))
+      rule('/mode', 'ANSWER_COMPONENT', `${a.component} has no numeric answer mode`);
+    if (answerMode && generator && responseSpec && a.placement !== 'topic_activity')
+      rule('/mode', 'ANSWER_PLACEMENT', 'only a topic_activity can be an answer exercise');
     if (a.externalRef.length < 3 || a.externalRef.length > 80)
       add({
         severity: 'error',
@@ -342,7 +433,70 @@ export function checkSidecar(
         /* reported by semanticProblems */
       }
     }
-    result.assets.push(canonical(a, top.data.handoffVersion, bindings));
+    // Numbers drawn per learner: every sampled instance must draw correctly. This needs no chapter file.
+    if (generator && a.placement === 'topic_activity') {
+      const names = new Set(Object.keys(generator.variables));
+      const problems = bindings
+        ? bindingProblems(a.component as ComponentName, bindings, names)
+        : [];
+      for (const p of problems)
+        add({
+          severity: 'error',
+          pointer: base + p.path,
+          code: p.code,
+          message: p.message,
+          ...ctx,
+        });
+      if (problems.length === 0) {
+        try {
+          const run = checkGenerated(a, generator, bindings, responseSpec);
+          for (const f of run.failures.slice(0, 3))
+            add({
+              severity: 'error',
+              pointer: `${base}/variables`,
+              code:
+                f.code === 'BINDING_ANSWER_MISMATCH' || f.code === 'UNIT_MISMATCH'
+                  ? f.code
+                  : 'BINDING_INSTANCE_INVALID',
+              message: `for generated exercise ${f.seed} (${JSON.stringify(f.params)}): ${f.code}: ${f.message}`,
+              ...ctx,
+            });
+          if (run.failures.length > 3)
+            add({
+              severity: 'error',
+              pointer: `${base}/variables`,
+              code: 'BINDING_INSTANCE_INVALID',
+              message: `${run.failures.length - 3} more of ${run.checked} generated exercises fail`,
+              ...ctx,
+            });
+          if (responseSpec && !run.crossChecked && run.failures.length === 0)
+            add({
+              severity: 'warning',
+              pointer: `${base}/responseSpec`,
+              code: 'ANSWER_NOT_CROSS_CHECKED',
+              message: `${a.component} cannot recompute an answer from its picture, so the responseSpec answer was not compared with the drawing`,
+              ...ctx,
+            });
+        } catch (error) {
+          add({
+            severity: 'error',
+            pointer: `${base}/variables`,
+            code: 'GENERATOR',
+            message: (error as Error).message,
+            ...ctx,
+          });
+        }
+      }
+    }
+    result.assets.push(
+      canonical(
+        parametricAnswer ? { ...a, mode: 'answer' } : a,
+        top.data.handoffVersion,
+        bindings,
+        generator,
+        responseSpec,
+      ),
+    );
   });
 
   if (!chapter)

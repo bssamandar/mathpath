@@ -48,8 +48,9 @@ export function ActivityStep({
   );
 }
 
-function Exercise({ activity, onChange }: { activity: Activity; onChange(): void }) {
-  const { t } = useI18n();
+function Exercise({ activity: first, onChange }: { activity: Activity; onChange(): void }) {
+  const { t, locale } = useI18n();
+  const [activity, setActivity] = useState(first);
   const [value, setValue] = useState('');
   const [result, setResult] = useState<Grade | { error: string } | null>(null);
   const [busy, setBusy] = useState(false);
@@ -69,13 +70,34 @@ function Exercise({ activity, onChange }: { activity: Activity; onChange(): void
     try {
       const grade = await api<Grade>(`/activities/${activity.revisionId}/attempts`, {
         method: 'POST',
-        body,
+        body: activity.instanceId ? { ...body, instanceId: activity.instanceId } : body,
       });
       setResult(grade);
       if (grade.correct !== false) {
         setDone(true);
         onChange();
       }
+    } catch (e) {
+      setResult({ error: e instanceof ApiError && e.status === 429 ? 'limit' : 'failed' });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function another() {
+    setBusy(true);
+    try {
+      const next = await api<Activity>(
+        `/activities/${activity.revisionId}/instances?locale=${encodeURIComponent(locale)}`,
+        {
+          method: 'POST',
+          body: {},
+        },
+      );
+      setActivity(next);
+      setValue('');
+      setResult(null);
+      setDone(next.done);
     } catch (e) {
       setResult({ error: e instanceof ApiError && e.status === 429 ? 'limit' : 'failed' });
     } finally {
@@ -123,6 +145,11 @@ function Exercise({ activity, onChange }: { activity: Activity; onChange(): void
       ) : (
         <Button type="button" busy={busy} disabled={done} onClick={() => void send({})}>
           {t('activity.understood')}
+        </Button>
+      )}
+      {activity.instanceId && (
+        <Button type="button" variant="secondary" busy={busy} onClick={() => void another()}>
+          {t('activity.another')}
         </Button>
       )}
       <p role="status" className={done ? 'ok' : 'hint'}>

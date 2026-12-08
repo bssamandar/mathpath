@@ -53,6 +53,22 @@ export class ActivitiesController {
     );
   }
 
+  /** POST /activities/{revisionId}/instances: a new task of a generated exercise. */
+  @Post('activities/:revisionId/instances')
+  @HttpCode(200)
+  @Access('assessment:take')
+  newInstance(
+    @Param('revisionId') revisionId: string,
+    @Query('locale') locale: unknown,
+    @Req() req: AuthedRequest,
+  ) {
+    return this.activities.newInstance(
+      req.auth!.userId,
+      parseInput(id, revisionId),
+      readerLocale(req as unknown as Request, locale, this.rules.content.defaultLocale),
+    );
+  }
+
   /** GET /studio/topics/{topicId}/visuals */
   @Get('studio/topics/:topicId/visuals')
   @Access('content:author')

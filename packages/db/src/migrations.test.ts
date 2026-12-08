@@ -79,6 +79,7 @@ const expectedTables: TableName[] = [
   'visual_asset_revisions',
   'visual_assets',
   'activity_attempts',
+  'activity_instances',
   'tracks',
   'user_roles',
   'users',

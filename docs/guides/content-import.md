@@ -141,6 +141,31 @@ Example: [examples/bound-question.visual.json](examples/bound-question.visual.js
   question is shown without the picture; a wrong picture is never shown.
 - Format 1 files and their content hashes are unchanged.
 
+### A generated exercise (`topic_activity`)
+
+A `topic_activity` may draw its own numbers per learner. Give it `variables`
+and `constraints` (same grammar as question templates), optional `bindings`,
+and, for `mode: "answer"`, a `responseSpec` instead of `expectedAnswer`.
+Example: [examples/generated-triangle.visual.json](examples/generated-triangle.visual.json).
+
+- `responseSpec` is `{ "type": "numeric", "expr": "b * h / 2", "unit": "cm2" }`
+  or `{ "type": "fraction", "expr": "...", "requireSimplified": true }`.
+  Optional: `decimals`, `accept` (extra accepted forms). Only the numeric
+  answer components (the same 12 as format 1) can use it.
+- Give `responseSpec` or `expectedAnswer`, never both (`ANSWER_SOURCE`).
+  Other placement errors: `GENERATOR_NOT_ALLOWED`, `BINDINGS_NEED_GENERATOR`,
+  `RESPONSE_SPEC_NEEDS_GENERATOR`, `RESPONSE_SPEC_ONLY_ANSWER`,
+  `ANSWER_COMPONENT`, `ANSWER_PLACEMENT`.
+- The check draws 20 instances. For each it builds the picture and compares the
+  answer the picture implies with the `responseSpec` answer:
+  `BINDING_ANSWER_MISMATCH`, `UNIT_MISMATCH`, `BINDING_INSTANCE_INVALID`,
+  `GENERATOR` (e.g. constraints that no draw can meet). Warning
+  `ANSWER_NOT_CROSS_CHECKED` means the component has no such cross-check.
+- On the server each learner gets an instance (stored seed and numbers). The
+  learner sees the prompt and picture, never the answer; attempts must carry the
+  `instanceId` and are graded by regenerating the answer from the stored seed.
+  "Another task" draws a new instance (counted against `interactive.maxTriesPerDay`).
+
 Not checked: whether the picture shows the quantity the question asks about
 (for example the shaded part is the answer). The check proves the picture is
 valid for every sampled question, not that it is the right picture.

@@ -14,11 +14,13 @@ export interface Activity {
   config: Record<string, unknown>;
   unit: string | null;
   done: boolean;
+  /** Set when the numbers are drawn per learner: attempts must name this instance. */
+  instanceId?: string;
 }
 
 export interface Grade {
   correct: boolean | null;
-  reason?: 'format' | 'unit';
+  reason?: 'format' | 'unit' | 'not_simplified' | 'form';
   triesLeft: number;
 }
 

@@ -162,17 +162,24 @@ describe('handoff 2 check', () => {
     expect(codes([{ path: '/parts', expr: 'd / (a - a)' }])).toContain('BINDING_INSTANCE_INVALID');
   });
 
-  it('only a question picture may have bindings', async () => {
+  it('refuses bindings where there is nothing for them to follow', async () => {
     const { file } = await setup();
-    const doc = sidecar(2, [
-      bound({
-        externalRef: 'frac-activity',
-        placement: 'topic_activity',
-        mode: 'explore',
-        questionRef: undefined,
-      }),
-    ]);
-    expect(errors(file, doc).map((e) => e.code)).toContain('BINDINGS_NOT_ALLOWED');
+    const scene = bound({
+      externalRef: 'frac-scene',
+      placement: 'video_visual',
+      questionRef: undefined,
+      sceneStartSecond: 0,
+    });
+    expect(errors(file, sidecar(2, [scene])).map((e) => e.code)).toContain('BINDINGS_NOT_ALLOWED');
+    const activity = bound({
+      externalRef: 'frac-activity',
+      placement: 'topic_activity',
+      mode: 'explore',
+      questionRef: undefined,
+    });
+    expect(errors(file, sidecar(2, [activity])).map((e) => e.code)).toContain(
+      'BINDINGS_NEED_GENERATOR',
+    );
   });
 
   it('accepts the shipped handoff 2 example', async () => {
