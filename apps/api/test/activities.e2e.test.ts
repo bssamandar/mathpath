@@ -14,11 +14,12 @@ import { StudioService } from '../src/content/studio.service';
 import { checkSidecar } from '../src/content/visual/check';
 import { applyVisualImport, planVisualImport } from '../src/content/visual/import';
 import { SessionService } from '../src/identity/session.service';
-import { browser, createTestApp, type TestApp } from './helpers';
+import { browser, createTestApp, skipVisualReview, type TestApp } from './helpers';
 
 let t: TestApp;
 beforeEach(async () => {
   t = await createTestApp();
+  skipVisualReview(t);
 });
 afterEach(async () => {
   await t.close();

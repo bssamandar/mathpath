@@ -13,6 +13,7 @@ import { LearningService } from '../learning/learning.service';
 import { DB } from '../database/database.module';
 import { ActivitiesController } from './activities.controller';
 import { ActivitiesService } from './activities.service';
+import { StudioVisualsService } from './studio-visuals.service';
 
 @Module({
   imports: [ContentModule, LearningModule],
@@ -29,6 +30,16 @@ import { ActivitiesService } from './activities.service';
         rules: AppConfig,
         learning: LearningService,
       ) => new ActivitiesService(db, audit, clock, entitlements, rules.content, learning),
+    },
+    {
+      provide: StudioVisualsService,
+      inject: [DB, AuditService, ActivitiesService, BUSINESS_RULES],
+      useFactory: (
+        db: Kysely<Database>,
+        audit: AuditService,
+        activities: ActivitiesService,
+        rules: AppConfig,
+      ) => new StudioVisualsService(db, audit, activities, rules.content),
     },
   ],
 })

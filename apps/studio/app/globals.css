@@ -730,3 +730,115 @@ input.code {
   max-width: 32rem;
   margin-bottom: calc(var(--space) * 4);
 }
+
+/* Visual editor and preview (the preview reuses the learner app's components). */
+.visual-editor-grid {
+  display: grid;
+  gap: calc(var(--space) * 6);
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (min-width: 64rem) {
+  .visual-editor-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .visual-preview {
+    position: sticky;
+    top: calc(var(--space) * 4);
+    align-self: start;
+  }
+}
+.mono,
+textarea.mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.875rem;
+}
+.issues {
+  padding-inline-start: calc(var(--space) * 5);
+}
+.variants {
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+.variants td {
+  border-bottom: 1px solid var(--color-border);
+  padding: calc(var(--space) * 1) calc(var(--space) * 2);
+}
+.variants tr[aria-selected='true'] {
+  background: var(--color-muted-surface);
+}
+.exercise {
+  display: grid;
+  gap: calc(var(--space) * 3);
+  margin-block-end: calc(var(--space) * 6);
+}
+.drawing {
+  width: 100%;
+  max-width: 28rem;
+  height: auto;
+  color: var(--color-text);
+}
+.place-table {
+  border-collapse: collapse;
+  text-align: center;
+}
+.place-table th,
+.place-table td {
+  border: 1px solid var(--color-border);
+  padding: calc(var(--space) * 2) calc(var(--space) * 3);
+}
+.place-table td {
+  font-size: 1.5rem;
+}
+.expression {
+  font-size: 1.5rem;
+}
+
+/* Learner answer controls, as in apps/web. */
+.lead {
+  color: var(--color-muted-text);
+  font-size: 1.1rem;
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: calc(var(--space) * 2);
+}
+.step-placeholder,
+section.done {
+  padding: calc(var(--space) * 4);
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius);
+}
+.choices {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--space) * 2);
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+.choice {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--space) * 3);
+  min-height: var(--target-min);
+  padding: calc(var(--space) * 2) calc(var(--space) * 4);
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+.choice.picked {
+  border-color: var(--color-primary);
+  background: var(--color-muted-surface);
+}
+.choice input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+.choice:focus-within {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 2px;
+}

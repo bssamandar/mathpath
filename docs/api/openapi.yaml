@@ -1953,6 +1953,157 @@ paths:
                         mode: { type: string }
                         supported: { type: boolean }
                         publishedAt: { type: [string, 'null'], format: date-time }
+    post:
+      tags: [Studio]
+      operationId: studioSaveVisual
+      summary: Save an exercise as a draft (a new revision of a published one).
+      description: >
+        Checked by the same code as the import; any error is `422 VISUAL_INVALID`.
+        Saving the same content again changes nothing (`action: noop`).
+        A revision that is in review cannot be saved over (`409 VISUAL_CONFLICT`).
+      x-permission: content:author
+      parameters:
+        - $ref: '#/components/parameters/TopicId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/StudioVisualInput' }
+      responses:
+        '201':
+          description: Saved.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [action, revisionId, revisionNo, status]
+                properties:
+                  action: { type: string, enum: [create, noop, update_draft, new_revision] }
+                  revisionId: { $ref: '#/components/schemas/Id' }
+                  revisionNo: { type: integer }
+                  status: { type: string }
+        '409': { description: '`VISUAL_CONFLICT`' }
+        '422': { description: '`VISUAL_INVALID`' }
+
+  /studio/topics/{topicId}/visuals/check:
+    post:
+      tags: [Studio]
+      operationId: studioCheckVisual
+      summary: Check an exercise as typed and preview it; nothing is saved.
+      description: >
+        The same check the import runs (`checkSidecar`). `asset` has the shape of
+        one asset of a visual sidecar without `topicSlug`. When it passes,
+        `variants` holds up to `variants` (0 to 20) learner views per language
+        (`uz-Latn`, `ru`) with the correct answer, which only authors see.
+        A generated exercise uses seeds `v2-0` to `v2-19`, the ones the import checks.
+      x-permission: content:author
+      parameters:
+        - $ref: '#/components/parameters/TopicId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/StudioVisualInput' }
+      responses:
+        '200':
+          description: The check result.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ok, issues, canonical, variants]
+                properties:
+                  ok: { type: boolean }
+                  issues:
+                    type: array
+                    items:
+                      type: object
+                      required: [severity, pointer, code, message]
+                      properties:
+                        severity: { type: string, enum: [error, warning] }
+                        pointer: { type: string }
+                        code: { type: string }
+                        message: { type: string }
+                  canonical: { type: [object, 'null'] }
+                  variants:
+                    type: array
+                    items:
+                      type: object
+                      required: [seed, params, answer, views]
+                      properties:
+                        seed: { type: string }
+                        params: { type: object, additionalProperties: { type: string } }
+                        answer: { type: [string, 'null'] }
+                        views: { type: object, additionalProperties: { type: object } }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /studio/visual-revisions/{revisionId}:
+    get:
+      tags: [Studio]
+      operationId: studioGetVisual
+      summary: One revision as the editor shows it (sidecar shape).
+      x-permission: content:author
+      parameters:
+        - { name: revisionId, in: path, required: true, schema: { $ref: '#/components/schemas/Id' } }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [revisionId, topicId, revisionNo, status, handoffVersion, asset]
+                properties:
+                  revisionId: { $ref: '#/components/schemas/Id' }
+                  topicId: { $ref: '#/components/schemas/Id' }
+                  revisionNo: { type: integer }
+                  status: { type: string }
+                  handoffVersion: { type: integer, enum: [1, 2] }
+                  authorId: { $ref: '#/components/schemas/Id' }
+                  asset: { type: object }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /studio/visual-revisions/{revisionId}/submit:
+    post:
+      tags: [Studio]
+      operationId: studioSubmitVisual
+      summary: Send a draft (or one with changes requested) to review.
+      x-permission: content:author
+      parameters:
+        - { name: revisionId, in: path, required: true, schema: { $ref: '#/components/schemas/Id' } }
+      responses:
+        '200': { description: The new state }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { description: '`VISUAL_STATE_CONFLICT`' }
+
+  /studio/visual-revisions/{revisionId}/review:
+    post:
+      tags: [Studio]
+      operationId: studioReviewVisual
+      summary: Approve a revision or ask for changes.
+      description: >
+        The author cannot review their own revision (`FOUR_EYES`), except an
+        admin while `adminSelfReview` is on. Publishing needs an approved
+        revision while `interactive.requireReview` is on.
+      x-permission: content:review
+      parameters:
+        - { name: revisionId, in: path, required: true, schema: { $ref: '#/components/schemas/Id' } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [decision]
+              additionalProperties: false
+              properties:
+                decision: { type: string, enum: [approved, changes_requested] }
+                comment: { type: string, maxLength: 500 }
+      responses:
+        '200': { description: The new state }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { description: '`VISUAL_STATE_CONFLICT`' }
 
   /studio/visual-revisions/{revisionId}/publish:
     post:
@@ -3137,6 +3288,16 @@ components:
           schema: { $ref: '#/components/schemas/Problem' }
 
   schemas:
+    StudioVisualInput:
+      type: object
+      required: [handoffVersion, asset]
+      additionalProperties: false
+      properties:
+        handoffVersion: { type: integer, enum: [1, 2] }
+        asset:
+          type: object
+          description: One asset of a visual sidecar, without `topicSlug`.
+        variants: { type: integer, minimum: 0, maximum: 20, description: Only for the check. }
     Id:
       type: string
       format: uuid

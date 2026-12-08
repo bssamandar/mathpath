@@ -35,3 +35,4 @@ adminSelfReview: true
 interactive:
   enabled: false
   maxTriesPerDay: 100
+  requireReview: true
