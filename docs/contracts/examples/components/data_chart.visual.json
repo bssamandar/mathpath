@@ -1,0 +1,58 @@
+{
+  "handoffVersion": 2,
+  "trackSlug": "school-maths",
+  "courseSlug": "grade-5",
+  "chapterSlug": "components-demo",
+  "assets": [
+    {
+      "externalRef": "demo-data-chart",
+      "topicSlug": "demo-topic",
+      "component": "data_chart",
+      "placement": "topic_activity",
+      "prompt": {
+        "uz-Latn": "Savol matni.",
+        "ru": "Текст задания."
+      },
+      "config": {
+        "chart": "bar",
+        "categories": [
+          {
+            "label": {
+              "uz-Latn": "Dushanba",
+              "ru": "Пн"
+            },
+            "value": 12
+          },
+          {
+            "label": {
+              "uz-Latn": "Seshanba",
+              "ru": "Вт"
+            },
+            "value": 18
+          },
+          {
+            "label": {
+              "uz-Latn": "Chorshanba",
+              "ru": "Ср"
+            },
+            "value": 9
+          },
+          {
+            "label": {
+              "uz-Latn": "Payshanba",
+              "ru": "Чт"
+            },
+            "value": 21
+          }
+        ],
+        "ask": {
+          "type": "total"
+        }
+      },
+      "mode": "answer",
+      "expectedAnswer": {
+        "value": 60
+      }
+    }
+  ]
+}

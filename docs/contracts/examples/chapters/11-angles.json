@@ -1,0 +1,89 @@
+{
+  "schemaVersion": 1,
+  "track": {
+    "slug": "school-maths",
+    "title": {
+      "uz-Latn": "Maktab matematikasi",
+      "ru": "Школьная математика"
+    }
+  },
+  "course": {
+    "slug": "grade-5",
+    "grade": 5,
+    "title": {
+      "uz-Latn": "5-sinf matematika",
+      "ru": "Математика, 5 класс"
+    }
+  },
+  "chapter": {
+    "slug": "angles",
+    "title": {
+      "uz-Latn": "Burchaklar",
+      "ru": "Углы"
+    }
+  },
+  "topics": [
+    {
+      "slug": "angles-on-straight-line",
+      "title": {
+        "uz-Latn": "To‘g‘ri chiziqdagi burchaklar",
+        "ru": "Углы на прямой"
+      },
+      "isFree": true,
+      "summary": {
+        "uz-Latn": "To'g'ri chiziqdagi qo'shni burchaklar yig'indisi 180°.",
+        "ru": "Сумма смежных углов на прямой равна 180°."
+      },
+      "explanation": {
+        "uz-Latn": "Yoyiq burchak 180° ga teng. Bitta burchak ma'lum bo'lsa, ikkinchisi 180° dan ayirib topiladi.",
+        "ru": "Развёрнутый угол равен 180°. Если один угол известен, второй находят вычитанием из 180°."
+      },
+      "steps": [
+        {
+          "type": "video",
+          "mediaId": null,
+          "required": true
+        },
+        {
+          "type": "practice",
+          "minCorrect": 4,
+          "prompt": {}
+        },
+        {
+          "type": "mastery_test"
+        }
+      ],
+      "questions": [
+        {
+          "role": "practice",
+          "type": "numeric",
+          "difficulty": 2,
+          "skills": ["angles_on_line"],
+          "externalRef": "g5-angles-on-straight-line-q-001",
+          "body": {
+            "variables": {
+              "a": {
+                "int": [20, 160]
+              }
+            },
+            "stem": {
+              "uz-Latn": "To'g'ri chiziqda ikki qo'shni burchakdan biri {a}°. Ikkinchisini toping.",
+              "ru": "Один из двух смежных углов на прямой равен {a}°. Найдите второй."
+            },
+            "answer": {
+              "kind": "number",
+              "expr": "180 - a"
+            },
+            "hints": [
+              {
+                "uz-Latn": "Yoyiq burchak 180°.",
+                "ru": "Развёрнутый угол равен 180°."
+              }
+            ]
+          }
+        }
+      ],
+      "notes": "Namuna (sintaksis uchun), darslik 92-bet. To'liq mavzu uchun kamida 17 savol kerak (prompt v4)."
+    }
+  ]
+}

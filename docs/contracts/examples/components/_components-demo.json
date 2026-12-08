@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "track": {
+    "slug": "school-maths",
+    "title": {
+      "uz-Latn": "Maktab matematikasi",
+      "ru": "Школьная математика"
+    }
+  },
+  "course": {
+    "slug": "grade-5",
+    "grade": 5,
+    "title": {
+      "uz-Latn": "5-sinf matematika",
+      "ru": "Математика, 5 класс"
+    }
+  },
+  "chapter": {
+    "slug": "components-demo",
+    "title": {
+      "uz-Latn": "Komponentlar namunasi",
+      "ru": "Образцы компонентов"
+    }
+  },
+  "topics": [
+    {
+      "slug": "demo-topic",
+      "title": {
+        "uz-Latn": "Namuna mavzu",
+        "ru": "Образец темы"
+      },
+      "isFree": true,
+      "steps": [
+        {
+          "type": "mastery_test"
+        }
+      ]
+    }
+  ]
+}

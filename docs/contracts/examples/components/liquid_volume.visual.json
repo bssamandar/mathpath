@@ -1,0 +1,30 @@
+{
+  "handoffVersion": 2,
+  "trackSlug": "school-maths",
+  "courseSlug": "grade-5",
+  "chapterSlug": "components-demo",
+  "assets": [
+    {
+      "externalRef": "demo-liquid-volume",
+      "topicSlug": "demo-topic",
+      "component": "liquid_volume",
+      "placement": "topic_activity",
+      "prompt": {
+        "uz-Latn": "Savol matni.",
+        "ru": "Текст задания."
+      },
+      "config": {
+        "shape": "beaker",
+        "capacity": 500,
+        "filled": 350,
+        "unit": "ml",
+        "ticks": 10
+      },
+      "mode": "answer",
+      "expectedAnswer": {
+        "value": 350,
+        "unit": "ml"
+      }
+    }
+  ]
+}

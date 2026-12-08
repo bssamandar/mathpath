@@ -1,0 +1,23 @@
+{
+  "handoffVersion": 1,
+  "trackSlug": "school-maths",
+  "courseSlug": "grade-5",
+  "chapterSlug": "components-demo",
+  "assets": [
+    {
+      "externalRef": "demo-ratio-bar",
+      "topicSlug": "demo-topic",
+      "component": "ratio_bar",
+      "placement": "topic_activity",
+      "prompt": {
+        "uz-Latn": "Savol matni.",
+        "ru": "Текст задания."
+      },
+      "config": {
+        "parts": [2, 3],
+        "unitValue": 4
+      },
+      "mode": "explore"
+    }
+  ]
+}

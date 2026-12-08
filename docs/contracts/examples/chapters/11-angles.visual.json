@@ -1,0 +1,191 @@
+{
+  "handoffVersion": 2,
+  "trackSlug": "school-maths",
+  "courseSlug": "grade-5",
+  "chapterSlug": "angles",
+  "assets": [
+    {
+      "externalRef": "g5-angles-on-straight-line-visual-001",
+      "topicSlug": "angles-on-straight-line",
+      "component": "angle_relationships",
+      "placement": "topic_activity",
+      "mode": "answer",
+      "prompt": {
+        "uz-Latn": "Bir burchak {a}°. Belgilangan burchakni toping.",
+        "ru": "Один угол {a}°. Найдите отмеченный угол."
+      },
+      "config": {
+        "relation": "supplementary",
+        "angle": 65,
+        "showMeasure": true
+      },
+      "variables": {
+        "a": {
+          "int": [25, 155]
+        }
+      },
+      "bindings": [
+        {
+          "path": "/angle",
+          "expr": "a"
+        }
+      ],
+      "responseSpec": {
+        "type": "numeric",
+        "expr": "180 - a",
+        "unit": "degree"
+      }
+    },
+    {
+      "externalRef": "g5-angles-on-straight-line-visual-002",
+      "topicSlug": "angles-on-straight-line",
+      "component": "angle_relationships",
+      "placement": "question_visual",
+      "mode": "display",
+      "questionRef": "g5-angles-on-straight-line-q-001",
+      "prompt": {
+        "uz-Latn": "Chizma",
+        "ru": "Чертёж"
+      },
+      "config": {
+        "relation": "supplementary",
+        "angle": 65,
+        "showMeasure": true
+      },
+      "bindings": [
+        {
+          "path": "/angle",
+          "expr": "a"
+        }
+      ]
+    },
+    {
+      "externalRef": "g5-angles-on-straight-line-visual-003",
+      "topicSlug": "angles-on-straight-line",
+      "component": "protractor",
+      "placement": "topic_activity",
+      "mode": "answer",
+      "prompt": {
+        "uz-Latn": "Transportir bilan burchakni o'lchang.",
+        "ru": "Измерьте угол транспортиром."
+      },
+      "config": {
+        "angle": 75,
+        "showMeasure": false
+      },
+      "variables": {
+        "a": {
+          "int": [10, 170]
+        }
+      },
+      "constraints": ["mod(a, 5) == 0"],
+      "bindings": [
+        {
+          "path": "/angle",
+          "expr": "a"
+        }
+      ],
+      "responseSpec": {
+        "type": "numeric",
+        "expr": "a",
+        "unit": "degree"
+      }
+    },
+    {
+      "externalRef": "g5-angles-on-straight-line-visual-004",
+      "topicSlug": "angles-on-straight-line",
+      "component": "angle_explorer",
+      "placement": "topic_activity",
+      "mode": "explore",
+      "prompt": {
+        "uz-Latn": "Burchakni o'zgartiring va qo'shnisini kuzating.",
+        "ru": "Меняйте угол и следите за смежным."
+      },
+      "config": {
+        "angle": 60,
+        "showMeasure": true
+      },
+      "bindings": [
+        {
+          "path": "/angle",
+          "expr": "a"
+        }
+      ],
+      "explore": {
+        "parameters": [
+          {
+            "name": "a",
+            "label": {
+              "uz-Latn": "Burchak",
+              "ru": "Угол"
+            },
+            "min": 0,
+            "max": 180,
+            "step": 5,
+            "initial": 60,
+            "unit": "degree"
+          }
+        ],
+        "readouts": [
+          {
+            "label": {
+              "uz-Latn": "Qo'shni burchak",
+              "ru": "Смежный угол"
+            },
+            "expr": "180 - a",
+            "unit": "degree",
+            "decimals": 0
+          }
+        ]
+      }
+    },
+    {
+      "externalRef": "g5-angles-on-straight-line-visual-005",
+      "topicSlug": "angles-on-straight-line",
+      "component": "angle_explorer",
+      "placement": "topic_activity",
+      "mode": "answer",
+      "prompt": {
+        "uz-Latn": "{a}° li burchak qanday burchak?",
+        "ru": "Какой это угол: {a}°?"
+      },
+      "config": {
+        "angle": 60,
+        "showMeasure": true
+      },
+      "variables": {
+        "a": {
+          "int": [10, 170]
+        }
+      },
+      "constraints": ["a != 90"],
+      "bindings": [
+        {
+          "path": "/angle",
+          "expr": "a"
+        }
+      ],
+      "responseSpec": {
+        "type": "single_choice",
+        "options": [
+          {
+            "id": "acute",
+            "text": {
+              "uz-Latn": "O'tkir",
+              "ru": "Острый"
+            },
+            "correctWhen": "a < 90"
+          },
+          {
+            "id": "obtuse",
+            "text": {
+              "uz-Latn": "O'tmas",
+              "ru": "Тупой"
+            },
+            "correctWhen": "a > 90"
+          }
+        ]
+      }
+    }
+  ]
+}

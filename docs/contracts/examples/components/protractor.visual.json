@@ -1,0 +1,27 @@
+{
+  "handoffVersion": 1,
+  "trackSlug": "school-maths",
+  "courseSlug": "grade-5",
+  "chapterSlug": "components-demo",
+  "assets": [
+    {
+      "externalRef": "demo-protractor",
+      "topicSlug": "demo-topic",
+      "component": "protractor",
+      "placement": "topic_activity",
+      "prompt": {
+        "uz-Latn": "Savol matni.",
+        "ru": "Текст задания."
+      },
+      "config": {
+        "angle": 75,
+        "showMeasure": false
+      },
+      "mode": "answer",
+      "expectedAnswer": {
+        "value": 75,
+        "unit": "degree"
+      }
+    }
+  ]
+}

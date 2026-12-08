@@ -1,0 +1,3201 @@
+{
+  "coverageVersion": 1,
+  "note": "Components per topic come from the chapter table of the specification (§6); the content author picks 1 to 3 per topic. Every listed component is implemented; limits and gaps are named.",
+  "topics": [
+    {
+      "chapter": 1,
+      "chapterSlug": "natural-numbers",
+      "topic": "1.1",
+      "topicSlug": "numbers-to-one-million",
+      "components": [
+        {
+          "name": "place_value",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "number_line",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "data_chart",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        }
+      ],
+      "gaps": []
+    },
+    {
+      "chapter": 1,
+      "chapterSlug": "natural-numbers",
+      "topic": "1.2",
+      "topicSlug": "numbers-to-ten-million",
+      "components": [
+        {
+          "name": "place_value",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "number_line",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "data_chart",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        }
+      ],
+      "gaps": []
+    },
+    {
+      "chapter": 2,
+      "chapterSlug": "four-operations",
+      "topic": "2.1",
+      "topicSlug": "multiply-powers-of-ten",
+      "components": [
+        {
+          "name": "step_solver",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "place_value",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "rate_table",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        }
+      ],
+      "gaps": []
+    },
+    {
+      "chapter": 2,
+      "chapterSlug": "four-operations",
+      "topic": "2.2",
+      "topicSlug": "multiply-tens-hundreds-thousands",
+      "components": [
+        {
+          "name": "step_solver",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "place_value",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "rate_table",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        }
+      ],
+      "gaps": []
+    },
+    {
+      "chapter": 2,
+      "chapterSlug": "four-operations",
+      "topic": "2.3",
+      "topicSlug": "divide-powers-of-ten",
+      "components": [
+        {
+          "name": "step_solver",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "place_value",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "rate_table",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        }
+      ],
+      "gaps": []
+    },
+    {
+      "chapter": 2,
+      "chapterSlug": "four-operations",
+      "topic": "2.4",
+      "topicSlug": "divide-tens-hundreds-thousands",
+      "components": [
+        {
+          "name": "step_solver",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "place_value",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "rate_table",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        }
+      ],
+      "gaps": []
+    },
+    {
+      "chapter": 2,
+      "chapterSlug": "four-operations",
+      "topic": "2.5",
+      "topicSlug": "order-without-parentheses",
+      "components": [
+        {
+          "name": "step_solver",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "place_value",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "rate_table",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        }
+      ],
+      "gaps": []
+    },
+    {
+      "chapter": 2,
+      "chapterSlug": "four-operations",
+      "topic": "2.6",
+      "topicSlug": "order-with-parentheses",
+      "components": [
+        {
+          "name": "step_solver",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "place_value",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "rate_table",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        }
+      ],
+      "gaps": []
+    },
+    {
+      "chapter": 2,
+      "chapterSlug": "four-operations",
+      "topic": "2.7",
+      "topicSlug": "four-operations-word-problems",
+      "components": [
+        {
+          "name": "step_solver",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "place_value",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "rate_table",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        }
+      ],
+      "gaps": []
+    },
+    {
+      "chapter": 3,
+      "chapterSlug": "fractions",
+      "topic": "3.1",
+      "topicSlug": "division-as-fraction",
+      "components": [
+        {
+          "name": "fraction_model",
+          "status": "implemented_with_limits",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "fraction_operation",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "number_line",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "step_solver",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "ratio_bar",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        }
+      ],
+      "gaps": []
+    },
+    {
+      "chapter": 3,
+      "chapterSlug": "fractions",
+      "topic": "3.2",
+      "topicSlug": "fraction-to-decimal",
+      "components": [
+        {
+          "name": "fraction_model",
+          "status": "implemented_with_limits",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "fraction_operation",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "number_line",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "step_solver",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "ratio_bar",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        }
+      ],
+      "gaps": []
+    },
+    {
+      "chapter": 3,
+      "chapterSlug": "fractions",
+      "topic": "3.3",
+      "topicSlug": "add-subtract-mixed-numbers",
+      "components": [
+        {
+          "name": "fraction_model",
+          "status": "implemented_with_limits",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "fraction_operation",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "number_line",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "step_solver",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "ratio_bar",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        }
+      ],
+      "gaps": []
+    },
+    {
+      "chapter": 3,
+      "chapterSlug": "fractions",
+      "topic": "3.4",
+      "topicSlug": "proper-fraction-times-natural",
+      "components": [
+        {
+          "name": "fraction_model",
+          "status": "implemented_with_limits",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "fraction_operation",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "number_line",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "step_solver",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "ratio_bar",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        }
+      ],
+      "gaps": []
+    },
+    {
+      "chapter": 3,
+      "chapterSlug": "fractions",
+      "topic": "3.5",
+      "topicSlug": "improper-fraction-times-natural",
+      "components": [
+        {
+          "name": "fraction_model",
+          "status": "implemented_with_limits",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "fraction_operation",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "number_line",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "step_solver",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "ratio_bar",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        }
+      ],
+      "gaps": []
+    },
+    {
+      "chapter": 3,
+      "chapterSlug": "fractions",
+      "topic": "3.6",
+      "topicSlug": "multiply-proper-fractions",
+      "components": [
+        {
+          "name": "fraction_model",
+          "status": "implemented_with_limits",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "fraction_operation",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "number_line",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "step_solver",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "ratio_bar",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        }
+      ],
+      "gaps": []
+    },
+    {
+      "chapter": 3,
+      "chapterSlug": "fractions",
+      "topic": "3.7",
+      "topicSlug": "multiply-proper-improper-fractions",
+      "components": [
+        {
+          "name": "fraction_model",
+          "status": "implemented_with_limits",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "fraction_operation",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "number_line",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "step_solver",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "ratio_bar",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        }
+      ],
+      "gaps": []
+    },
+    {
+      "chapter": 3,
+      "chapterSlug": "fractions",
+      "topic": "3.8",
+      "topicSlug": "multiply-improper-fractions",
+      "components": [
+        {
+          "name": "fraction_model",
+          "status": "implemented_with_limits",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "fraction_operation",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "number_line",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "step_solver",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "ratio_bar",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        }
+      ],
+      "gaps": []
+    },
+    {
+      "chapter": 3,
+      "chapterSlug": "fractions",
+      "topic": "3.9",
+      "topicSlug": "mixed-number-times-natural",
+      "components": [
+        {
+          "name": "fraction_model",
+          "status": "implemented_with_limits",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "fraction_operation",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "number_line",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "step_solver",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "ratio_bar",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        }
+      ],
+      "gaps": []
+    },
+    {
+      "chapter": 3,
+      "chapterSlug": "fractions",
+      "topic": "3.10",
+      "topicSlug": "fraction-of-remainder",
+      "components": [
+        {
+          "name": "fraction_model",
+          "status": "implemented_with_limits",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "fraction_operation",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "number_line",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "step_solver",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "ratio_bar",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        }
+      ],
+      "gaps": []
+    },
+    {
+      "chapter": 3,
+      "chapterSlug": "fractions",
+      "topic": "3.11",
+      "topicSlug": "fraction-word-problems",
+      "components": [
+        {
+          "name": "fraction_model",
+          "status": "implemented_with_limits",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "fraction_operation",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "number_line",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "step_solver",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "ratio_bar",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        }
+      ],
+      "gaps": []
+    },
+    {
+      "chapter": 4,
+      "chapterSlug": "triangle-area",
+      "topic": "4.1",
+      "topicSlug": "triangle-base-height",
+      "components": [
+        {
+          "name": "triangle_area",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "composite_area",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "geometry_constructor",
+          "status": "implemented_with_limits",
+          "responseSpecTypes": ["geometry_construction"]
+        }
+      ],
+      "gaps": []
+    },
+    {
+      "chapter": 4,
+      "chapterSlug": "triangle-area",
+      "topic": "4.2",
+      "topicSlug": "find-triangle-area",
+      "components": [
+        {
+          "name": "triangle_area",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "composite_area",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "geometry_constructor",
+          "status": "implemented_with_limits",
+          "responseSpecTypes": ["geometry_construction"]
+        }
+      ],
+      "gaps": []
+    },
+    {
+      "chapter": 4,
+      "chapterSlug": "triangle-area",
+      "topic": "4.3",
+      "topicSlug": "composite-shape-area",
+      "components": [
+        {
+          "name": "triangle_area",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "composite_area",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "geometry_constructor",
+          "status": "implemented_with_limits",
+          "responseSpecTypes": ["geometry_construction"]
+        }
+      ],
+      "gaps": []
+    },
+    {
+      "chapter": 5,
+      "chapterSlug": "volume",
+      "topic": "5.1",
+      "topicSlug": "solid-volume",
+      "components": [
+        {
+          "name": "cube_volume",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "geometry_3d",
+          "status": "implemented_with_limits",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "liquid_volume",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "unit_conversion",
+          "status": "implemented_with_limits",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        }
+      ],
+      "gaps": []
+    },
+    {
+      "chapter": 5,
+      "chapterSlug": "volume",
+      "topic": "5.2",
+      "topicSlug": "draw-solids-isometric",
+      "components": [
+        {
+          "name": "cube_volume",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "geometry_3d",
+          "status": "implemented_with_limits",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "liquid_volume",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "unit_conversion",
+          "status": "implemented_with_limits",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        }
+      ],
+      "gaps": ["the learner cannot draw solids; geometry_3d shows them and asks about them"]
+    },
+    {
+      "chapter": 5,
+      "chapterSlug": "volume",
+      "topic": "5.3",
+      "topicSlug": "draw-solid-views",
+      "components": [
+        {
+          "name": "cube_volume",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "geometry_3d",
+          "status": "implemented_with_limits",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "liquid_volume",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "unit_conversion",
+          "status": "implemented_with_limits",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        }
+      ],
+      "gaps": ["the learner cannot draw views; geometry_3d shows front, top and side views"]
+    },
+    {
+      "chapter": 5,
+      "chapterSlug": "volume",
+      "topic": "5.4",
+      "topicSlug": "volume-units",
+      "components": [
+        {
+          "name": "cube_volume",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "geometry_3d",
+          "status": "implemented_with_limits",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "liquid_volume",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "unit_conversion",
+          "status": "implemented_with_limits",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        }
+      ],
+      "gaps": []
+    },
+    {
+      "chapter": 5,
+      "chapterSlug": "volume",
+      "topic": "5.5",
+      "topicSlug": "cuboid-cube-volume",
+      "components": [
+        {
+          "name": "cube_volume",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "geometry_3d",
+          "status": "implemented_with_limits",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "liquid_volume",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "unit_conversion",
+          "status": "implemented_with_limits",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        }
+      ],
+      "gaps": []
+    },
+    {
+      "chapter": 5,
+      "chapterSlug": "volume",
+      "topic": "5.6",
+      "topicSlug": "liquid-volume",
+      "components": [
+        {
+          "name": "cube_volume",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "geometry_3d",
+          "status": "implemented_with_limits",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "liquid_volume",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "unit_conversion",
+          "status": "implemented_with_limits",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        }
+      ],
+      "gaps": []
+    },
+    {
+      "chapter": 5,
+      "chapterSlug": "volume",
+      "topic": "5.7",
+      "topicSlug": "volume-word-problems",
+      "components": [
+        {
+          "name": "cube_volume",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "geometry_3d",
+          "status": "implemented_with_limits",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "liquid_volume",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "unit_conversion",
+          "status": "implemented_with_limits",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        }
+      ],
+      "gaps": []
+    },
+    {
+      "chapter": 6,
+      "chapterSlug": "ratios",
+      "topic": "6.1",
+      "topicSlug": "ratio-concept",
+      "components": [
+        {
+          "name": "ratio_bar",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "rate_table",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "matching_pairs",
+          "status": "implemented",
+          "responseSpecTypes": ["matching"]
+        }
+      ],
+      "gaps": []
+    },
+    {
+      "chapter": 6,
+      "chapterSlug": "ratios",
+      "topic": "6.2",
+      "topicSlug": "equivalent-ratios",
+      "components": [
+        {
+          "name": "ratio_bar",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "rate_table",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "matching_pairs",
+          "status": "implemented",
+          "responseSpecTypes": ["matching"]
+        }
+      ],
+      "gaps": []
+    },
+    {
+      "chapter": 6,
+      "chapterSlug": "ratios",
+      "topic": "6.3",
+      "topicSlug": "ratio-find-other-quantity",
+      "components": [
+        {
+          "name": "ratio_bar",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "rate_table",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "matching_pairs",
+          "status": "implemented",
+          "responseSpecTypes": ["matching"]
+        }
+      ],
+      "gaps": []
+    },
+    {
+      "chapter": 6,
+      "chapterSlug": "ratios",
+      "topic": "6.4",
+      "topicSlug": "ratio-divide-total",
+      "components": [
+        {
+          "name": "ratio_bar",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "rate_table",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "matching_pairs",
+          "status": "implemented",
+          "responseSpecTypes": ["matching"]
+        }
+      ],
+      "gaps": []
+    },
+    {
+      "chapter": 6,
+      "chapterSlug": "ratios",
+      "topic": "6.5",
+      "topicSlug": "two-quantity-ratio-problems",
+      "components": [
+        {
+          "name": "ratio_bar",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "rate_table",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "matching_pairs",
+          "status": "implemented",
+          "responseSpecTypes": ["matching"]
+        }
+      ],
+      "gaps": []
+    },
+    {
+      "chapter": 6,
+      "chapterSlug": "ratios",
+      "topic": "6.6",
+      "topicSlug": "three-quantity-ratio",
+      "components": [
+        {
+          "name": "ratio_bar",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "rate_table",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "matching_pairs",
+          "status": "implemented",
+          "responseSpecTypes": ["matching"]
+        }
+      ],
+      "gaps": []
+    },
+    {
+      "chapter": 6,
+      "chapterSlug": "ratios",
+      "topic": "6.7",
+      "topicSlug": "three-quantity-ratio-problems",
+      "components": [
+        {
+          "name": "ratio_bar",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "rate_table",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "matching_pairs",
+          "status": "implemented",
+          "responseSpecTypes": ["matching"]
+        }
+      ],
+      "gaps": []
+    },
+    {
+      "chapter": 7,
+      "chapterSlug": "decimal-fractions",
+      "topic": "7.1",
+      "topicSlug": "decimal-multiply-powers-of-ten",
+      "components": [
+        {
+          "name": "decimal_grid",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "place_value",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "number_line",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "step_solver",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "unit_conversion",
+          "status": "implemented_with_limits",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        }
+      ],
+      "gaps": []
+    },
+    {
+      "chapter": 7,
+      "chapterSlug": "decimal-fractions",
+      "topic": "7.2",
+      "topicSlug": "decimal-multiply-multiples-of-ten",
+      "components": [
+        {
+          "name": "decimal_grid",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "place_value",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "number_line",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "step_solver",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "unit_conversion",
+          "status": "implemented_with_limits",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        }
+      ],
+      "gaps": []
+    },
+    {
+      "chapter": 7,
+      "chapterSlug": "decimal-fractions",
+      "topic": "7.3",
+      "topicSlug": "decimal-divide-powers-of-ten",
+      "components": [
+        {
+          "name": "decimal_grid",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "place_value",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "number_line",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "step_solver",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "unit_conversion",
+          "status": "implemented_with_limits",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        }
+      ],
+      "gaps": []
+    },
+    {
+      "chapter": 7,
+      "chapterSlug": "decimal-fractions",
+      "topic": "7.4",
+      "topicSlug": "decimal-divide-multiples-of-ten",
+      "components": [
+        {
+          "name": "decimal_grid",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "place_value",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "number_line",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "step_solver",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "unit_conversion",
+          "status": "implemented_with_limits",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        }
+      ],
+      "gaps": []
+    },
+    {
+      "chapter": 7,
+      "chapterSlug": "decimal-fractions",
+      "topic": "7.5",
+      "topicSlug": "convert-measurement-units",
+      "components": [
+        {
+          "name": "decimal_grid",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "place_value",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "number_line",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "step_solver",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "unit_conversion",
+          "status": "implemented_with_limits",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        }
+      ],
+      "gaps": []
+    },
+    {
+      "chapter": 7,
+      "chapterSlug": "decimal-fractions",
+      "topic": "7.6",
+      "topicSlug": "decimal-word-problems",
+      "components": [
+        {
+          "name": "decimal_grid",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "place_value",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "number_line",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "step_solver",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "unit_conversion",
+          "status": "implemented_with_limits",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        }
+      ],
+      "gaps": []
+    },
+    {
+      "chapter": 8,
+      "chapterSlug": "rates",
+      "topic": "8.1",
+      "topicSlug": "find-rate",
+      "components": [
+        {
+          "name": "rate_table",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "ratio_bar",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "step_solver",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        }
+      ],
+      "gaps": []
+    },
+    {
+      "chapter": 8,
+      "chapterSlug": "rates",
+      "topic": "8.2",
+      "topicSlug": "rate-find-total",
+      "components": [
+        {
+          "name": "rate_table",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "ratio_bar",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "step_solver",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        }
+      ],
+      "gaps": []
+    },
+    {
+      "chapter": 8,
+      "chapterSlug": "rates",
+      "topic": "8.3",
+      "topicSlug": "rate-find-unit-count",
+      "components": [
+        {
+          "name": "rate_table",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "ratio_bar",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "step_solver",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        }
+      ],
+      "gaps": []
+    },
+    {
+      "chapter": 8,
+      "chapterSlug": "rates",
+      "topic": "8.4",
+      "topicSlug": "rate-word-problems",
+      "components": [
+        {
+          "name": "rate_table",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "ratio_bar",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "step_solver",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        }
+      ],
+      "gaps": []
+    },
+    {
+      "chapter": 9,
+      "chapterSlug": "percentages",
+      "topic": "9.1",
+      "topicSlug": "percent-concept",
+      "components": [
+        {
+          "name": "percentage_grid",
+          "status": "implemented_with_limits",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "fraction_model",
+          "status": "implemented_with_limits",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "decimal_grid",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "ratio_bar",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "rate_table",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        }
+      ],
+      "gaps": []
+    },
+    {
+      "chapter": 9,
+      "chapterSlug": "percentages",
+      "topic": "9.2",
+      "topicSlug": "fraction-decimal-percent",
+      "components": [
+        {
+          "name": "percentage_grid",
+          "status": "implemented_with_limits",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "fraction_model",
+          "status": "implemented_with_limits",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "decimal_grid",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "ratio_bar",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "rate_table",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        }
+      ],
+      "gaps": []
+    },
+    {
+      "chapter": 9,
+      "chapterSlug": "percentages",
+      "topic": "9.3",
+      "topicSlug": "percent-of-quantity",
+      "components": [
+        {
+          "name": "percentage_grid",
+          "status": "implemented_with_limits",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "fraction_model",
+          "status": "implemented_with_limits",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "decimal_grid",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "ratio_bar",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "rate_table",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        }
+      ],
+      "gaps": []
+    },
+    {
+      "chapter": 9,
+      "chapterSlug": "percentages",
+      "topic": "9.4",
+      "topicSlug": "percent-word-problems",
+      "components": [
+        {
+          "name": "percentage_grid",
+          "status": "implemented_with_limits",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "fraction_model",
+          "status": "implemented_with_limits",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "decimal_grid",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "ratio_bar",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "rate_table",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        }
+      ],
+      "gaps": []
+    },
+    {
+      "chapter": 9,
+      "chapterSlug": "percentages",
+      "topic": "9.5",
+      "topicSlug": "vat-discount-interest",
+      "components": [
+        {
+          "name": "percentage_grid",
+          "status": "implemented_with_limits",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "fraction_model",
+          "status": "implemented_with_limits",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "decimal_grid",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "ratio_bar",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "rate_table",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        }
+      ],
+      "gaps": []
+    },
+    {
+      "chapter": 9,
+      "chapterSlug": "percentages",
+      "topic": "9.6",
+      "topicSlug": "financial-percent-problems",
+      "components": [
+        {
+          "name": "percentage_grid",
+          "status": "implemented_with_limits",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "fraction_model",
+          "status": "implemented_with_limits",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "decimal_grid",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "ratio_bar",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "rate_table",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        }
+      ],
+      "gaps": []
+    },
+    {
+      "chapter": 10,
+      "chapterSlug": "average-value",
+      "topic": "10.1",
+      "topicSlug": "average-concept",
+      "components": [
+        {
+          "name": "average_balance",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "data_chart",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        }
+      ],
+      "gaps": []
+    },
+    {
+      "chapter": 10,
+      "chapterSlug": "average-value",
+      "topic": "10.2",
+      "topicSlug": "average-total-count",
+      "components": [
+        {
+          "name": "average_balance",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "data_chart",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        }
+      ],
+      "gaps": []
+    },
+    {
+      "chapter": 11,
+      "chapterSlug": "angles",
+      "topic": "11.1",
+      "topicSlug": "angles-on-straight-line",
+      "components": [
+        {
+          "name": "angle_explorer",
+          "status": "implemented_with_limits",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "protractor",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "angle_relationships",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        }
+      ],
+      "gaps": []
+    },
+    {
+      "chapter": 11,
+      "chapterSlug": "angles",
+      "topic": "11.2",
+      "topicSlug": "vertical-angles",
+      "components": [
+        {
+          "name": "angle_explorer",
+          "status": "implemented_with_limits",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "protractor",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "angle_relationships",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        }
+      ],
+      "gaps": []
+    },
+    {
+      "chapter": 11,
+      "chapterSlug": "angles",
+      "topic": "11.3",
+      "topicSlug": "angles-around-point",
+      "components": [
+        {
+          "name": "angle_explorer",
+          "status": "implemented_with_limits",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "protractor",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "angle_relationships",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        }
+      ],
+      "gaps": []
+    },
+    {
+      "chapter": 11,
+      "chapterSlug": "angles",
+      "topic": "11.4",
+      "topicSlug": "find-unknown-angles",
+      "components": [
+        {
+          "name": "angle_explorer",
+          "status": "implemented_with_limits",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "protractor",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "angle_relationships",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        }
+      ],
+      "gaps": []
+    },
+    {
+      "chapter": 12,
+      "chapterSlug": "triangle-properties",
+      "topic": "12.1",
+      "topicSlug": "triangle-types",
+      "components": [
+        {
+          "name": "geometry_constructor",
+          "status": "implemented_with_limits",
+          "responseSpecTypes": ["geometry_construction"]
+        },
+        {
+          "name": "polygon_angles",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "protractor",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        }
+      ],
+      "gaps": []
+    },
+    {
+      "chapter": 12,
+      "chapterSlug": "triangle-properties",
+      "topic": "12.2",
+      "topicSlug": "construct-triangles",
+      "components": [
+        {
+          "name": "geometry_constructor",
+          "status": "implemented_with_limits",
+          "responseSpecTypes": ["geometry_construction"]
+        },
+        {
+          "name": "polygon_angles",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "protractor",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        }
+      ],
+      "gaps": []
+    },
+    {
+      "chapter": 12,
+      "chapterSlug": "triangle-properties",
+      "topic": "12.3",
+      "topicSlug": "triangle-angles",
+      "components": [
+        {
+          "name": "geometry_constructor",
+          "status": "implemented_with_limits",
+          "responseSpecTypes": ["geometry_construction"]
+        },
+        {
+          "name": "polygon_angles",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "protractor",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        }
+      ],
+      "gaps": []
+    },
+    {
+      "chapter": 13,
+      "chapterSlug": "quadrilaterals",
+      "topic": "13.1",
+      "topicSlug": "quadrilateral-properties",
+      "components": [
+        {
+          "name": "quadrilateral_explorer",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "geometry_constructor",
+          "status": "implemented_with_limits",
+          "responseSpecTypes": ["geometry_construction"]
+        },
+        {
+          "name": "polygon_angles",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        }
+      ],
+      "gaps": []
+    },
+    {
+      "chapter": 13,
+      "chapterSlug": "quadrilaterals",
+      "topic": "13.2",
+      "topicSlug": "construct-quadrilaterals",
+      "components": [
+        {
+          "name": "quadrilateral_explorer",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "geometry_constructor",
+          "status": "implemented_with_limits",
+          "responseSpecTypes": ["geometry_construction"]
+        },
+        {
+          "name": "polygon_angles",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        }
+      ],
+      "gaps": []
+    },
+    {
+      "chapter": 13,
+      "chapterSlug": "quadrilaterals",
+      "topic": "13.3",
+      "topicSlug": "find-quadrilateral-angles",
+      "components": [
+        {
+          "name": "quadrilateral_explorer",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        },
+        {
+          "name": "geometry_constructor",
+          "status": "implemented_with_limits",
+          "responseSpecTypes": ["geometry_construction"]
+        },
+        {
+          "name": "polygon_angles",
+          "status": "implemented",
+          "responseSpecTypes": [
+            "numeric",
+            "fraction",
+            "single_choice",
+            "multiple_choice",
+            "ordering"
+          ]
+        }
+      ],
+      "gaps": []
+    }
+  ]
+}

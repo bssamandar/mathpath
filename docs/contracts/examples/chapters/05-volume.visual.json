@@ -1,0 +1,154 @@
+{
+  "handoffVersion": 2,
+  "trackSlug": "school-maths",
+  "courseSlug": "grade-5",
+  "chapterSlug": "volume",
+  "assets": [
+    {
+      "externalRef": "g5-solid-volume-visual-001",
+      "topicSlug": "solid-volume",
+      "component": "cube_volume",
+      "placement": "topic_activity",
+      "mode": "answer",
+      "prompt": {
+        "uz-Latn": "Kuboid {l} × {w} × {h} birlik kubdan iborat. Hajmini toping.",
+        "ru": "Кубоид состоит из {l} × {w} × {h} единичных кубов. Найдите объём."
+      },
+      "config": {
+        "length": 4,
+        "width": 3,
+        "height": 2,
+        "unit": "cm"
+      },
+      "variables": {
+        "l": {
+          "int": [2, 6]
+        },
+        "w": {
+          "int": [2, 4]
+        },
+        "h": {
+          "int": [1, 4]
+        }
+      },
+      "bindings": [
+        {
+          "path": "/length",
+          "expr": "l"
+        },
+        {
+          "path": "/width",
+          "expr": "w"
+        },
+        {
+          "path": "/height",
+          "expr": "h"
+        }
+      ],
+      "responseSpec": {
+        "type": "numeric",
+        "expr": "l * w * h",
+        "unit": "cm3"
+      }
+    },
+    {
+      "externalRef": "g5-solid-volume-visual-002",
+      "topicSlug": "solid-volume",
+      "component": "cube_volume",
+      "placement": "question_visual",
+      "mode": "display",
+      "questionRef": "g5-solid-volume-q-001",
+      "prompt": {
+        "uz-Latn": "Kuboid",
+        "ru": "Кубоид"
+      },
+      "config": {
+        "length": 4,
+        "width": 3,
+        "height": 2,
+        "unit": "cm"
+      },
+      "bindings": [
+        {
+          "path": "/length",
+          "expr": "l"
+        },
+        {
+          "path": "/width",
+          "expr": "w"
+        },
+        {
+          "path": "/height",
+          "expr": "h"
+        }
+      ]
+    },
+    {
+      "externalRef": "g5-solid-volume-visual-003",
+      "topicSlug": "solid-volume",
+      "component": "liquid_volume",
+      "placement": "topic_activity",
+      "mode": "answer",
+      "prompt": {
+        "uz-Latn": "Idishda necha millilitr suv bor?",
+        "ru": "Сколько миллилитров воды в сосуде?"
+      },
+      "config": {
+        "shape": "beaker",
+        "capacity": 1000,
+        "filled": 600,
+        "unit": "ml",
+        "ticks": 10
+      },
+      "variables": {
+        "k": {
+          "int": [1, 9]
+        }
+      },
+      "bindings": [
+        {
+          "path": "/filled",
+          "expr": "k * 100"
+        }
+      ],
+      "responseSpec": {
+        "type": "numeric",
+        "expr": "k * 100",
+        "unit": "ml"
+      }
+    },
+    {
+      "externalRef": "g5-solid-volume-visual-004",
+      "topicSlug": "solid-volume",
+      "component": "unit_conversion",
+      "placement": "topic_activity",
+      "mode": "answer",
+      "prompt": {
+        "uz-Latn": "{v} litr necha millilitr?",
+        "ru": "Сколько миллилитров в {v} литрах?"
+      },
+      "config": {
+        "quantity": "volume",
+        "from": "l",
+        "to": "ml",
+        "value": 2
+      },
+      "variables": {
+        "v": {
+          "int": [1, 9]
+        }
+      },
+      "bindings": [
+        {
+          "path": "/value",
+          "expr": "v"
+        }
+      ],
+      "responseSpec": {
+        "type": "numeric",
+        "expr": "v * 1000",
+        "unit": "ml"
+      }
+    }
+  ]
+}
