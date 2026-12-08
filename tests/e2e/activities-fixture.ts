@@ -11,7 +11,7 @@
  * Publishing goes straight to the database: the review and publish screens are
  * covered by studio.visuals.spec.ts, and here only the learner side matters.
  */
-import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -27,7 +27,8 @@ import {
 } from './helpers';
 
 /** Where the setup project leaves the topic ids for the viewport projects. */
-export const ACTIVITIES_STATE = join(tmpdir(), 'mathpath-e2e-activities.json');
+// Kept next to the tests (git-ignored), not in a shared temp directory.
+export const ACTIVITIES_STATE = fileURLToPath(new URL('./.activities/state.json', import.meta.url));
 
 const samples = fileURLToPath(new URL('../../docs/contracts/examples/components', import.meta.url));
 const examples = fileURLToPath(new URL('../../docs/guides/examples', import.meta.url));
@@ -232,7 +233,8 @@ export async function prepareActivities(browser: Browser): Promise<Record<string
   await signUpParent(await context.newPage(), admin, 'activities-admin-2026', 'Admin');
   await context.close();
   await grantRole(admin, 'admin');
-  const files = writeFixture(join(tmpdir(), 'mathpath-e2e-fixture'));
+  // A fresh private directory (mode 0700) for the generated files.
+  const files = writeFixture(mkdtempSync(join(tmpdir(), 'mathpath-e2e-')));
   importContent(admin, [files.chapter, '--visual', files.visual]);
   return publishFixture();
 }
