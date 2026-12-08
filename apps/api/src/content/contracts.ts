@@ -105,13 +105,18 @@ const RESPONSE_TYPES = responseSpecSchema.options.map(
 const NOT_IMPLEMENTED: Partial<Record<ComponentName, string[]>> = {
   fraction_model: ['improper fractions and mixed numbers over several wholes'],
   percentage_grid: ['percentages above 100'],
-  geometry_3d: ['adding or removing cubes by the learner', 'drawing projections by the learner'],
+  geometry_3d: [
+    'adding or removing cubes by the learner',
+    'drawing projections by the learner',
+    'counting cubes from a front, top or side view (answer mode needs the isometric view)',
+  ],
   geometry_constructor: [
-    'construction from conditions (for example any triangle with three given sides); the learner copies a given shape, checked by its invariants and area',
+    'conditions other than base, height, apexOffset, footPosition, side and topBase (for example three given sides or an angle)',
   ],
   angle_explorer: ['reflex angles (over 180°)'],
   coordinate_plot: ['graphs of functions'],
-  unit_conversion: ['area and volume units (cm², cm³, dm³); capacity is ml and l only'],
+  unit_conversion: ['area units (cm², m²); volume is ml, cm3, l, dm3 and m3'],
+  data_chart: ['value labels on a pictogram'],
 };
 
 /** Where each component is tested (paths in the repository). */
@@ -144,7 +149,7 @@ function responseTypesOf(c: ComponentName): string[] {
 
 export function capabilities(): Json {
   return {
-    capabilitiesVersion: 4,
+    capabilitiesVersion: 5,
     formats: {
       chapterFile: { schemaVersion: [1], schema: 'chapter-v1.schema.json' },
       visualSidecar: {
@@ -174,6 +179,21 @@ export function capabilities(): Json {
       status: 'implemented',
       note: 'draft → in_review → approved → published; four-eyes unless adminSelfReview; interactive.requireReview',
       evidence: EVIDENCE.studio,
+    },
+    answerSecrecy: {
+      status: 'implemented',
+      note: 'in answer mode no learner payload holds the answer or a key: place_value sends the digits in their places (not the number), number_line the marker position, angle_explorer and protractor the ray direction, liquid_volume the level share; sorting, matching and construction keys are removed; grading uses the stored config on the server',
+      evidence: 'apps/api/test/answer-secrecy.e2e.test.ts',
+    },
+    numberFormat: {
+      status: 'implemented',
+      note: 'learners see thousands grouped from five digits (uz/ru 5 938 263 with a no-break space, en 5,938,263) and a decimal comma in uz/ru; typed answers accept 500 000 with a space, no-break or narrow no-break space, 22,5 and 22.5; wrong groups (50 0000) are refused',
+      evidence: 'packages/questions/src/answer.test.ts, apps/web/lib/number-format.test.ts',
+    },
+    reimport: {
+      status: 'implemented',
+      note: 'importing the same files again changes nothing (no draft rewritten, no audit entry); a topic whose stored question refs the file drops while adding new ones stops the import unless --allow-ref-changes',
+      evidence: 'apps/api/test/importer.e2e.test.ts',
     },
     masteryContribution: {
       status: 'decided_off',

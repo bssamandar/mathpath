@@ -54,6 +54,11 @@ On the staging database the same command works with `DATABASE_URL` set. The
 repository is public: never paste output that contains data from a real
 database into issues or CI logs. The report holds only slugs and counts.
 
+### Contract v4.1
+
+New optional fields and the few behaviour changes since v4 are listed in
+[../contracts/COMPATIBILITY.md](../contracts/COMPATIBILITY.md).
+
 ### Importing the same file again
 
 Re-importing a file is safe and, when nothing changed, a no-op: questions

@@ -53,6 +53,51 @@
       "expectedAnswer": {
         "value": 60
       }
+    },
+    {
+      "externalRef": "demo-data-chart-labels",
+      "topicSlug": "demo-topic",
+      "component": "data_chart",
+      "placement": "topic_activity",
+      "prompt": {
+        "uz-Latn": "Savol matni.",
+        "ru": "Текст задания."
+      },
+      "config": {
+        "chart": "bar",
+        "categories": [
+          {
+            "label": {
+              "uz-Latn": "Dushanba",
+              "ru": "Пн"
+            },
+            "value": 6100
+          },
+          {
+            "label": {
+              "uz-Latn": "Seshanba",
+              "ru": "Вт"
+            },
+            "value": 6500
+          },
+          {
+            "label": {
+              "uz-Latn": "Chorshanba",
+              "ru": "Ср"
+            },
+            "value": 8700
+          },
+          {
+            "label": {
+              "uz-Latn": "Payshanba",
+              "ru": "Чт"
+            },
+            "value": 4500
+          }
+        ],
+        "showValueLabels": true
+      },
+      "mode": "explore"
     }
   ]
 }

@@ -1,5 +1,5 @@
 {
-  "capabilitiesVersion": 4,
+  "capabilitiesVersion": 5,
   "formats": {
     "chapterFile": {
       "schemaVersion": [1],
@@ -79,6 +79,21 @@
     "status": "implemented",
     "note": "draft → in_review → approved → published; four-eyes unless adminSelfReview; interactive.requireReview",
     "evidence": "apps/api/test/studio-visuals.e2e.test.ts"
+  },
+  "answerSecrecy": {
+    "status": "implemented",
+    "note": "in answer mode no learner payload holds the answer or a key: place_value sends the digits in their places (not the number), number_line the marker position, angle_explorer and protractor the ray direction, liquid_volume the level share; sorting, matching and construction keys are removed; grading uses the stored config on the server",
+    "evidence": "apps/api/test/answer-secrecy.e2e.test.ts"
+  },
+  "numberFormat": {
+    "status": "implemented",
+    "note": "learners see thousands grouped from five digits (uz/ru 5 938 263 with a no-break space, en 5,938,263) and a decimal comma in uz/ru; typed answers accept 500 000 with a space, no-break or narrow no-break space, 22,5 and 22.5; wrong groups (50 0000) are refused",
+    "evidence": "packages/questions/src/answer.test.ts, apps/web/lib/number-format.test.ts"
+  },
+  "reimport": {
+    "status": "implemented",
+    "note": "importing the same files again changes nothing (no draft rewritten, no audit entry); a topic whose stored question refs the file drops while adding new ones stops the import unless --allow-ref-changes",
+    "evidence": "apps/api/test/importer.e2e.test.ts"
   },
   "masteryContribution": {
     "status": "decided_off",
@@ -287,14 +302,15 @@
       "name": "geometry_3d",
       "handoffVersions": [1, 2],
       "status": "implemented_with_limits",
-      "modes": ["display", "explore"],
+      "modes": ["display", "explore", "answer"],
       "placements": ["topic_activity", "question_visual", "video_visual"],
       "bindablePaths": [],
       "responseSpecTypes": ["numeric", "fraction", "single_choice", "multiple_choice", "ordering"],
-      "v1ExpectedAnswer": false,
+      "v1ExpectedAnswer": true,
       "notImplemented": [
         "adding or removing cubes by the learner",
-        "drawing projections by the learner"
+        "drawing projections by the learner",
+        "counting cubes from a front, top or side view (answer mode needs the isometric view)"
       ],
       "evidence": {
         "schemaAndMeaning": "apps/api/src/content/visual/visual.test.ts",
@@ -427,7 +443,7 @@
       "responseSpecTypes": ["geometry_construction"],
       "v1ExpectedAnswer": false,
       "notImplemented": [
-        "construction from conditions (for example any triangle with three given sides); the learner copies a given shape, checked by its invariants and area"
+        "conditions other than base, height, apexOffset, footPosition, side and topBase (for example three given sides or an angle)"
       ],
       "evidence": {
         "schemaAndMeaning": "apps/api/src/content/visual/visual.test.ts",
@@ -458,7 +474,7 @@
     {
       "name": "data_chart",
       "handoffVersions": [2],
-      "status": "implemented",
+      "status": "implemented_with_limits",
       "modes": ["display", "explore", "answer"],
       "placements": ["topic_activity", "question_visual", "video_visual"],
       "bindablePaths": [
@@ -477,7 +493,7 @@
       ],
       "responseSpecTypes": ["numeric", "fraction", "single_choice", "multiple_choice", "ordering"],
       "v1ExpectedAnswer": false,
-      "notImplemented": [],
+      "notImplemented": ["value labels on a pictogram"],
       "evidence": {
         "schemaAndMeaning": "apps/api/src/content/visual/extra-components.test.ts",
         "serverGrading": "apps/api/test/activities.e2e.test.ts",
@@ -579,7 +595,7 @@
       "bindablePaths": ["/value"],
       "responseSpecTypes": ["numeric", "fraction", "single_choice", "multiple_choice", "ordering"],
       "v1ExpectedAnswer": false,
-      "notImplemented": ["area and volume units (cm², cm³, dm³); capacity is ml and l only"],
+      "notImplemented": ["area units (cm², m²); volume is ml, cm3, l, dm3 and m3"],
       "evidence": {
         "schemaAndMeaning": "apps/api/src/content/visual/extra-components.test.ts",
         "serverGrading": "apps/api/test/activities.e2e.test.ts",

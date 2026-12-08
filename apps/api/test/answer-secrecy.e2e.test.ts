@@ -168,7 +168,7 @@ describe('answer secrecy for learners (F-18)', () => {
       }
       expect(found.filter((f) => !INHERENT.has(f))).toEqual([]);
       const byComponent = (c: string) => items.filter((i) => i.component === c);
-      for (const pv of byComponent('place_value')) {
+      for (const pv of byComponent('place_value').filter((i) => i.mode === 'answer')) {
         const config = pv.config as Record<string, unknown>;
         expect(config).not.toHaveProperty('number');
         expect(Array.isArray(config.places)).toBe(true);

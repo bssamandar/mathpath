@@ -13,9 +13,12 @@ importer checks on every file in `examples/`.
 | `mathpath-capabilities.json`      | Every component: status, modes, bindable paths, response types, known limits, test evidence           |
 | `grade-5-manifest.json`           | 13 chapters, 65 topics (from `source/grade-5-topic-manifest.json`, checked)                           |
 | `coverage-matrix.json`            | Components per topic, with gaps                                                                       |
-| `content-generation-prompt-v4.md` | The prompt for the content AI                                                                         |
+| `content-generation-prompt-v4.md` | The prompt for the content AI (v4.1: additive fields, section 4.9)                                    |
 | `examples/components/`            | One sample per component (checked with `_components-demo.json`)                                       |
 | `examples/chapters/`              | Chapters 1, 4, 5 and 11 with their sidecars (format 2 syntax)                                         |
 
 A schema checks shape only. Meaning (answers recomputed from the picture, 20 generated draws, links to topics and
 questions) is checked by `import-content --check`.
+
+Version 4.1 (2026-12-08) is backward compatible with v4: every v4 file is still accepted. New optional fields and the
+one behaviour change are listed in [COMPATIBILITY.md](COMPATIBILITY.md).

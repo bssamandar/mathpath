@@ -110,6 +110,13 @@
                   },
                   "showExpanded": {
                     "type": "boolean"
+                  },
+                  "view": {
+                    "type": "string",
+                    "enum": ["table", "expanded"]
+                  },
+                  "showClasses": {
+                    "type": "boolean"
                   }
                 },
                 "required": ["number", "showExpanded"],
@@ -1228,6 +1235,12 @@
                     "type": "boolean"
                   },
                   "showAltitude": {
+                    "type": "boolean"
+                  },
+                  "showBaseLabel": {
+                    "type": "boolean"
+                  },
+                  "showHeightLabel": {
                     "type": "boolean"
                   },
                   "unit": {
@@ -2381,6 +2394,51 @@
                     "type": "number",
                     "exclusiveMinimum": 0,
                     "maximum": 1000000
+                  },
+                  "match": {
+                    "type": "string",
+                    "enum": ["congruent", "conditions"]
+                  },
+                  "allowRotation": {
+                    "type": "boolean"
+                  },
+                  "allowReflection": {
+                    "type": "boolean"
+                  },
+                  "conditions": {
+                    "type": "object",
+                    "properties": {
+                      "base": {
+                        "type": "number",
+                        "exclusiveMinimum": 0,
+                        "maximum": 1000000
+                      },
+                      "height": {
+                        "type": "number",
+                        "exclusiveMinimum": 0,
+                        "maximum": 1000000
+                      },
+                      "apexOffset": {
+                        "type": "number",
+                        "minimum": -1000000,
+                        "maximum": 1000000
+                      },
+                      "footPosition": {
+                        "type": "string",
+                        "enum": ["inside", "outside", "vertex"]
+                      },
+                      "side": {
+                        "type": "number",
+                        "exclusiveMinimum": 0,
+                        "maximum": 1000000
+                      },
+                      "topBase": {
+                        "type": "number",
+                        "exclusiveMinimum": 0,
+                        "maximum": 1000000
+                      }
+                    },
+                    "additionalProperties": false
                   }
                 },
                 "required": ["shape", "points", "tolerance"],
@@ -2668,6 +2726,9 @@
                     "type": "number",
                     "exclusiveMinimum": 0,
                     "maximum": 1000000
+                  },
+                  "showValueLabels": {
+                    "type": "boolean"
                   },
                   "ask": {
                     "type": "object",

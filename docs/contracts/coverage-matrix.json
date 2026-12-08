@@ -32,7 +32,7 @@
         },
         {
           "name": "data_chart",
-          "status": "implemented",
+          "status": "implemented_with_limits",
           "responseSpecTypes": [
             "numeric",
             "fraction",
@@ -74,7 +74,7 @@
         },
         {
           "name": "data_chart",
-          "status": "implemented",
+          "status": "implemented_with_limits",
           "responseSpecTypes": [
             "numeric",
             "fraction",
@@ -2770,7 +2770,7 @@
         },
         {
           "name": "data_chart",
-          "status": "implemented",
+          "status": "implemented_with_limits",
           "responseSpecTypes": [
             "numeric",
             "fraction",
@@ -2801,7 +2801,7 @@
         },
         {
           "name": "data_chart",
-          "status": "implemented",
+          "status": "implemented_with_limits",
           "responseSpecTypes": [
             "numeric",
             "fraction",
