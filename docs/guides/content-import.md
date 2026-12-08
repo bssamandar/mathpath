@@ -191,6 +191,56 @@ Example: [examples/generated-triangle.visual.json](examples/generated-triangle.v
   `instanceId` and are graded by regenerating the answer from the stored seed.
   "Another task" draws a new instance (counted against `interactive.maxTriesPerDay`).
 
+### More ways to answer (`responseSpec`)
+
+`responseSpec` is a typed object. All types work for the 26 components unless noted.
+
+| `type`                  | Needs                                                    | Learner does               | Graded                            |
+| ----------------------- | -------------------------------------------------------- | -------------------------- | --------------------------------- |
+| `numeric`, `fraction`   | `variables`; `expr`                                      | types a number or fraction | from the drawn numbers            |
+| `single_choice`         | `options` [{id, text, `correct` or `correctWhen`}] (2-6) | picks one                  | exactly one option right per draw |
+| `multiple_choice`       | `options` (2-8)                                          | ticks several              | the right set exactly             |
+| `ordering`              | `items` [{id, text}] in the right order (2-8)            | orders them                | same order                        |
+| `matching`              | component `matching_pairs` (mode `explore`)              | pairs texts                | from its config                   |
+| `drag_drop`             | component `drag_drop` (mode `explore`)                   | sorts items                | from its config                   |
+| `geometry_construction` | component `geometry_constructor` (mode `explore`)        | builds a figure            | shape rules and area              |
+
+- Choice, several choices and ordering are hosted by a picture component with
+  mode `"answer"` (any component except the three keyed ones). Options are
+  shuffled per learner; the key stays on the server. `correctWhen` is a yes/no
+  expression of the drawn numbers (`a < 90`); it needs `variables`. Without
+  `variables`, give each option `correct: true|false`. Codes: `CHOICE_INVALID`,
+  `RESPONSE_SPEC_HOST`, `RESPONSE_SPEC_COMPONENT`.
+- Text may contain `{expr}` placeholders (for example `{a * 2}`) filled from the
+  drawn numbers, in the prompt, options, items and in matching or sorting texts.
+- `matching`, `drag_drop` and `geometry_construction` may also have `variables`;
+  a figure follows numbers with `bindings` (`/points/i/0`, `/points/i/1`, `/tolerance`).
+
+### Sliders: parametric explore
+
+A `topic_activity` with mode `explore` may have `explore` instead of `variables`:
+
+```json
+"explore": {
+  "parameters": [
+    { "name": "b", "label": { "uz-Latn": "Asos", "ru": "Основание" },
+      "min": 3, "max": 12, "step": 1, "initial": 6, "unit": "cm" }
+  ],
+  "readouts": [
+    { "label": { "uz-Latn": "Yuza", "ru": "Площадь" }, "expr": "b * 6 / 2", "unit": "cm2", "decimals": 1 }
+  ]
+},
+"bindings": [ { "path": "/base", "expr": "b" } ]
+```
+
+The learner moves a slider; the server rebuilds the picture through the same
+`bindings` and returns the read-outs (`POST /activities/{id}/explore`), so there
+is one source of numbers and one evaluator. The import tries the corners, the
+middle and the start of every slider: a position that cannot be drawn is
+`EXPLORE_POSITION_INVALID`. Other codes: `EXPLORE_NEEDS_BINDINGS`,
+`EXPLORE_MODE`, `EXPLORE_WITH_GENERATOR`, `EXPLORE_ONLY_ACTIVITY`. A slider has
+at most 200 positions; `step` must divide `max - min`.
+
 Not checked: whether the picture shows the quantity the question asks about
 (for example the shaded part is the answer). The check proves the picture is
 valid for every sampled question, not that it is the right picture.

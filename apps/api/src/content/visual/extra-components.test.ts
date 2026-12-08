@@ -317,4 +317,87 @@ describe('the seven handoff 2 components', () => {
     expect(codes('liquid_volume', v(520))).toContain('OVERFILLED');
     expect(codes('liquid_volume', v(333))).toContain('LEVEL_OFF_TICK');
   });
+
+  it('bind deep places (chart values, plotted points, table cells) and cross-check the answer', () => {
+    const gen = (component: string, config: object, extra: object) => ({
+      handoffVersion: 2,
+      trackSlug: 'school-maths',
+      courseSlug: 'grade-5',
+      chapterSlug: 'demo',
+      assets: [
+        {
+          externalRef: 'deep-one',
+          topicSlug: 'demo-topic',
+          placement: 'topic_activity',
+          prompt: bi('Savol {v}'),
+          mode: 'answer',
+          component,
+          config,
+          variables: { v: { int: [2, 9] } },
+          ...extra,
+        },
+      ],
+    });
+    const run = (doc: object) =>
+      checkSidecar(doc, 'x.visual.json', null)
+        .issues.filter((i) => i.severity === 'error')
+        .map((i) => i.code + (process.env.DBG ? ' ' + i.message : ''));
+    const chart = (spec: string) =>
+      gen(
+        'data_chart',
+        {
+          chart: 'bar',
+          categories: [
+            { label: bi('a'), value: 5 },
+            { label: bi('b'), value: 10 },
+          ],
+          ask: { type: 'total' },
+        },
+        {
+          bindings: [{ path: '/categories/0/value', expr: 'v' }],
+          responseSpec: { type: 'numeric', expr: spec },
+        },
+      );
+    expect(run(chart('v + 10'))).toEqual([]);
+    expect(run(chart('v + 11'))).toContain('BINDING_ANSWER_MISMATCH');
+    const plot = (expr: string) =>
+      gen(
+        'coordinate_plot',
+        {
+          xMin: 0,
+          xMax: 10,
+          yMin: 0,
+          yMax: 10,
+          showGrid: true,
+          connect: false,
+          points: [
+            { label: 'A', x: 1, y: 1 },
+            { label: 'B', x: 5, y: 1 },
+          ],
+          ask: { type: 'distance_x', point: 0, other: 1 },
+        },
+        {
+          bindings: [{ path: '/points/1/x', expr: 'v + 1' }],
+          responseSpec: { type: 'numeric', expr },
+        },
+      );
+    expect(run(plot('v'))).toEqual([]);
+    expect(run(plot('v + 1'))).toContain('BINDING_ANSWER_MISMATCH');
+    const table = gen(
+      'rate_table',
+      {
+        quantityLabel: { 'uz-Latn': 'kg', ru: 'кг' },
+        totalLabel: { 'uz-Latn': 'so‘m', ru: 'сум' },
+        rows: [
+          { quantity: 2, total: 20 },
+          { quantity: 5, total: null },
+        ],
+      },
+      {
+        bindings: [{ path: '/rows/0/total', expr: '2 * v' }],
+        responseSpec: { type: 'numeric', expr: '5 * v' },
+      },
+    );
+    expect(run(table)).toEqual([]);
+  });
 });

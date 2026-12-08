@@ -19,6 +19,8 @@ import * as m2026120802 from './migrations/2026120802_visual_assets';
 import * as m2026120803 from './migrations/2026120803_activity_attempts';
 import * as m2026120804 from './migrations/2026120804_visual_bindings';
 import * as m2026120805 from './migrations/2026120805_parametric_activities';
+import * as m2026120806 from './migrations/2026120806_response_spec_types';
+import * as m2026120807 from './migrations/2026120807_parametric_explore';
 
 /**
  * The ordered list of migrations. Names sort chronologically; each module
@@ -48,6 +50,8 @@ export const migrations: Record<string, Migration> = {
   '2026120803_activity_attempts': m2026120803,
   '2026120804_visual_bindings': m2026120804,
   '2026120805_parametric_activities': m2026120805,
+  '2026120806_response_spec_types': m2026120806,
+  '2026120807_parametric_explore': m2026120807,
 };
 
 function migratorFor(db: Kysely<unknown>, list: Record<string, Migration>): Migrator {

@@ -33,11 +33,20 @@ import { type Binding, BindingError, materialize } from '../content/visual/bindi
 import {
   drawInstance,
   generatorBody,
+  ExploreError,
+  exploreAt,
+  type Explore,
+  type ExploreResult,
+  exploreSchema,
   generatorSchema,
+  isChoiceSpec,
   markAnswer,
   renderPrompt,
   responseSpecSchema,
+  unitOf,
+  type ResponseSpec,
 } from '../content/visual/generated';
+import { choiceView, gradeChoice } from './choices';
 import type { ComponentName } from '../content/visual/handoff-v1';
 import type { StudioActor } from '../content/studio.service';
 
@@ -78,7 +87,17 @@ export interface LearnerActivity {
   component: string;
   mode: 'explore' | 'answer';
   /** What the learner does: type a number, sort, match, construct, or just look. */
-  kind: 'number' | 'drag_drop' | 'matching' | 'construct' | 'explore';
+  kind:
+    | 'number'
+    | 'drag_drop'
+    | 'matching'
+    | 'construct'
+    | 'explore'
+    | 'choice'
+    | 'multi'
+    | 'order';
+  /** Choice, multiple-choice and ordering: ids and text in this learner's order, no key. */
+  options?: { id: string; text: string }[];
   supported: boolean;
   prompt: string;
   /** What the drawing needs. Never holds the expected answer. */
@@ -88,6 +107,19 @@ export interface LearnerActivity {
   done: boolean;
   /** The issued instance of a generated exercise; send it back with the answer. */
   instanceId: string | null;
+  /** A parametric explore exercise: sliders, and read-outs at the starting position. */
+  explore?: {
+    parameters: {
+      name: string;
+      label: string;
+      min: number;
+      max: number;
+      step: number;
+      value: number;
+      unit?: string;
+    }[];
+    readouts: { label: string; value: string; unit?: string }[];
+  };
 }
 
 export interface Grade {
@@ -120,11 +152,69 @@ export function gradeAnswer(
   return { correct: parsed.equals(want) };
 }
 
-function kindOf(component: string, mode: string): LearnerActivity['kind'] {
+function kindOf(
+  component: string,
+  mode: string,
+  spec: ResponseSpec | null,
+): LearnerActivity['kind'] {
+  if (spec?.type === 'single_choice') return 'choice';
+  if (spec?.type === 'multiple_choice') return 'multi';
+  if (spec?.type === 'ordering') return 'order';
   if (component === 'drag_drop') return 'drag_drop';
   if (component === 'matching_pairs') return 'matching';
   if (component === 'geometry_constructor') return 'construct';
   return mode === 'answer' ? 'number' : 'explore';
+}
+
+/** Fills `{expr}` placeholders in the texts of a sorting or matching config. */
+export function renderConfigText(
+  component: string,
+  config: Record<string, unknown>,
+  params: Record<string, string>,
+): Record<string, unknown> {
+  const text = (t: Record<string, string>) => renderPrompt(t, params);
+  if (component === 'drag_drop') {
+    const c = config as unknown as {
+      items: { id: string; text: Record<string, string> }[];
+      targets: { id: string; text: Record<string, string>; itemIds: string[] }[];
+    };
+    return {
+      items: c.items.map((i) => ({ ...i, text: text(i.text) })),
+      targets: c.targets.map((x) => ({ ...x, text: text(x.text) })),
+    };
+  }
+  if (component === 'matching_pairs') {
+    const c = config as unknown as {
+      pairs: { left: Record<string, string>; right: Record<string, string> }[];
+    };
+    return { pairs: c.pairs.map((p) => ({ left: text(p.left), right: text(p.right) })) };
+  }
+  return config;
+}
+
+function exploreView(
+  e: Explore,
+  values: Record<string, number>,
+  at: ExploreResult,
+  locale: string,
+  fallback: string,
+): NonNullable<LearnerActivity['explore']> {
+  return {
+    parameters: e.parameters.map((p) => ({
+      name: p.name,
+      label: pickText(p.label, locale, fallback),
+      min: p.min,
+      max: p.max,
+      step: p.step,
+      value: values[p.name]!,
+      ...(p.unit ? { unit: p.unit } : {}),
+    })),
+    readouts: at.readouts.map((x) => ({
+      label: pickText(x.label, locale, fallback),
+      value: x.value,
+      ...(x.unit ? { unit: x.unit } : {}),
+    })),
+  };
 }
 
 const notFound = () =>
@@ -139,6 +229,18 @@ export class ActivitiesService {
     private readonly rules: AppConfig['content'],
     private readonly learning: LearningService,
   ) {}
+
+  /** The stored config as one instance shows it: bindings applied, `{expr}` text filled. */
+  private instanceConfig(
+    r: { component: string; mode: string; config: Record<string, unknown>; bindings: unknown },
+    params: Record<string, string>,
+  ): Record<string, unknown> {
+    const bindings = (r.bindings ?? []) as Binding[];
+    const config = bindings.length
+      ? materialize(r.component as ComponentName, r.config, bindings, params, r.mode === 'answer')
+      : r.config;
+    return renderConfigText(r.component, config, params);
+  }
 
   get enabled(): boolean {
     return this.rules.interactive.enabled;
@@ -170,6 +272,7 @@ export class ActivitiesService {
         'r.bindings',
         'r.generator',
         'r.response_spec',
+        'r.explore',
       ])
       .where('a.topic_id', '=', topicId)
       .where('r.status', '=', 'published')
@@ -260,32 +363,72 @@ export class ActivitiesService {
       expected_answer: Record<string, unknown> | null;
       bindings: unknown;
       response_spec: Record<string, unknown> | null;
+      explore: Record<string, unknown> | null;
     },
     userId: string,
     locale: string,
-    instance: { id: string; params: Record<string, string> } | null,
+    instance: { id: string; seed: string; params: Record<string, string> } | null,
     done: boolean,
   ): LearnerActivity {
     let config = r.config;
     let prompt = pickText(r.prompt as LocalisedText, locale, this.rules.defaultLocale);
     let unit = typeof r.expected_answer?.unit === 'string' ? r.expected_answer.unit : null;
     let ok = supported(r.component);
+    const spec = r.response_spec ? responseSpecSchema.parse(r.response_spec) : null;
+    let options: { id: string; text: string }[] | undefined;
     if (instance) {
       prompt = pickText(
         renderPrompt(r.prompt as Record<string, string>, instance.params),
         locale,
         this.rules.defaultLocale,
       );
-      const spec = r.response_spec ? responseSpecSchema.parse(r.response_spec) : null;
-      unit = spec?.unit ?? null;
+      unit = unitOf(spec) ?? null;
       try {
         const bindings = (r.bindings ?? []) as Binding[];
         if (bindings.length) {
-          config = materialize(r.component as ComponentName, r.config, bindings, instance.params);
+          config = materialize(
+            r.component as ComponentName,
+            r.config,
+            bindings,
+            instance.params,
+            r.mode === 'answer',
+          );
         }
+        config = renderConfigText(r.component, config, instance.params);
       } catch (error) {
         // Never draw a picture that disagrees with the numbers: this exercise is not offered.
         if (!(error instanceof BindingError)) throw error;
+        ok = false;
+      }
+    }
+    let explore: LearnerActivity['explore'];
+    if (r.explore) {
+      try {
+        const e = exploreSchema.parse(r.explore);
+        const start = Object.fromEntries(e.parameters.map((p) => [p.name, p.initial]));
+        const at = exploreAt(
+          r.component as ComponentName,
+          r.config,
+          (r.bindings ?? []) as Binding[],
+          e,
+          start,
+        );
+        config = at.config;
+        explore = exploreView(e, start, at, locale, this.rules.defaultLocale);
+      } catch {
+        ok = false;
+      }
+    }
+    if (spec && isChoiceSpec(spec)) {
+      try {
+        options = choiceView(
+          spec as never,
+          instance?.params ?? {},
+          instance?.seed ?? `${userId}:${r.id}`,
+          locale,
+          this.rules.defaultLocale,
+        );
+      } catch {
         ok = false;
       }
     }
@@ -294,12 +437,20 @@ export class ActivitiesService {
       ref: r.external_ref,
       component: r.component,
       mode: r.mode === 'answer' || isKeyed(r.component) ? 'answer' : 'explore',
-      kind: kindOf(r.component, r.mode),
+      kind: kindOf(r.component, r.mode, spec),
+      ...(options ? { options } : {}),
+      ...(explore ? { explore } : {}),
       supported: ok,
       prompt,
       // A sorting, matching or construction config holds its own key: strip it.
       config: isKeyed(r.component)
-        ? learnerView(r.component, config, `${userId}:${r.id}`, locale, this.rules.defaultLocale)
+        ? learnerView(
+            r.component,
+            config,
+            instance?.seed ?? `${userId}:${r.id}`,
+            locale,
+            this.rules.defaultLocale,
+          )
         : config,
       unit,
       done,
@@ -325,6 +476,7 @@ export class ActivitiesService {
         'r.bindings',
         'r.generator',
         'r.response_spec',
+        'r.explore',
         't.id as topic_id',
         't.is_free',
       ])
@@ -363,6 +515,57 @@ export class ActivitiesService {
     return this.view(r, userId, locale, instance, Boolean(solved));
   }
 
+  /** POST /activities/{revisionId}/explore: moves the sliders; nothing is stored. */
+  async explore(
+    userId: string,
+    revisionId: string,
+    values: Record<string, number>,
+    locale: string,
+  ): Promise<{
+    config: Record<string, unknown>;
+    explore: NonNullable<LearnerActivity['explore']>;
+  }> {
+    if (!this.enabled) throw notFound();
+    const r = await this.db
+      .selectFrom('visual_asset_revisions as r')
+      .innerJoin('visual_assets as a', 'a.id', 'r.asset_id')
+      .innerJoin('topics as t', 't.id', 'a.topic_id')
+      .select([
+        'r.component',
+        'r.config',
+        'r.bindings',
+        'r.explore',
+        't.id as topic_id',
+        't.is_free',
+      ])
+      .where('r.id', '=', revisionId)
+      .where('r.status', '=', 'published')
+      .where('r.placement', '=', 'topic_activity')
+      .executeTakeFirst();
+    if (!r || !r.explore || !supported(r.component)) throw notFound();
+    if (!r.is_free && !(await this.entitlements.hasAccess(userId, r.topic_id))) {
+      throw new ProblemException(402, 'PAYMENT_REQUIRED', 'This topic is part of a paid plan.');
+    }
+    const e = exploreSchema.parse(r.explore);
+    try {
+      const at = exploreAt(
+        r.component as ComponentName,
+        r.config,
+        (r.bindings ?? []) as Binding[],
+        e,
+        values,
+      );
+      return {
+        config: at.config,
+        explore: exploreView(e, values, at, locale, this.rules.defaultLocale),
+      };
+    } catch (error) {
+      if (error instanceof ExploreError || error instanceof BindingError)
+        throw new ProblemException(400, 'EXPLORE_VALUE_INVALID', error.message);
+      throw error;
+    }
+  }
+
   /** POST /activities/{revisionId}/attempts */
   async attempt(userId: string, revisionId: string, given: LearnerAnswer): Promise<Grade> {
     if (!this.enabled) throw notFound();
@@ -376,6 +579,7 @@ export class ActivitiesService {
         'r.component',
         'r.config',
         'r.expected_answer',
+        'r.bindings',
         'r.generator',
         'r.response_spec',
         't.id as topic_id',
@@ -433,7 +637,30 @@ export class ActivitiesService {
       }
       let result: { correct: boolean | null; reason?: Grade['reason'] } = { correct: null };
       const seed = `${userId}:${revisionId}`;
-      if (rev.generator && instance) {
+      const attemptSpec = rev.response_spec ? responseSpecSchema.parse(rev.response_spec) : null;
+      if (attemptSpec && isChoiceSpec(attemptSpec)) {
+        let params: Record<string, string> = {};
+        if (instance) {
+          params = drawInstance(
+            generatorBody(generatorSchema.parse(rev.generator), attemptSpec),
+            instance.seed,
+          ).params;
+        }
+        const verdict = gradeChoice(attemptSpec as never, params, given);
+        result = verdict === null ? { correct: false, reason: 'format' } : { correct: verdict };
+      } else if (rev.generator && instance && isKeyed(rev.component)) {
+        const { params } = drawInstance(
+          generatorBody(generatorSchema.parse(rev.generator), attemptSpec),
+          instance.seed,
+        );
+        const config = this.instanceConfig(rev, params);
+        result =
+          rev.component === 'drag_drop'
+            ? { correct: gradeDragDrop(config, given) }
+            : rev.component === 'matching_pairs'
+              ? { correct: gradeMatching(config, instance.seed, given) }
+              : { correct: gradeConstruction(config, given) };
+      } else if (rev.generator && instance) {
         if (rev.mode === 'answer') {
           const spec = responseSpecSchema.parse(rev.response_spec);
           const { answerKey } = drawInstance(
@@ -441,7 +668,7 @@ export class ActivitiesService {
             instance.seed,
           );
           if (given.value === undefined) result = { correct: false, reason: 'format' };
-          else if (spec.unit !== undefined && given.unit !== spec.unit)
+          else if (unitOf(spec) !== undefined && given.unit !== unitOf(spec))
             result = { correct: false, reason: 'unit' };
           else {
             const mark = markAnswer(answerKey, given.value);

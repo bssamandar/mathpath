@@ -212,3 +212,64 @@ describe('question pictures', () => {
     expect(html).not.toContain('role="checkbox"');
   });
 });
+
+describe('choice, ordering and explore exercises', () => {
+  const base: Activity = {
+    revisionId: 'r1',
+    ref: 'x-one',
+    component: 'angle_explorer',
+    mode: 'answer',
+    kind: 'choice',
+    supported: true,
+    prompt: 'Savol',
+    config: { angle: 40, showMeasure: true },
+    unit: null,
+    done: false,
+  };
+  const options = [
+    { id: 'acute', text: 'o‘tkir' },
+    { id: 'obtuse', text: 'o‘tmas' },
+  ];
+  it('draws radio buttons for one choice, check boxes for several, buttons for ordering', () => {
+    for (const locale of ['uz-Latn', 'ru'] as const) {
+      const one = render({ ...base, options }, locale);
+      expect(one).toContain('type="radio"');
+      expect(one).toContain('o‘tkir');
+      const many = render({ ...base, kind: 'multi', options }, locale);
+      expect(many).toContain('type="checkbox"');
+      const order = render({ ...base, kind: 'order', options }, locale);
+      expect(order).toContain('<ol');
+      expect(order).toMatch(/aria-label="[^"]*o‘tkir/);
+      for (const html of [one, many, order]) expect(html).not.toMatch(/activity\.|undefined|NaN/);
+    }
+  });
+  it('draws sliders with read-outs for an explore exercise', () => {
+    const html = render(
+      {
+        ...base,
+        kind: 'explore',
+        mode: 'explore',
+        component: 'triangle_area',
+        config: {
+          base: 6,
+          height: 4,
+          apexOffset: 2,
+          showGrid: false,
+          showAltitude: true,
+          unit: 'cm',
+        },
+        explore: {
+          parameters: [
+            { name: 'b', label: 'Asos', min: 3, max: 12, step: 1, value: 6, unit: 'cm' },
+          ],
+          readouts: [{ label: 'Yuza', value: '12', unit: 'cm2' }],
+        },
+      },
+      'uz-Latn',
+    );
+    expect(html).toContain('type="range"');
+    expect(html).toContain('min="3"');
+    expect(html).toContain('Yuza');
+    expect(html).toContain('cm²');
+  });
+});

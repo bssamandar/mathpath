@@ -701,6 +701,12 @@ export interface VisualAssetRevisionsTable {
     Record<string, unknown> | string | null | undefined,
     Record<string, unknown> | string | null
   >;
+  /** Handoff 2: sliders and read-outs of a parametric explore exercise. */
+  explore: ColumnType<
+    Record<string, unknown> | null,
+    Record<string, unknown> | string | null | undefined,
+    Record<string, unknown> | string | null
+  >;
   notes: string | null;
   content_hash: string;
   author_id: string;

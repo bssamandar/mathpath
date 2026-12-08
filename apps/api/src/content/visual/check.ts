@@ -7,6 +7,7 @@ import { z } from 'zod';
 import { contentHash } from '../documents';
 import type { ChapterFile } from '../importer';
 import { templateBody } from '@mathpath/questions';
+import { choiceProblems } from '../../activities/choices';
 import {
   asset,
   type ComponentName,
@@ -17,13 +18,20 @@ import {
 } from './handoff-v1';
 import { type Binding, bindingList, bindingProblems, checkInstances } from './bindings';
 import {
+  checkExplore,
   checkGenerated,
+  type Explore,
+  exploreSchema,
+  isChoiceSpec,
+  KEYED_SPEC,
   type Generator,
   generatorSchema,
   type ResponseSpec,
   responseSpecSchema,
 } from './generated';
 import { expectedFor, semanticProblems } from './semantics';
+
+const KEYED_COMPONENTS = new Set<string>(['drag_drop', 'matching_pairs', 'geometry_constructor']);
 
 export interface Issue {
   severity: 'error' | 'warning';
@@ -45,6 +53,8 @@ export interface CanonicalVisual {
   generator: Generator | null;
   /** Handoff 2: the expression an answer exercise is graded against. */
   responseSpec: ResponseSpec | null;
+  /** Handoff 2: sliders and read-outs of a parametric explore exercise. */
+  explore: Explore | null;
   externalRef: string;
   topicSlug: string;
   component: string;
@@ -88,6 +98,7 @@ export function canonical(
   bindings: Binding[] | null = null,
   generator: Generator | null = null,
   responseSpec: ResponseSpec | null = null,
+  explore: Explore | null = null,
 ): CanonicalVisual {
   const body = {
     handoffVersion: version,
@@ -113,8 +124,9 @@ export function canonical(
           bindings,
           ...(generator ? { generator } : {}),
           ...(responseSpec ? { responseSpec } : {}),
+          ...(explore ? { explore } : {}),
         };
-  return { ...body, bindings, generator, responseSpec, hash: contentHash(hashed) };
+  return { ...body, bindings, generator, responseSpec, explore, hash: contentHash(hashed) };
 }
 
 export function checkSidecar(
@@ -235,6 +247,7 @@ export function checkSidecar(
     let bindings: Binding[] | null = null;
     let generator: Generator | null = null;
     let responseSpec: ResponseSpec | null = null;
+    let explore: Explore | null = null;
     let parametricAnswer = false;
     let bothSources = false;
     let forAsset: unknown = rawAsset;
@@ -257,6 +270,7 @@ export function checkSidecar(
         variables: rawVariables,
         constraints: rawConstraints,
         responseSpec: rawSpec,
+        explore: rawExplore,
         ...rest
       } = rawAsset as Record<string, unknown>;
       forAsset = rest;
@@ -278,12 +292,17 @@ export function checkSidecar(
         if (r.success) responseSpec = r.data;
         else for (const i of r.error.issues) fail('responseSpec', i.path, i);
       }
+      if (rawExplore !== undefined) {
+        const e = exploreSchema.safeParse(rawExplore);
+        if (e.success) explore = e.data;
+        else for (const i of e.error.issues) fail('explore', i.path, i);
+      }
       // A generated answer exercise has no stored expectedAnswer: parse it as the exercise
       // it is, then give it back its mode. The answer comes from responseSpec.
       if ((generator || responseSpec) && rawMode === 'answer') {
         const { expectedAnswer: fixed, ...withoutKey } = rest;
         forAsset = { ...withoutKey, mode: 'explore' };
-        parametricAnswer = responseSpec !== null;
+        parametricAnswer = responseSpec !== null && !(responseSpec.type in KEYED_SPEC);
         bothSources = responseSpec !== null && fixed !== undefined;
       }
     }
@@ -322,24 +341,62 @@ export function checkSidecar(
         'GENERATOR_NOT_ALLOWED',
         'variables and constraints belong to a topic_activity',
       );
-    if (bindings && a.placement === 'topic_activity' && !generator)
+    if (explore) {
+      if (a.placement !== 'topic_activity')
+        rule('/explore', 'EXPLORE_ONLY_ACTIVITY', 'explore belongs to a topic_activity');
+      if (rawMode !== 'explore')
+        rule('/mode', 'EXPLORE_MODE', 'a parametric explore exercise has mode "explore"');
+      if (generator || responseSpec)
+        rule(
+          '/explore',
+          'EXPLORE_WITH_GENERATOR',
+          'explore (sliders) and variables/responseSpec (drawn tasks) cannot be combined',
+        );
+      if (!bindings?.length)
+        rule('/bindings', 'EXPLORE_NEEDS_BINDINGS', 'sliders need bindings to move the picture');
+    }
+    if (bindings && a.placement === 'topic_activity' && !generator && !explore)
       rule(
         '/bindings',
         'BINDINGS_NEED_GENERATOR',
         'a topic_activity needs variables for its bindings to follow',
       );
-    if (responseSpec && !generator)
+    const typed = responseSpec?.type === 'numeric' || responseSpec?.type === 'fraction';
+    if (responseSpec && typed && !generator)
       rule(
         '/responseSpec',
         'RESPONSE_SPEC_NEEDS_GENERATOR',
         'responseSpec grades a generated exercise: add variables',
       );
-    if (responseSpec && rawMode !== 'answer')
+    if (responseSpec && responseSpec.type in KEYED_SPEC) {
+      if (a.component !== KEYED_SPEC[responseSpec.type])
+        rule(
+          '/responseSpec/type',
+          'RESPONSE_SPEC_COMPONENT',
+          `responseSpec type ${responseSpec.type} belongs to component ${KEYED_SPEC[responseSpec.type]}`,
+        );
+      if (rawMode === 'answer')
+        rule(
+          '/mode',
+          'RESPONSE_SPEC_ONLY_ANSWER',
+          `${a.component} is graded from its own config: use mode "explore"`,
+        );
+    } else if (responseSpec && rawMode !== 'answer')
       rule(
         '/responseSpec',
         'RESPONSE_SPEC_ONLY_ANSWER',
         'responseSpec only belongs to mode "answer"',
       );
+    if (responseSpec && isChoiceSpec(responseSpec) && KEYED_COMPONENTS.has(a.component))
+      rule(
+        '/responseSpec',
+        'RESPONSE_SPEC_HOST',
+        `${a.component} has its own grading; use a picture component to host a choice`,
+      );
+    if (responseSpec && isChoiceSpec(responseSpec) && !generator) {
+      const bad = choiceProblems(responseSpec as never, {});
+      if (bad) rule('/responseSpec', 'CHOICE_INVALID', bad);
+    }
     if (generator && rawMode === 'answer' && !responseSpec)
       rule(
         '/responseSpec',
@@ -348,9 +405,9 @@ export function checkSidecar(
       );
     if (bothSources)
       rule('/expectedAnswer', 'ANSWER_SOURCE', 'give responseSpec or expectedAnswer, not both');
-    if (parametricAnswer && !(NUMERIC_ANSWER as readonly string[]).includes(a.component))
+    if (typed && parametricAnswer && !(NUMERIC_ANSWER as readonly string[]).includes(a.component))
       rule('/mode', 'ANSWER_COMPONENT', `${a.component} has no numeric answer mode`);
-    if (answerMode && generator && responseSpec && a.placement !== 'topic_activity')
+    if (answerMode && responseSpec && a.placement !== 'topic_activity')
       rule('/mode', 'ANSWER_PLACEMENT', 'only a topic_activity can be an answer exercise');
     if (a.externalRef.length < 3 || a.externalRef.length > 80)
       add({
@@ -378,7 +435,7 @@ export function checkSidecar(
         ...ctx,
       });
 
-    for (const p of semanticProblems(a))
+    for (const p of semanticProblems(parametricAnswer ? { ...a, mode: 'answer' } : a))
       add({
         severity: p.severity,
         pointer: base + p.path,
@@ -446,6 +503,29 @@ export function checkSidecar(
         /* reported by semanticProblems */
       }
     }
+    if (explore && bindings?.length && a.placement === 'topic_activity') {
+      const names = new Set(explore.parameters.map((p) => p.name));
+      const problems = bindingProblems(a.component as ComponentName, bindings, names);
+      for (const p of problems)
+        add({
+          severity: 'error',
+          pointer: base + p.path,
+          code: p.code,
+          message: p.message,
+          ...ctx,
+        });
+      if (problems.length === 0) {
+        const failures = checkExplore(a.component as ComponentName, a.config, bindings, explore);
+        for (const f of failures.slice(0, 3))
+          add({
+            severity: 'error',
+            pointer: `${base}/explore`,
+            code: 'EXPLORE_POSITION_INVALID',
+            message: `at ${JSON.stringify(f.values)}: ${f.code}: ${f.message}`,
+            ...ctx,
+          });
+      }
+    }
     // Numbers drawn per learner: every sampled instance must draw correctly. This needs no chapter file.
     if (generator && a.placement === 'topic_activity') {
       const names = new Set(Object.keys(generator.variables));
@@ -462,13 +542,23 @@ export function checkSidecar(
         });
       if (problems.length === 0) {
         try {
-          const run = checkGenerated(a, generator, bindings, responseSpec);
+          const run = checkGenerated(
+            a,
+            generator,
+            bindings,
+            responseSpec,
+            responseSpec && isChoiceSpec(responseSpec)
+              ? (params) => choiceProblems(responseSpec as never, params)
+              : undefined,
+          );
           for (const f of run.failures.slice(0, 3))
             add({
               severity: 'error',
               pointer: `${base}/variables`,
               code:
-                f.code === 'BINDING_ANSWER_MISMATCH' || f.code === 'UNIT_MISMATCH'
+                f.code === 'BINDING_ANSWER_MISMATCH' ||
+                f.code === 'UNIT_MISMATCH' ||
+                f.code === 'CHOICE_INVALID'
                   ? f.code
                   : 'BINDING_INSTANCE_INVALID',
               message: `for generated exercise ${f.seed} (${JSON.stringify(f.params)}): ${f.code}: ${f.message}`,
@@ -482,7 +572,7 @@ export function checkSidecar(
               message: `${run.failures.length - 3} more of ${run.checked} generated exercises fail`,
               ...ctx,
             });
-          if (responseSpec && !run.crossChecked && run.failures.length === 0)
+          if (typed && !run.crossChecked && run.failures.length === 0)
             add({
               severity: 'warning',
               pointer: `${base}/responseSpec`,
@@ -508,6 +598,7 @@ export function checkSidecar(
         bindings,
         generator,
         responseSpec,
+        explore,
       ),
     );
   });

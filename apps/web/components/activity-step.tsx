@@ -36,7 +36,8 @@ import {
   RateTable,
   UnitConversion,
 } from './activity-data';
-import { Construct, DragDrop, MatchingPairs } from './activity-interactive';
+import { ExploreControls } from './activity-explore';
+import { ChoiceList, Construct, DragDrop, MatchingPairs, OrderList } from './activity-interactive';
 import { useI18n } from './i18n-provider';
 import { Button } from './ui';
 
@@ -120,6 +121,15 @@ function Exercise({ activity: first, onChange }: { activity: Activity; onChange(
     <section className="exercise" aria-label={activity.prompt}>
       <p className="lead">{activity.prompt}</p>
       <Drawing activity={activity} />
+      {activity.explore && (
+        <ExploreControls
+          revisionId={activity.revisionId}
+          explore={activity.explore}
+          onMove={(next) =>
+            setActivity((a) => ({ ...a, config: next.config, explore: next.explore }))
+          }
+        />
+      )}
       {answering ? (
         <form
           className="row"
@@ -145,6 +155,19 @@ function Exercise({ activity: first, onChange }: { activity: Activity; onChange(
             {t('activity.check')}
           </Button>
         </form>
+      ) : activity.kind === 'choice' || activity.kind === 'multi' ? (
+        <ChoiceList
+          key={activity.instanceId ?? activity.revisionId}
+          options={activity.options ?? []}
+          multiple={activity.kind === 'multi'}
+          {...shared}
+        />
+      ) : activity.kind === 'order' ? (
+        <OrderList
+          key={activity.instanceId ?? activity.revisionId}
+          options={activity.options ?? []}
+          {...shared}
+        />
       ) : activity.kind === 'drag_drop' ? (
         <DragDrop config={activity.config as never} {...shared} />
       ) : activity.kind === 'matching' ? (
