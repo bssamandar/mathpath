@@ -27,6 +27,8 @@ import {
   IMPORT_ROLES,
   type ImportReport,
   importChapter,
+  inventoryChapter,
+  refConflicts,
 } from '../content/importer';
 import { checkAssetsIndex, hasMediaErrors, type MediaCheck } from '../content/media/assets-index';
 import { applyMediaImport, planMediaImport } from '../content/media/import';
@@ -45,6 +47,8 @@ const HELP = `Usage: import-content [options] <chapter.json>... [--visual <sidec
   --publish-questions   also publish the question templates that pass (chapter file only)
   --media <file>        an assets-index.json; the files it lists sit next to it
   --report <file>       write the result as JSON
+  --allow-ref-changes   import even when a topic has stored question refs the file no longer
+                        lists and new ones it adds (old and new would coexist)
   --help                this text
 `;
 
@@ -53,6 +57,7 @@ interface Args {
   dryRun: boolean;
   actor: string | null;
   publishQuestions: boolean;
+  allowRefChanges: boolean;
   visual: string | null;
   media: string | null;
   report: string | null;
@@ -65,6 +70,7 @@ function parseArgs(argv: string[]): Args {
     dryRun: false,
     actor: null,
     publishQuestions: false,
+    allowRefChanges: false,
     visual: null,
     media: null,
     report: null,
@@ -74,6 +80,7 @@ function parseArgs(argv: string[]): Args {
     const a = argv[i]!;
     if (a === '--check') args.check = true;
     else if (a === '--dry-run') args.dryRun = true;
+    else if (a === '--allow-ref-changes') args.allowRefChanges = true;
     else if (a === '--publish-questions') args.publishQuestions = true;
     else if (a === '--actor') args.actor = argv[++i] ?? null;
     else if (a === '--visual') args.visual = argv[++i] ?? null;
@@ -262,6 +269,15 @@ async function main(): Promise<number> {
         report.files.push({ file: c.path, kind: 'chapter', imported: false, problems: c.problems });
         continue;
       }
+      // Read-only: which stored question refs the file drops and which it adds.
+      const inventory = await inventoryChapter(db, c.file);
+      const conflicts = refConflicts(inventory);
+      for (const t of conflicts) {
+        console.warn(
+          `  REF CHANGE ${t.topic}: ${t.stale.length} stored ref(s) not in the file, ${t.added.length} new; ` +
+            `${t.likelyRenames.length} look like renames (e.g. ${t.likelyRenames[0]?.old ?? t.stale[0]} -> ${t.likelyRenames[0]?.new ?? t.added[0]})`,
+        );
+      }
       if (args.dryRun) {
         console.warn(`${c.path}: dry run, valid; nothing written`);
         report.files.push({
@@ -269,6 +285,23 @@ async function main(): Promise<number> {
           kind: 'chapter',
           dryRun: true,
           topics: c.file.topics.length,
+          refInventory: inventory,
+          refConflicts: conflicts.map((t) => t.topic),
+        });
+        continue;
+      }
+      if (conflicts.length > 0 && !args.allowRefChanges) {
+        console.warn(
+          `${c.path}: not imported: old and new question refs would coexist in ${conflicts.length} topic(s). ` +
+            'Migrate the refs first (docs/guides/content-ref-migration.md) or pass --allow-ref-changes.',
+        );
+        failed = true;
+        report.files.push({
+          file: c.path,
+          kind: 'chapter',
+          imported: false,
+          reason: 'question refs changed',
+          refInventory: inventory,
         });
         continue;
       }

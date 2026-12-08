@@ -357,3 +357,56 @@ function sameLesson(
   });
   return canonicalJson(pick(current)) === canonicalJson(pick(next));
 }
+
+export interface TopicRefInventory {
+  topic: string;
+  /** Questions already in the database for this topic. */
+  existing: number;
+  /** In the database but not in the file (retired, or renamed in the file). */
+  stale: string[];
+  /** In the file but not in the database (new, or a new name for a stale one). */
+  added: string[];
+  /** Stale and added refs that differ only before the same trailing number: likely renames. */
+  likelyRenames: { old: string; new: string }[];
+}
+
+/**
+ * A read-only comparison of the question refs in a chapter file with those
+ * already stored for its topics. When a topic has both stale and added refs,
+ * importing would leave old and new copies side by side in the question pool,
+ * so the CLI stops unless told the change is intended (docs: database
+ * migration plan for renamed refs).
+ */
+export async function inventoryChapter(
+  db: Kysely<Database>,
+  file: ChapterFile,
+): Promise<TopicRefInventory[]> {
+  const out: TopicRefInventory[] = [];
+  for (const topic of file.topics) {
+    const rows = await db
+      .selectFrom('question_templates as q')
+      .innerJoin('topics as t', 't.id', 'q.topic_id')
+      .innerJoin('chapters as c', 'c.id', 't.chapter_id')
+      .select('q.external_ref')
+      .where('t.slug', '=', topic.slug)
+      .where('c.slug', '=', file.chapter.slug)
+      .execute();
+    const stored = new Set(rows.map((r) => r.external_ref).filter((r): r is string => !!r));
+    const inFile = new Set(topic.questions.map((q) => q.externalRef));
+    const stale = [...stored].filter((r) => !inFile.has(r)).sort();
+    const added = [...inFile].filter((r) => !stored.has(r)).sort();
+    const tail = (r: string) => /(\d+)$/.exec(r)?.[1];
+    const likelyRenames: { old: string; new: string }[] = [];
+    for (const old of stale) {
+      const n = tail(old);
+      const matches = added.filter((a) => n !== undefined && tail(a) === n);
+      if (matches.length === 1) likelyRenames.push({ old, new: matches[0]! });
+    }
+    out.push({ topic: topic.slug, existing: stored.size, stale, added, likelyRenames });
+  }
+  return out;
+}
+
+/** Topics where old and new refs would coexist after an import. */
+export const refConflicts = (inventory: TopicRefInventory[]) =>
+  inventory.filter((t) => t.stale.length > 0 && t.added.length > 0);

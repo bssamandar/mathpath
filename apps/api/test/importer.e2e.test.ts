@@ -7,7 +7,12 @@ import { resolve } from 'node:path';
 import { newId, type Role } from '@mathpath/db';
 import { verifyAuditChain } from '../src/audit/audit.service';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { checkChapterFile, importChapter } from '../src/content/importer';
+import {
+  checkChapterFile,
+  importChapter,
+  inventoryChapter,
+  refConflicts,
+} from '../src/content/importer';
 import { QuestionStudioService } from '../src/content/question-studio.service';
 import { StructureService } from '../src/content/structure.service';
 import { StudioService } from '../src/content/studio.service';
@@ -114,6 +119,32 @@ describe('content import', () => {
     expect(after.audit.length).toBe(before.audit.length + 1);
     expect(after.versions[0]!.id).toBe(before.versions[0]!.id);
     expect(await verifyAuditChain(t.db)).toMatchObject({ ok: true });
+  });
+
+  it('finds renamed question refs read-only, before old and new would coexist', async () => {
+    const { actor, services, questions } = await setup();
+    const { file } = checkChapterFile(sample(), questions);
+    await importChapter(services, actor, file!, { publishQuestions: false });
+    expect(refConflicts(await inventoryChapter(t.db, file!))).toEqual([]);
+    const renamed = sample();
+    for (const q of renamed.topics[0].questions)
+      q.externalRef = q.externalRef.replace(/-(\d+)$/, '-full-$1');
+    const next = checkChapterFile(renamed, questions).file!;
+    const before = await t.db.selectFrom('audit_log').select('id').execute();
+    const inventory = await inventoryChapter(t.db, next);
+    expect(inventory[0]).toMatchObject({
+      topic: 'adding-like-fractions',
+      existing: 2,
+      stale: ['g5-frac-add-like-001', 'g5-frac-add-like-002'],
+      added: ['g5-frac-add-like-full-001', 'g5-frac-add-like-full-002'],
+      likelyRenames: [
+        { old: 'g5-frac-add-like-001', new: 'g5-frac-add-like-full-001' },
+        { old: 'g5-frac-add-like-002', new: 'g5-frac-add-like-full-002' },
+      ],
+    });
+    expect(refConflicts(inventory).map((x) => x.topic)).toEqual(['adding-like-fractions']);
+    // reading wrote nothing
+    expect(await t.db.selectFrom('audit_log').select('id').execute()).toEqual(before);
   });
 
   it('publishes question templates only when asked', async () => {
