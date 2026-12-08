@@ -19,7 +19,11 @@ project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   - F-45: triangle labels stay inside the drawing at every slider position;
     `showAltitude: false` no longer draws the height number at the foot.
   - Re-importing an unchanged chapter no longer rewrites drafts or adds audit
-    entries.
+    entries, and the media plan says "noop" when every picture is already
+    linked.
+  - Topic pictures imported with a chapter are now shown to learners (with
+    alt text and caption) on the lesson's text step; before they were stored
+    but never drawn.
 
 - Interactive exercises: pictures name units as each language writes them
   ("sm" in Uzbek, "см", "мл" in Russian, not "cm") and write decimals with a
@@ -35,6 +39,12 @@ project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   labels, construction by conditions, cube counting, cm3/dm3/m3, a read-only
   question ref inventory and an import guard against old and new refs side
   by side (docs/guides/content-ref-migration.md).
+
+- Re-check of the Codex QA on the reviewed chapters 1 and 4
+  (`tests/e2e/specs/web.qa-recheck.spec.ts`, projects qa-desktop, qa-tablet,
+  qa-mobile; run only when `QA_CONTENT_DIR` points at the content): the real
+  importer on a disposable database, a learner's full practice set with a
+  reload, the failed Codex cases, feature flag on and off.
 
 - Browser tests for every interactive exercise component on a desktop, a
   tablet and a phone in Uzbek and Russian (`tests/e2e/specs/web.activities.spec.ts`),

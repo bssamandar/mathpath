@@ -95,7 +95,8 @@ describe('media import', () => {
     expect(links.every((l) => l.alt['uz-Latn'] && l.alt.ru)).toBe(true);
 
     const again = await planMediaImport(t.db, check);
-    expect(again.items.map((i) => i.action)).toEqual(['add_links', 'add_links']);
+    // the same file again: every link is there, so nothing is planned
+    expect(again.items.map((i) => i.action)).toEqual(['noop', 'noop']);
     const second = await applyMediaImport(t.db, store, audit, actor, check);
     expect(second).toEqual({
       created: [],

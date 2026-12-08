@@ -1041,3 +1041,18 @@ section.done {
 .expression {
   font-size: 1.5rem;
 }
+
+.lesson-pictures figure {
+  margin: 0 0 1rem;
+}
+.lesson-pictures img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  background: #fff;
+  border-radius: 8px;
+}
+.lesson-pictures figcaption {
+  font-size: 0.9rem;
+  margin-top: 0.35rem;
+}

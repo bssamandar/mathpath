@@ -128,7 +128,43 @@ export async function planMediaImport(
         'MEDIA_CONFLICT',
         'this assetRef is already imported with other bytes; use a new assetRef for a changed file',
       );
-    else items.push({ ...base, action: 'add_links' });
+    else {
+      // Re-importing the same file: nothing to do when every link is already there.
+      let missing = false;
+      for (const l of a.links) {
+        const topicId = l.type === 'topic' ? ctx?.topics.get(l.topicSlug) : null;
+        const questionId = l.type === 'question' ? ctx?.questions.get(l.questionRef) : null;
+        const videoId = l.type === 'video_scene' ? existing.get(l.videoAssetRef)?.id : null;
+        if (topicId === undefined || questionId === undefined || videoId === undefined) {
+          missing = true;
+          break;
+        }
+        const sceneSecond = l.type === 'video_scene' ? l.sceneStartSecond : null;
+        const found = await db
+          .selectFrom('media_links')
+          .select('id')
+          .where('media_id', '=', row.id)
+          .where('target_type', '=', l.type)
+          .where((eb) => (topicId ? eb('topic_id', '=', topicId) : eb('topic_id', 'is', null)))
+          .where((eb) =>
+            questionId
+              ? eb('question_template_id', '=', questionId)
+              : eb('question_template_id', 'is', null),
+          )
+          .where((eb) => (videoId ? eb('video_id', '=', videoId) : eb('video_id', 'is', null)))
+          .where((eb) =>
+            sceneSecond !== null
+              ? eb('scene_start_second', '=', sceneSecond)
+              : eb('scene_start_second', 'is', null),
+          )
+          .executeTakeFirst();
+        if (!found) {
+          missing = true;
+          break;
+        }
+      }
+      items.push({ ...base, action: missing ? 'add_links' : 'noop' });
+    }
   }
   return { items, issues };
 }
