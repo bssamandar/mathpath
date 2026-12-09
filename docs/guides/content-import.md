@@ -54,6 +54,24 @@ On the staging database the same command works with `DATABASE_URL` set. The
 repository is public: never paste output that contains data from a real
 database into issues or CI logs. The report holds only slugs and counts.
 
+### Contract v4.1
+
+New optional fields and the few behaviour changes since v4 are listed in
+[../contracts/COMPATIBILITY.md](../contracts/COMPATIBILITY.md).
+
+### Importing the same file again
+
+Re-importing a file is safe and, when nothing changed, a no-op: questions
+and visual assets are matched by their refs, and a lesson draft that already
+holds exactly the file's lesson is not rewritten (reported as `unchanged`,
+no audit entry). A changed lesson is saved once, with its audit entry.
+
+When a topic already has question refs that the file no longer lists **and**
+the file adds new ones, the import stops for that chapter, because old and new
+copies would coexist in the pool. The dry run lists them (`refInventory`,
+`likelyRenames`). Rename them first ([content-ref-migration.md](content-ref-migration.md)),
+or pass `--allow-ref-changes` when the new questions really are additional.
+
 ## 3. Finish in Studio
 
 1. Upload each video and add it as the first step of its topic (Studio, topic editor).

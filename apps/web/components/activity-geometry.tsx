@@ -14,7 +14,7 @@ import {
   viewCells,
   type Pt,
 } from '../lib/activity-geometry';
-import { unitLabel } from '../lib/activities';
+import { formatNumber, unitLabel } from '../lib/activities';
 import { useI18n } from './i18n-provider';
 
 type Config = Record<string, unknown>;
@@ -93,7 +93,7 @@ export function CompositeArea({ config }: { config: Config }) {
 
 /** Parallelogram, rhombus or trapezoid with its height marked. */
 export function QuadrilateralExplorer({ config }: { config: Config }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const shape = config.shape as 'parallelogram' | 'rhombus' | 'trapezoid';
   const [base, height, offset] = [n(config, 'base'), n(config, 'height'), n(config, 'offset')];
   const top = config.topBase === undefined ? undefined : n(config, 'topBase');
@@ -125,10 +125,10 @@ export function QuadrilateralExplorer({ config }: { config: Config }) {
           fontSize="12"
           fill="currentColor"
         >
-          {base}
+          {formatNumber(base, locale)}
         </text>
         <text x={foot.x + 4} y={(p[3]!.y + foot.y) / 2} fontSize="12" fill="currentColor">
-          {height}
+          {formatNumber(height, locale)}
         </text>
         {top !== undefined && (
           <text
@@ -224,23 +224,28 @@ export function AngleExplorer({
   protractor?: boolean;
 }) {
   const { t } = useI18n();
-  const start = n(config, 'angle');
+  // In answer mode the server sends the ray's direction, not the measure.
+  const ray = config.ray as [number, number] | undefined;
+  const start = ray
+    ? Math.round(((Math.atan2(ray[1], ray[0]) * 180) / Math.PI) * 1e3) / 1e3
+    : n(config, 'angle');
   const [angle, setAngle] = useState(start);
   const exploring = mode === 'explore';
   const shown = exploring ? angle : start;
   const o: Pt = protractor ? { x: 150, y: 140 } : { x: 60, y: 130 };
   const len = protractor ? 110 : 190;
   const end = rayEnd(o, shown, len);
-  const showMeasure = exploring || (config.showMeasure === true && mode !== 'answer');
+  // The author's flag holds in every mode (an angle to estimate while exploring stays unwritten);
+  // in answer mode the measure is never written.
+  const showMeasure = config.showMeasure === true && mode !== 'answer';
   return (
     <figure>
       <svg
         viewBox="0 0 300 160"
         className="drawing"
         role="img"
-        aria-label={t(mode === 'answer' ? 'activity.angleAnswer' : 'activity.angle', {
-          angle: shown,
-        })}
+        // the screen reader text gives the measure only when the drawing writes it
+        aria-label={t(showMeasure ? 'activity.angle' : 'activity.angleAnswer', { angle: shown })}
       >
         {protractor && (
           <g>
@@ -364,14 +369,18 @@ export function CubeVolume({ config }: { config: Config }) {
 }
 
 /** A solid made of cubes, seen isometrically or straight on from the front, top or side. */
-export function Geometry3D({ config }: { config: Config }) {
+export function Geometry3D({ config, answering = false }: { config: Config; answering?: boolean }) {
   const { t } = useI18n();
   const cubes = config.cubes as [number, number, number][];
   const view = config.view as 'isometric' | 'front' | 'top' | 'side';
   if (view === 'isometric') {
     return (
       <figure>
-        <IsoCubes cubes={cubes} label={t('activity.solid', { count: cubes.length })} />
+        <IsoCubes
+          cubes={cubes}
+          // when the count is the answer, the screen reader text does not say it
+          label={answering ? t('activity.solid.ask') : t('activity.solid', { count: cubes.length })}
+        />
       </figure>
     );
   }

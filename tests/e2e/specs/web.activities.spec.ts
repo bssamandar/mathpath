@@ -65,7 +65,8 @@ const TEXT = {
 const LABELS: Record<string, [uz: RegExp, ru: RegExp]> = {
   angle_explorer: [/^Ikki nur orasidagi burchak\. Uni o‘lcha\.$/, /^Угол между двумя лучами\./],
   angle_relationships: [/yoyiq burchak\); biri 65°/, /развёрнутый угол\); один равен 65°/],
-  average_balance: [/Qiymatlari 4, 8, 6 /, /значениями 4, 8, 6/],
+  // values separated by a semicolon, as a decimal comma could be misread
+  average_balance: [/Qiymatlari 4; 8; 6 /, /значениями 4; 8; 6/],
   composite_area: [
     /Eni 6 sm, bo‘yi 4 sm .* balandligi 3 sm/,
     /шириной 6 см и высотой 4 см .* высотой 3 см/,
@@ -83,7 +84,8 @@ const LABELS: Record<string, [uz: RegExp, ru: RegExp]> = {
   matching_pairs: [/1\/2.*1\/4/s, /1\/2.*1\/4/s],
   number_line: [/^0 dan 10 gacha sonlar o‘qi/, /от 0 до 10/],
   percentage_grid: [/100 bo‘lakdan 35 tasi/, /закрашено 35 из 100/],
-  place_value: [/^7000000 \+ 4000 \+ 30 \+ 5 = \?$/, /^7000000 \+ 4000 \+ 30 \+ 5 = \?$/],
+  // grouped with a no-break space (F-04)
+  place_value: [/^7\s000\s000 \+ 4000 \+ 30 \+ 5 = \?$/, /^7\s000\s000 \+ 4000 \+ 30 \+ 5 = \?$/],
   polygon_angles: [
     /^4 tomonli ko‘pburchak, burchaklari 90, 80, 100/,
     /4 сторонами и углами 90, 80, 100/,

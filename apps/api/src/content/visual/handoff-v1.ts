@@ -23,6 +23,10 @@ const unit = z.enum(['cm', 'm']);
 const place_value = z.strictObject({
   number: z.number().int().min(1).max(10_000_000),
   showExpanded: z.boolean(),
+  /** "table": digits in a place value table; "expanded": the expanded form. Default: expanded when answered, else table. */
+  view: z.enum(['table', 'expanded']).optional(),
+  /** Adds a row naming the classes (units, thousands, millions) above the places. */
+  showClasses: z.boolean().optional(),
 });
 const number_line = z.strictObject({
   min: num,
@@ -72,9 +76,19 @@ const matching_pairs = z.strictObject({
 const triangle_area = z.strictObject({
   base: positive,
   height: positive,
+  /**
+   * Where the foot of the altitude is, measured along the base line from its
+   * left end A (0 = under A, `base` = under B, negative or more than `base`:
+   * outside the base, an obtuse triangle).
+   */
   apexOffset: num,
   showGrid: z.boolean(),
+  /** The dashed altitude line (and the dashed base extension when its foot is outside). */
   showAltitude: z.boolean(),
+  /** The base's number under it. Default true. */
+  showBaseLabel: z.boolean().optional(),
+  /** The height's number beside the altitude. Default: the same as showAltitude. */
+  showHeightLabel: z.boolean().optional(),
   unit,
 });
 const composite_area = z.strictObject({
@@ -121,11 +135,30 @@ const protractor = z.strictObject({
 });
 const geometry_constructor = z.strictObject({
   shape: z.enum(['triangle', 'parallelogram', 'rhombus', 'trapezoid']),
+  /** The reference figure: the figure to copy, or one valid answer for `conditions`. */
   points: z
     .array(z.tuple([num, num]))
     .min(3)
     .max(4),
+  /** Grid units; every compared length may differ by this much. */
   tolerance: positive,
+  /** congruent (default): copy the reference. conditions: build from `conditions`. */
+  match: z.enum(['congruent', 'conditions']).optional(),
+  /** Default true: a turned figure counts. false: the figure keeps its direction (the base lies flat). */
+  allowRotation: z.boolean().optional(),
+  /** Default true: a mirror image counts. */
+  allowReflection: z.boolean().optional(),
+  /** Only with match "conditions": what the built figure must measure. */
+  conditions: z
+    .strictObject({
+      base: positive.optional(),
+      height: positive.optional(),
+      apexOffset: num.optional(),
+      footPosition: z.enum(['inside', 'outside', 'vertex']).optional(),
+      side: positive.optional(),
+      topBase: positive.optional(),
+    })
+    .optional(),
 });
 const quadrilateral_explorer = z.strictObject({
   shape: z.enum(['parallelogram', 'rhombus', 'trapezoid']),
@@ -153,7 +186,7 @@ export const V2_ONLY = [
 export const UNIT_TABLE = {
   length: { mm: 1, cm: 10, dm: 100, m: 1000, km: 1_000_000 },
   mass: { g: 1, kg: 1000, t: 1_000_000 },
-  volume: { ml: 1, l: 1000 },
+  volume: { ml: 1, cm3: 1, l: 1000, dm3: 1000, m3: 1_000_000 },
   time: { s: 1, min: 60, h: 3600 },
 } as const satisfies Record<string, Record<string, number>>;
 export type Quantity = keyof typeof UNIT_TABLE;
@@ -167,6 +200,8 @@ const data_chart = z.strictObject({
     .max(12),
   /** Pictogram: what one icon stands for. */
   iconValue: positive.optional(),
+  /** Bar and line charts: write each value above its bar or point (grouped, never overlapping). */
+  showValueLabels: z.boolean().optional(),
   /** What the exercise asks; needed in answer mode. */
   ask: z
     .strictObject({
@@ -273,6 +308,8 @@ export const NUMERIC_ANSWER = [
   'average_balance',
   'angle_explorer',
   'protractor',
+  /** How many unit cubes the solid has (isometric view only). */
+  'geometry_3d',
   ...V2_ONLY,
 ] as const satisfies readonly ComponentName[];
 

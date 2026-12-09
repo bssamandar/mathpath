@@ -1,7 +1,8 @@
 'use client';
 
 import {
-  expandedForm,
+  formatNumber,
+  expandedFromPlaces,
   fractionOperationTex,
   gridCells,
   placeDigits,
@@ -22,9 +23,37 @@ const PLACES: MessageKey[] = [
   'place.7',
 ];
 
+const CLASSES: MessageKey[] = ['place.class.0', 'place.class.1', 'place.class.2'];
+
 const n = (config: Record<string, unknown>, key: string): number => Number(config[key]);
 
-/** A number in a place value table, with its expanded form when asked. */
+type Place = { place: number; digit: number };
+
+/** The digits in their places: sent as `places` when the number is the answer, else from `number`. */
+function placesOf(config: Record<string, unknown>): Place[] {
+  if (Array.isArray(config.places)) return config.places as Place[];
+  return placeDigits(n(config, 'number'));
+}
+
+/** Classes of three places: units, thousands, millions (largest first, only those used). */
+function classesOf(places: Place[]): { cls: number; span: number }[] {
+  const out: { cls: number; span: number }[] = [];
+  for (const p of places) {
+    const cls = Math.floor(p.place / 3);
+    const last = out[out.length - 1];
+    if (last && last.cls === cls) last.span += 1;
+    else out.push({ cls, span: 1 });
+  }
+  return out;
+}
+
+/**
+ * A number in a place value table (`view: "table"`) or as its expanded form
+ * (`view: "expanded"`). Zeros in the middle keep their place. Without `view`
+ * an exercise to answer shows the expanded form and anything else the table,
+ * as before. `showClasses` adds a row naming the classes (units, thousands,
+ * millions). When the number is the answer, the server sends only `places`.
+ */
 export function PlaceValue({
   config,
   answering = false,
@@ -32,18 +61,38 @@ export function PlaceValue({
   config: Record<string, unknown>;
   answering?: boolean;
 }) {
-  const { t } = useI18n();
-  // To be written as one number: only the expanded form is shown, never the digits.
-  if (answering) {
-    return <p className="expression">{expandedForm(n(config, 'number'))} = ?</p>;
+  const { t, locale } = useI18n();
+  const places = placesOf(config);
+  const expanded = expandedFromPlaces(places, locale);
+  const view =
+    config.view === 'table' || config.view === 'expanded'
+      ? config.view
+      : answering
+        ? 'expanded'
+        : 'table';
+  if (view === 'expanded') {
+    return (
+      <p className="expression">
+        {expanded}
+        {answering ? ' = ?' : ''}
+      </p>
+    );
   }
-  const digits = placeDigits(n(config, 'number'));
   return (
-    <figure>
-      <table className="place-table">
+    <figure className="place-figure">
+      <table className="place-table" aria-label={t('place.table')}>
         <thead>
+          {config.showClasses === true && (
+            <tr>
+              {classesOf(places).map((c) => (
+                <th key={c.cls} scope="colgroup" colSpan={c.span} className="place-class">
+                  {t(CLASSES[Math.min(c.cls, 2)]!)}
+                </th>
+              ))}
+            </tr>
+          )}
           <tr>
-            {digits.map((d) => (
+            {places.map((d) => (
               <th key={d.place} scope="col">
                 {t(PLACES[Math.min(d.place, 7)]!)}
               </th>
@@ -52,13 +101,13 @@ export function PlaceValue({
         </thead>
         <tbody>
           <tr>
-            {digits.map((d) => (
+            {places.map((d) => (
               <td key={d.place}>{d.digit}</td>
             ))}
           </tr>
         </tbody>
       </table>
-      {config.showExpanded === true && <figcaption>{expandedForm(n(config, 'number'))}</figcaption>}
+      {config.showExpanded === true && !answering && <figcaption>{expanded}</figcaption>}
     </figure>
   );
 }
@@ -156,7 +205,7 @@ export function StepSolver({ config }: { config: Record<string, unknown> }) {
 
 /** Bars that stand for the values; the learner works out the level they would even out to. */
 export function AverageBalance({ config }: { config: Record<string, unknown> }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const values = (config.values as number[]).map(Number);
   const top = Math.max(...values, 1);
   const w = 260 / values.length;
@@ -166,7 +215,9 @@ export function AverageBalance({ config }: { config: Record<string, unknown> }) 
         viewBox="0 0 300 160"
         className="drawing"
         role="img"
-        aria-label={t('activity.bars', { values: values.join(', ') })}
+        aria-label={t('activity.bars', {
+          values: values.map((v) => formatNumber(v, locale)).join('; '),
+        })}
       >
         {values.map((v, i) => (
           <g key={i}>
@@ -185,7 +236,7 @@ export function AverageBalance({ config }: { config: Record<string, unknown> }) 
               fontSize="11"
               fill="currentColor"
             >
-              {v}
+              {formatNumber(v, locale)}
             </text>
           </g>
         ))}

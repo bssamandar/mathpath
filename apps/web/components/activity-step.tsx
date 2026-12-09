@@ -4,8 +4,10 @@ import { useState } from 'react';
 import {
   type Activity,
   type Grade,
+  formatNumber,
   lineTicks,
   slicePath,
+  triangleLabels,
   triangleLayout,
   unitLabel,
 } from '../lib/activities';
@@ -39,6 +41,7 @@ import {
 import { ExploreControls } from './activity-explore';
 import { ChoiceList, Construct, DragDrop, MatchingPairs, OrderList } from './activity-interactive';
 import { useI18n } from './i18n-provider';
+import { NumberText } from './math-text';
 import { Button } from './ui';
 
 /** The exercises of one topic, one after another. Staff publish them; the server grades them. */
@@ -69,7 +72,9 @@ function Exercise({ activity: first, onChange }: { activity: Activity; onChange(
   if (!activity.supported) {
     return (
       <section className="step-placeholder">
-        <p className="lead">{activity.prompt}</p>
+        <p className="lead">
+          <NumberText text={activity.prompt} />
+        </p>
         <p className="hint">{t('lesson.comingSoon')}</p>
       </section>
     );
@@ -119,7 +124,9 @@ function Exercise({ activity: first, onChange }: { activity: Activity; onChange(
   const shared = { busy, done, onSubmit: (body: Record<string, unknown>) => void send(body) };
   return (
     <section className="exercise" aria-label={activity.prompt}>
-      <p className="lead">{activity.prompt}</p>
+      <p className="lead">
+        <NumberText text={activity.prompt} />
+      </p>
       <Drawing activity={activity} />
       {activity.explore && (
         <ExploreControls
@@ -240,7 +247,7 @@ export function Drawing({ activity }: { activity: Activity }) {
     case 'cube_volume':
       return <CubeVolume config={config} />;
     case 'geometry_3d':
-      return <Geometry3D config={config} />;
+      return <Geometry3D config={config} answering={activity.mode === 'answer'} />;
     case 'data_chart':
       return <DataChart config={config} />;
     case 'coordinate_plot':
@@ -260,12 +267,28 @@ export function Drawing({ activity }: { activity: Activity }) {
   }
 }
 
+/**
+ * A triangle on its base. `showAltitude` draws the dashed altitude (and the
+ * dashed extension of the base when its foot lies outside). The numbers are
+ * separate: `showBaseLabel` (default true) and `showHeightLabel` (default:
+ * as `showAltitude`). The screen reader text says exactly the numbers drawn,
+ * never one the picture hides. Every label stays inside the drawing (F-45).
+ */
 function TriangleArea({ config }: { config: Record<string, unknown> }) {
   const { t, locale } = useI18n();
   const base = num(config, 'base');
   const height = num(config, 'height');
+  const offset = num(config, 'apexOffset');
   const unit = unitLabel(String(config.unit), locale);
-  const l = triangleLayout(base, height, num(config, 'apexOffset'));
+  const l = triangleLayout(base, height, offset);
+  const altitude = config.showAltitude === true;
+  const showBase = config.showBaseLabel !== false;
+  const showHeight =
+    typeof config.showHeightLabel === 'boolean' ? config.showHeightLabel : altitude;
+  const baseText = showBase ? `${formatNumber(base, locale)} ${unit}` : null;
+  const heightText = showHeight ? `${formatNumber(height, locale)} ${unit}` : null;
+  const labels = triangleLabels(l, baseText, heightText);
+  const v = labels.viewBox;
   const grid = [];
   if (config.showGrid === true) {
     for (let x = 0; x <= base; x += 1) {
@@ -291,13 +314,23 @@ function TriangleArea({ config }: { config: Record<string, unknown> }) {
       );
     }
   }
+  const b = formatNumber(base, locale);
+  const h = formatNumber(height, locale);
+  const label = showBase
+    ? showHeight
+      ? t('activity.triangle', { base: b, height: h, unit })
+      : t('activity.triangle.base', { base: b, unit })
+    : showHeight
+      ? t('activity.triangle.height', { height: h, unit })
+      : t('activity.triangle.plain');
+  const outside = offset < 0 || offset > base;
   return (
     <figure>
       <svg
-        viewBox="0 0 300 200"
+        viewBox={`${v.x} ${v.y} ${v.width} ${v.height}`}
         className="drawing"
         role="img"
-        aria-label={t('activity.triangle', { base, height, unit })}
+        aria-label={label}
       >
         <g stroke="var(--color-border)" strokeWidth="0.5">
           {grid}
@@ -308,7 +341,7 @@ function TriangleArea({ config }: { config: Record<string, unknown> }) {
           stroke="currentColor"
           strokeWidth="2"
         />
-        {config.showAltitude === true && (
+        {altitude && (
           <line
             x1={l.apex.x}
             y1={l.apex.y}
@@ -318,18 +351,38 @@ function TriangleArea({ config }: { config: Record<string, unknown> }) {
             strokeDasharray="4 3"
           />
         )}
-        <text
-          x={(l.a.x + l.b.x) / 2}
-          y={l.a.y + 16}
-          textAnchor="middle"
-          fontSize="12"
-          fill="currentColor"
-        >
-          {base} {unit}
-        </text>
-        <text x={l.foot.x + 4} y={(l.apex.y + l.foot.y) / 2} fontSize="12" fill="currentColor">
-          {height} {unit}
-        </text>
+        {altitude && outside && (
+          <line
+            x1={offset < 0 ? l.foot.x : l.b.x}
+            y1={l.a.y}
+            x2={offset < 0 ? l.a.x : l.foot.x}
+            y2={l.a.y}
+            stroke="currentColor"
+            strokeDasharray="2 3"
+          />
+        )}
+        {labels.base && (
+          <text
+            x={labels.base.x}
+            y={labels.base.y}
+            textAnchor="middle"
+            fontSize="12"
+            fill="currentColor"
+          >
+            {baseText}
+          </text>
+        )}
+        {labels.height && (
+          <text
+            x={labels.height.x}
+            y={labels.height.y}
+            textAnchor={labels.height.anchor}
+            fontSize="12"
+            fill="currentColor"
+          >
+            {heightText}
+          </text>
+        )}
       </svg>
     </figure>
   );
@@ -342,12 +395,18 @@ function NumberLine({
   config: Record<string, unknown>;
   showTarget: boolean;
 }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const min = num(config, 'min');
   const max = num(config, 'max');
   const ticks = lineTicks(min, max, num(config, 'ticks'));
   const x = (at: number) => 20 + at * 260;
-  const target = config.target === undefined ? null : (num(config, 'target') - min) / (max - min);
+  // In answer mode the server sends only where the marker sits (targetAt, 0..1).
+  const target =
+    config.targetAt !== undefined
+      ? num(config, 'targetAt')
+      : config.target === undefined
+        ? null
+        : (num(config, 'target') - min) / (max - min);
   const labelEvery = Math.ceil(ticks.length / 11);
   return (
     <figure>
@@ -363,7 +422,7 @@ function NumberLine({
             <line x1={x(k.at)} y1="29" x2={x(k.at)} y2="41" stroke="currentColor" />
             {(i % labelEvery === 0 || i === ticks.length - 1) && (
               <text x={x(k.at)} y="58" textAnchor="middle" fontSize="11" fill="currentColor">
-                {k.value}
+                {formatNumber(k.value, locale)}
               </text>
             )}
           </g>

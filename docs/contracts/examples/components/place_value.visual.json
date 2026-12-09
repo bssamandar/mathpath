@@ -21,6 +21,23 @@
       "expectedAnswer": {
         "value": 7004035
       }
+    },
+    {
+      "externalRef": "demo-place-value-table",
+      "topicSlug": "demo-topic",
+      "component": "place_value",
+      "placement": "topic_activity",
+      "prompt": {
+        "uz-Latn": "Savol matni.",
+        "ru": "Текст задания."
+      },
+      "config": {
+        "number": 9010060,
+        "showExpanded": false,
+        "view": "table",
+        "showClasses": true
+      },
+      "mode": "explore"
     }
   ]
 }

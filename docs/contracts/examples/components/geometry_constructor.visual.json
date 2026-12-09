@@ -24,6 +24,32 @@
         "tolerance": 0.1
       },
       "mode": "explore"
+    },
+    {
+      "externalRef": "demo-geometry-constructor-conditions",
+      "topicSlug": "demo-topic",
+      "component": "geometry_constructor",
+      "placement": "topic_activity",
+      "prompt": {
+        "uz-Latn": "Savol matni.",
+        "ru": "Текст задания."
+      },
+      "config": {
+        "shape": "triangle",
+        "points": [
+          [0, 0],
+          [4, 0],
+          [1, 3]
+        ],
+        "tolerance": 0.1,
+        "match": "conditions",
+        "conditions": {
+          "base": 4,
+          "height": 3,
+          "footPosition": "inside"
+        }
+      },
+      "mode": "explore"
     }
   ]
 }

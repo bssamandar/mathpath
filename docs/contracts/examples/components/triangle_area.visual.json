@@ -26,6 +26,27 @@
         "value": 24,
         "unit": "cm2"
       }
+    },
+    {
+      "externalRef": "demo-triangle-area-labels",
+      "topicSlug": "demo-topic",
+      "component": "triangle_area",
+      "placement": "topic_activity",
+      "prompt": {
+        "uz-Latn": "Savol matni.",
+        "ru": "Текст задания."
+      },
+      "config": {
+        "base": 2,
+        "height": 10,
+        "apexOffset": 15,
+        "showGrid": false,
+        "showAltitude": true,
+        "showBaseLabel": true,
+        "showHeightLabel": true,
+        "unit": "cm"
+      },
+      "mode": "display"
     }
   ]
 }

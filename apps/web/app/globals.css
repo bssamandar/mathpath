@@ -1014,15 +1014,45 @@ section.done {
 .place-table {
   border-collapse: collapse;
   text-align: center;
+  /* Up to eight columns must fit a phone: equal columns, headings may wrap. */
+  width: 100%;
+  max-width: 40rem;
+  table-layout: fixed;
 }
 .place-table th,
 .place-table td {
   border: 1px solid var(--color-border);
-  padding: calc(var(--space) * 2) calc(var(--space) * 3);
+  padding: calc(var(--space) * 1.5) calc(var(--space) * 0.5);
+}
+.place-table th {
+  font-size: 0.75rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+.place-table th.place-class {
+  font-size: 0.8rem;
+  background: var(--color-surface-muted, rgba(0, 0, 0, 0.04));
 }
 .place-table td {
   font-size: 1.5rem;
+  font-variant-numeric: tabular-nums;
 }
 .expression {
   font-size: 1.5rem;
+}
+
+.lesson-pictures figure {
+  margin: 0 0 1rem;
+}
+.lesson-pictures img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  background: #fff;
+  border-radius: 8px;
+}
+.lesson-pictures figcaption {
+  font-size: 0.9rem;
+  margin-top: 0.35rem;
 }

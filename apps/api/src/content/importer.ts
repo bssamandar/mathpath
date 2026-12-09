@@ -83,6 +83,8 @@ export interface ImportReport {
   created: { tracks: number; courses: number; chapters: number; topics: number; questions: number };
   /** Topics whose lesson draft was written. */
   lessonsSaved: string[];
+  /** Topics whose draft already held exactly this lesson: nothing written, no audit entry. */
+  lessonsUnchanged: string[];
   /** Topics left as they were, with the reason. */
   skipped: string[];
   /** Topics that still need a video uploaded in Studio. */
@@ -180,6 +182,7 @@ export async function importChapter(
   const report: ImportReport = {
     created: { tracks: 0, courses: 0, chapters: 0, topics: 0, questions: 0 },
     lessonsSaved: [],
+    lessonsUnchanged: [],
     skipped: [],
     needVideo: [],
     published: 0,
@@ -265,13 +268,15 @@ export async function importChapter(
       .executeTakeFirst();
     if (latest && ['draft', 'changes_requested'].includes(latest.status)) {
       const current = await studio.getVersion(latest.id);
-      await studio.saveDraft(actor, latest.id, current.etag, {
-        title: topic.title,
-        summary: topic.summary,
-        steps,
-        questionPool: {},
-      });
-      report.lessonsSaved.push(topic.slug);
+      const lesson = { title: topic.title, summary: topic.summary, steps, questionPool: {} };
+      // Importing the same file again is a no-op: an identical draft is not rewritten,
+      // so it keeps its etag and updated_at and the audit log gets no empty entry.
+      if (sameLesson(current, lesson)) {
+        report.lessonsUnchanged.push(topic.slug);
+      } else {
+        await studio.saveDraft(actor, latest.id, current.etag, lesson);
+        report.lessonsSaved.push(topic.slug);
+      }
     } else if (!isNew) {
       report.skipped.push(`${topic.slug}: has a version past draft, edit it in Studio`);
     }
@@ -326,3 +331,82 @@ function describe(error: unknown): string {
 
 /** Role check shared by the command line: only these may import. */
 export const IMPORT_ROLES: readonly Role[] = ['admin'];
+
+/** JSON with object keys sorted and undefined dropped, so stored jsonb and a fresh object compare. */
+export function canonicalJson(value: unknown): string {
+  return JSON.stringify(value, (_key, v: unknown) =>
+    v && typeof v === 'object' && !Array.isArray(v)
+      ? Object.fromEntries(
+          Object.entries(v as Record<string, unknown>)
+            .filter(([, x]) => x !== undefined)
+            .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)),
+        )
+      : v,
+  );
+}
+
+function sameLesson(
+  current: { title: unknown; summary: unknown; steps: unknown; questionPool: unknown },
+  next: { title: unknown; summary: unknown; steps: unknown; questionPool: unknown },
+): boolean {
+  const pick = (v: typeof current) => ({
+    title: v.title,
+    summary: v.summary ?? null,
+    steps: v.steps,
+    questionPool: v.questionPool ?? {},
+  });
+  return canonicalJson(pick(current)) === canonicalJson(pick(next));
+}
+
+export interface TopicRefInventory {
+  topic: string;
+  /** Questions already in the database for this topic. */
+  existing: number;
+  /** In the database but not in the file (retired, or renamed in the file). */
+  stale: string[];
+  /** In the file but not in the database (new, or a new name for a stale one). */
+  added: string[];
+  /** Stale and added refs that differ only before the same trailing number: likely renames. */
+  likelyRenames: { old: string; new: string }[];
+}
+
+/**
+ * A read-only comparison of the question refs in a chapter file with those
+ * already stored for its topics. When a topic has both stale and added refs,
+ * importing would leave old and new copies side by side in the question pool,
+ * so the CLI stops unless told the change is intended (docs: database
+ * migration plan for renamed refs).
+ */
+export async function inventoryChapter(
+  db: Kysely<Database>,
+  file: ChapterFile,
+): Promise<TopicRefInventory[]> {
+  const out: TopicRefInventory[] = [];
+  for (const topic of file.topics) {
+    const rows = await db
+      .selectFrom('question_templates as q')
+      .innerJoin('topics as t', 't.id', 'q.topic_id')
+      .innerJoin('chapters as c', 'c.id', 't.chapter_id')
+      .select('q.external_ref')
+      .where('t.slug', '=', topic.slug)
+      .where('c.slug', '=', file.chapter.slug)
+      .execute();
+    const stored = new Set(rows.map((r) => r.external_ref).filter((r): r is string => !!r));
+    const inFile = new Set(topic.questions.map((q) => q.externalRef));
+    const stale = [...stored].filter((r) => !inFile.has(r)).sort();
+    const added = [...inFile].filter((r) => !stored.has(r)).sort();
+    const tail = (r: string) => /(\d+)$/.exec(r)?.[1];
+    const likelyRenames: { old: string; new: string }[] = [];
+    for (const old of stale) {
+      const n = tail(old);
+      const matches = added.filter((a) => n !== undefined && tail(a) === n);
+      if (matches.length === 1) likelyRenames.push({ old, new: matches[0]! });
+    }
+    out.push({ topic: topic.slug, existing: stored.size, stale, added, likelyRenames });
+  }
+  return out;
+}
+
+/** Topics where old and new refs would coexist after an import. */
+export const refConflicts = (inventory: TopicRefInventory[]) =>
+  inventory.filter((t) => t.stale.length > 0 && t.added.length > 0);

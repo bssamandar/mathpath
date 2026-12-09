@@ -86,7 +86,7 @@ describe('matching', () => {
 });
 
 describe('construction', () => {
-  it('accepts the shape in any order, anywhere, with the same area', () => {
+  it('accepts a copy of the shape in any order and anywhere', () => {
     expect(
       gradeConstruction(parallelogram, {
         points: [
@@ -127,7 +127,7 @@ describe('construction', () => {
         [4, 3],
         [0, 3],
       ]),
-    ).toBe(true); // a rectangle is a parallelogram
+    ).toBe(false); // a rectangle of the same area is not a copy (F-44: area alone is not enough)
     expect(
       g([
         [0, 0],

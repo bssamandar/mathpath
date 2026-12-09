@@ -5,7 +5,9 @@ import { useSearchParams } from 'next/navigation';
 import { Suspense, use, useCallback, useEffect, useState } from 'react';
 import { ActivityStep } from '../../../components/activity-step';
 import { useI18n } from '../../../components/i18n-provider';
+import { NumberText } from '../../../components/math-text';
 import { SignedIn } from '../../../components/signed-in';
+import { TopicPictures } from '../../../components/topic-pictures';
 import { MasteryStep } from '../../../components/mastery-step';
 import { PracticeStep } from '../../../components/practice-step';
 import { Button, ErrorText } from '../../../components/ui';
@@ -105,22 +107,29 @@ function LessonView({ topicId }: { topicId: string }) {
             </section>
           ) : (
             step && (
-              <StepView
-                key={step.index}
-                step={step}
-                topicId={topicId}
-                courseId={courseId}
-                activities={activities ?? []}
-                onActivityChange={reloadActivities}
-                onDone={() => {
-                  markSeen(current);
-                  completeStep(step);
-                }}
-                onPractise={() => {
-                  const practice = lesson.steps.findIndex((s) => s.type === 'practice');
-                  if (practice !== -1) goTo(practice);
-                }}
-              />
+              <>
+                {/* the topic's pictures go with its explanation, or the first step when there is none */}
+                {(step.type === 'text' ||
+                  (current === 0 && !lesson.steps.some((s) => s.type === 'text'))) && (
+                  <TopicPictures topicId={topicId} />
+                )}
+                <StepView
+                  key={step.index}
+                  step={step}
+                  topicId={topicId}
+                  courseId={courseId}
+                  activities={activities ?? []}
+                  onActivityChange={reloadActivities}
+                  onDone={() => {
+                    markSeen(current);
+                    completeStep(step);
+                  }}
+                  onPractise={() => {
+                    const practice = lesson.steps.findIndex((s) => s.type === 'practice');
+                    if (practice !== -1) goTo(practice);
+                  }}
+                />
+              </>
             )
           )}
 
@@ -186,7 +195,9 @@ function StepView({
       <section className="lesson-text">
         {(step.body ?? '').split(/\n{2,}/).map((paragraph, i) => (
           // Plain text only (C-13): paragraphs are split on blank lines, never parsed as markup.
-          <p key={i}>{paragraph}</p>
+          <p key={i}>
+            <NumberText text={paragraph} />
+          </p>
         ))}
       </section>
     );
@@ -194,7 +205,11 @@ function StepView({
   if (step.type === 'practice') {
     return (
       <>
-        {step.prompt && <p className="lead">{step.prompt}</p>}
+        {step.prompt && (
+          <p className="lead">
+            <NumberText text={step.prompt} />
+          </p>
+        )}
         <PracticeStep topicId={topicId} onProgress={onDone} />
       </>
     );
@@ -207,7 +222,11 @@ function StepView({
   }
   return (
     <section className="step-placeholder">
-      {step.prompt && <p className="lead">{step.prompt}</p>}
+      {step.prompt && (
+        <p className="lead">
+          <NumberText text={step.prompt} />
+        </p>
+      )}
       <p className="hint">{t('lesson.comingSoon')}</p>
     </section>
   );

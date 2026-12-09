@@ -4,11 +4,13 @@ import {
   anglePair,
   axisTicks,
   fillFraction,
+  labelledTop,
   niceMax,
   outward,
   pickLabel,
   polygonCorners,
   scaleTo,
+  valueLabelLayout,
 } from '../lib/activity-data';
 import { formatNumber, unitLabel } from '../lib/activities';
 import { rayEnd } from '../lib/activity-geometry';
@@ -26,17 +28,30 @@ export function DataChart({ config }: { config: Config }) {
   const cats = config.categories as { label: Label; value: number }[];
   const kind = String(config.chart);
   const icon = Number(config.iconValue ?? 1);
-  const top = niceMax(Math.max(...cats.map((c) => c.value)));
+  const labelled = config.showValueLabels === true;
+  const most = Math.max(...cats.map((c) => c.value));
+  const top = labelled ? labelledTop(most) : niceMax(most);
   const W = 300;
   const H = 190;
   const [x0, y0, plotW, plotH] = [34, 14, W - 44, H - 52];
   const slot = plotW / cats.length;
   const yOf = (v: number) => y0 + plotH - scaleTo(v, 0, top, plotH);
   const names = cats.map((c) => pickLabel(c.label, locale));
+  const valueTexts = cats.map((c) => fmt(c.value));
+  const labels =
+    labelled && kind !== 'pictogram'
+      ? valueLabelLayout(
+          valueTexts,
+          cats.map((_, i) => x0 + i * slot + slot / 2),
+          cats.map((c) => yOf(c.value)),
+          slot,
+        )
+      : [];
+  const labelTop = Math.min(0, ...labels.map((l) => l.y - l.size));
   return (
     <figure>
       <svg
-        viewBox={`0 0 ${W} ${H}`}
+        viewBox={`0 ${labelTop} ${W} ${H - labelTop}`}
         className="drawing"
         role="img"
         aria-label={t('activity.chart', {
@@ -142,6 +157,21 @@ export function DataChart({ config }: { config: Config }) {
             </text>
           ))
         )}
+        {labels.map((l, i) => (
+          <text
+            key={`v${i}`}
+            x={l.x}
+            y={l.y}
+            fontSize={l.size}
+            textAnchor="middle"
+            fontWeight="600"
+            fill="currentColor"
+            className="value-label"
+            aria-hidden="true"
+          >
+            {valueTexts[i]}
+          </text>
+        ))}
         {kind === 'pictogram' && (
           <line
             x1={x0 - 4}
@@ -288,10 +318,13 @@ export function AngleRelationships({ config }: { config: Config }) {
         viewBox="0 0 300 200"
         className="drawing"
         role="img"
-        aria-label={t('activity.anglePair', {
-          relation: t(`activity.relation.${String(config.relation)}` as MessageKey),
-          angle: fmt(angle),
-        })}
+        aria-label={t(
+          config.showMeasure === true ? 'activity.anglePair' : 'activity.anglePair.plain',
+          {
+            relation: t(`activity.relation.${String(config.relation)}` as MessageKey),
+            angle: fmt(angle),
+          },
+        )}
       >
         {pair.rays.map((deg) => {
           const e = rayEnd(o, deg, 110);
@@ -510,7 +543,11 @@ export function LiquidVolume({ config }: { config: Config }) {
   const unit = unitLabel(String(config.unit), locale);
   const beaker = config.shape === 'beaker';
   const [x, y, w, h] = [100, 14, 80, 160];
-  const level = fillFraction(filled, capacity);
+  // In answer mode the server sends the level as a share of the vessel, not the amount.
+  const level =
+    config.level !== undefined
+      ? Math.max(0, Math.min(1, Number(config.level)))
+      : fillFraction(filled, capacity);
   const top = y + h - h * level;
   return (
     <figure>

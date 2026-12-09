@@ -13,7 +13,7 @@
 import type { AppConfig } from '@mathpath/config';
 import { randomUUID } from 'node:crypto';
 import { type Database, type LocalisedText, newId } from '@mathpath/db';
-import { Rational } from '@mathpath/questions';
+import { Rational, readNumber as readLearnerNumber } from '@mathpath/questions';
 import type { Kysely } from 'kysely';
 import type { AuditService } from '../audit/audit.service';
 import type { Clock } from '../common/clock';
@@ -28,6 +28,7 @@ import {
   isKeyed,
   learnerView,
 } from './grading';
+import { studentConfig } from './student-config';
 import { pickText } from '../content/documents';
 import { type Binding, BindingError, materialize } from '../content/visual/bindings';
 import {
@@ -146,9 +147,13 @@ export interface Grade {
 
 export type LearnerAnswer = AnswerBody;
 
-/** `3/4`, `0.75` and `0,75` are all fine; anything else is a format error. */
+/**
+ * `3/4`, `0.75`, `0,75`, `1 2/3` and grouped thousands (`500 000`, also with a
+ * no-break or narrow no-break space) are all fine; anything else is a format
+ * error. The same reader as tests and generated exercises (packages/questions).
+ */
 export function readNumber(raw: string): Rational | null {
-  return Rational.parse(raw.trim().replace(',', '.'));
+  return readLearnerNumber(raw)?.value ?? null;
 }
 
 /** Exact comparison of a learner's answer with the stored one. */
@@ -474,7 +479,7 @@ export class ActivitiesService {
             locale,
             this.rules.defaultLocale,
           )
-        : config,
+        : studentConfig(r.component, r.mode, config),
       unit,
       done,
       instanceId: instance?.id ?? null,

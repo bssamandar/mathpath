@@ -7,6 +7,7 @@
 import { calc, ExpressionError, Rational } from '@mathpath/questions';
 import type { z } from 'zod';
 import { dist, parallel, type Point, polygonProblems } from './geometry';
+import { type ConstructionConfig, constructionConfigProblems } from './construction';
 import type { CONFIGS } from './handoff-v1';
 import { type ComponentName, UNIT_TABLE, type VisualAsset } from './handoff-v1';
 
@@ -99,6 +100,8 @@ export function expectedFor(a: VisualAsset): Expected | null {
     }
     case 'percentage_grid':
       return { value: ri((a.config as Config<'percentage_grid'>).percent) };
+    case 'geometry_3d':
+      return { value: ri((a.config as Config<'geometry_3d'>).cubes.length) };
     case 'average_balance': {
       const vs = (a.config as Config<'average_balance'>).values.map(R);
       return { value: vs.reduce((s, x) => s.add(x), ri(0)).div(ri(vs.length)) };
@@ -331,6 +334,12 @@ export function semanticProblems(a: VisualAsset): Problem[] {
         if (seen.has(key)) add(`/config/cubes/${i}`, 'DUPLICATE_CUBE', `cube ${key} appears twice`);
         seen.add(key);
       });
+      if (a.mode === 'answer' && c.view !== 'isometric')
+        add(
+          '/config/view',
+          'VIEW_NOT_COUNTABLE',
+          'counting the cubes needs the isometric view; a front, top or side view hides cubes',
+        );
       break;
     }
     case 'geometry_constructor': {
@@ -341,6 +350,10 @@ export function semanticProblems(a: VisualAsset): Problem[] {
       else
         shapeProblems(c.shape, c.points as unknown as Point[], c.tolerance).forEach((m) =>
           add('/config/points', 'SHAPE_INVALID', m),
+        );
+      if (c.points.length === need)
+        constructionConfigProblems(c as unknown as ConstructionConfig).forEach((p) =>
+          add(`/config/${p.field}`, 'CONSTRUCTION_INVALID', p.message),
         );
       break;
     }
@@ -382,6 +395,22 @@ export function semanticProblems(a: VisualAsset): Problem[] {
       if (a.mode !== 'answer' && c.ask)
         add('/config/ask', 'ASK_ONLY_ANSWER', 'ask only belongs to answer mode');
       if (c.ask?.type === 'value') at(c.ask.category, 'category');
+      if (c.showValueLabels && c.chart === 'pictogram')
+        add(
+          '/config/showValueLabels',
+          'VALUE_LABELS_CHART',
+          'value labels are drawn on bar and line charts only',
+        );
+      if (
+        c.showValueLabels &&
+        a.mode === 'answer' &&
+        (c.ask?.type === 'value' || c.ask?.type === 'max' || c.ask?.type === 'min')
+      )
+        add(
+          '/config/showValueLabels',
+          'ANSWER_SHOWN',
+          `with value labels the chart writes the answer to "${c.ask.type}"`,
+        );
       if (c.ask?.type === 'difference') {
         at(c.ask.category, 'category');
         at(c.ask.other, 'other');

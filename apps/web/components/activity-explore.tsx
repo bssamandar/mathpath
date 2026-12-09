@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { api } from '../lib/api';
 import type { ExploreState } from '../lib/activities';
-import { unitLabel } from '../lib/activities';
+import { formatNumber, unitLabel } from '../lib/activities';
 import { useI18n } from './i18n-provider';
 
 /**
@@ -75,7 +75,7 @@ export function ExploreControls({
           <div key={i} className="row">
             <dt>{r.label}</dt>
             <dd>
-              {r.value} {r.unit ? unitLabel(r.unit, locale) : ''}
+              {readout(r.value, locale)} {r.unit ? unitLabel(r.unit, locale) : ''}
             </dd>
           </div>
         ))}
@@ -83,4 +83,9 @@ export function ExploreControls({
       {failed && <p className="hint">{t('activity.errorFailed')}</p>}
     </div>
   );
+}
+
+/** A readout from the server: a plain number is written the reader's way (F-04), any other text as sent. */
+function readout(value: string, locale: string): string {
+  return /^-?\d+(\.\d+)?$/.test(value) ? formatNumber(Number(value), locale) : value;
 }

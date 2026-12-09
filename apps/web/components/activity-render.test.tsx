@@ -9,6 +9,9 @@ import { resolve } from 'node:path';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import type { Activity } from '../lib/activities';
+// The server's own reduction (pure, no dependencies), so these drawings get exactly what is sent.
+import { studentConfig } from '../../api/src/activities/student-config';
+import { PROBES } from '../../api/test/fixtures/compat-assets';
 import { ActivityStep } from './activity-step';
 import { I18nProvider } from './i18n-provider';
 
@@ -84,7 +87,7 @@ function learnerConfig(s: Sample): Record<string, unknown> {
     const g = c as unknown as { shape: string; points: unknown[] };
     return { shape: g.shape, pointCount: g.points.length, grid: 12 };
   }
-  return s.config;
+  return studentConfig(s.component, s.mode, s.config);
 }
 const kindOf = (s: Sample): Activity['kind'] =>
   s.component === 'drag_drop'
@@ -161,6 +164,129 @@ describe('learner drawings', () => {
     expect(html).toContain('= ?');
   });
 
+  it('draws the digits of a place value answer in a table with classes, zeros kept, never the number', () => {
+    const base = samples.find((x) => x.component === 'place_value')!;
+    for (const locale of ['uz-Latn', 'ru'] as const) {
+      const html = render(
+        asActivity({
+          ...base,
+          mode: 'answer',
+          config: { number: 9010060, showExpanded: true, view: 'table', showClasses: true },
+          expectedAnswer: { value: 9010060 },
+        }),
+        locale,
+      );
+      expect(html).toContain('<table');
+      expect(html).not.toMatch(/9\s?010\s?060|9 000 000/);
+      expect(
+        html
+          .match(/<td>(\d)<\/td>/g)!
+          .map((d) => d.replace(/\D/g, ''))
+          .join(''),
+      ).toBe('9010060');
+      expect(html).toContain(locale === 'ru' ? 'Класс миллионов' : 'Millionlar sinfi');
+      expect(html).toContain(locale === 'ru' ? 'Класс тысяч' : 'Minglar sinfi');
+    }
+  });
+
+  it('writes chart values above the bars when asked, five digits and more grouped (F-16/F-17)', () => {
+    const base = samples.find((x) => x.component === 'data_chart')!;
+    const categories = [6100, 6500, 87000].map((value, i) => ({
+      label: { 'uz-Latn': `K${i}`, ru: `К${i}` },
+      value,
+    }));
+    for (const locale of ['uz-Latn', 'ru'] as const) {
+      const html = render(
+        asActivity({
+          ...base,
+          mode: 'explore',
+          config: { chart: 'bar', categories, showValueLabels: true },
+        }),
+        locale,
+      );
+      for (const v of ['6100', '6500', '87\u00a0000']) {
+        expect(html).toContain(`aria-hidden="true">${v}</text>`);
+      }
+      // the screen reader label keeps every value
+      expect(html).toMatch(/aria-label="[^"]*87\u00a0000/);
+    }
+    const plain = render(
+      asActivity({ ...base, mode: 'explore', config: { chart: 'bar', categories } }),
+      'uz-Latn',
+    );
+    expect(plain).not.toContain('class="value-label"');
+  });
+
+  it('controls the altitude, its number and the screen reader text separately (F-44/F-45)', () => {
+    const base = samples.find((x) => x.component === 'triangle_area')!;
+    const draw = (extra: Record<string, unknown>, locale: 'uz-Latn' | 'ru' = 'uz-Latn') =>
+      render(
+        asActivity({
+          ...base,
+          mode: 'explore',
+          config: { base: 6, height: 7, apexOffset: 2, showGrid: false, unit: 'cm', ...extra },
+        }),
+        locale,
+      );
+    const hidden = draw({ showAltitude: false });
+    expect(hidden).not.toContain('stroke-dasharray="4 3"');
+    expect(hidden).not.toMatch(/>7 sm</);
+    expect(hidden).toMatch(/aria-label="Asosi 6 sm bo‘lgan uchburchak\."/);
+    const lineOnly = draw({ showAltitude: true, showHeightLabel: false });
+    expect(lineOnly).toContain('stroke-dasharray="4 3"');
+    expect(lineOnly).not.toMatch(/>7 sm</);
+    const numberOnly = draw({ showAltitude: false, showHeightLabel: true }, 'ru');
+    expect(numberOnly).not.toContain('stroke-dasharray="4 3"');
+    expect(numberOnly).toMatch(/>7 см</);
+    expect(numberOnly).toContain('высотой 7 см');
+    const none = draw({ showAltitude: false, showBaseLabel: false });
+    expect(none).toMatch(/aria-label="Uchburchak\."/);
+    expect(none).not.toMatch(/>6 sm</);
+    const obtuse = draw({ showAltitude: true, apexOffset: 9 });
+    expect(obtuse).toContain('stroke-dasharray="2 3"');
+  });
+
+  it('chapter 11: an angle to estimate stays unwritten, in the drawing and its screen reader text', () => {
+    const explorer = samples.find((s) => s.component === 'angle_explorer')!;
+    for (const locale of ['uz-Latn', 'ru'] as const) {
+      const html = render(
+        asActivity({ ...explorer, mode: 'explore', config: { angle: 40, showMeasure: false } }),
+        locale,
+      );
+      expect(html).not.toMatch(/40°|40 grad|40 градус/);
+      const pair = render(
+        asActivity({
+          ...samples.find((s) => s.component === 'angle_relationships')!,
+          mode: 'explore',
+          config: { relation: 'supplementary', angle: 130, showMeasure: false },
+        }),
+        locale,
+      );
+      expect(pair).not.toContain('130');
+    }
+  });
+
+  it('chapter 5: counting cubes does not say the count', () => {
+    const solid = samples.find((s) => s.component === 'geometry_3d')!;
+    const cubes = [
+      [0, 0, 0],
+      [1, 0, 0],
+      [0, 1, 0],
+      [0, 0, 1],
+    ];
+    const html = render(
+      asActivity({
+        ...solid,
+        mode: 'answer',
+        config: { cubes, view: 'isometric' },
+        expectedAnswer: { value: 4 },
+      }),
+      'uz-Latn',
+    );
+    expect(html).toContain('Kubchalardan yig‘ilgan jism.');
+    expect(html).not.toMatch(/4 ta kubcha/);
+  });
+
   it('never writes the measure of an angle that has to be read', () => {
     const angle = {
       ...samples.find((s) => s.component === 'angle_explorer')!,
@@ -185,6 +311,23 @@ describe('learner drawings', () => {
       expect(html, s.component).not.toContain(`value="${s.expectedAnswer!.value}"`);
     }
   });
+});
+
+describe('chapters 5, 11, 12, 13 test assets', () => {
+  for (const [name, probe] of Object.entries(PROBES)) {
+    it(`draws: ${name}`, () => {
+      const sample = {
+        externalRef: 'compat',
+        prompt: { 'uz-Latn': 'Savol', ru: 'Задание' },
+        ...probe,
+      } as unknown as Sample;
+      for (const locale of ['uz-Latn', 'ru'] as const) {
+        const html = render(asActivity(sample), locale);
+        expect(html).not.toMatch(/activity\.|place\.\d|undefined|NaN/);
+        expect(html.length).toBeGreaterThan(100);
+      }
+    });
+  }
 });
 
 describe('question pictures', () => {

@@ -1,3 +1,5 @@
+import { groupDigits } from './number-format';
+
 /**
  * Interactive exercises on the learner side (docs/interactive-upgrade.md).
  * Pure helpers for drawing; the server decides what is correct.
@@ -82,11 +84,8 @@ export function unitLabel(unit: string, locale = 'en'): string {
   return name + (power === '2' ? '²' : power === '3' ? '³' : '');
 }
 
-/** A number as written in the reader's language: 2,5 in Uzbek and Russian, 2.5 in English. */
-export function formatNumber(value: number, locale = 'en'): string {
-  const text = String(Number(value.toFixed(3)));
-  return locale === 'en' ? text : text.replace('.', ',');
-}
+/** A number as written in the reader's language: see lib/number-format.ts. */
+export { formatNumber } from './number-format';
 
 /** Positions of the ticks of a number line, from 0 (left) to 1 (right), with their values. */
 export function lineTicks(
@@ -135,6 +134,63 @@ export function triangleLayout(base: number, height: number, apexOffset: number)
   };
 }
 
+/** Rough width of a label in drawing units (digits and Latin/Cyrillic letters at most ~0.62 em). */
+export const textWidth = (text: string, size: number) => text.length * size * 0.62;
+
+export interface Box {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+/**
+ * Where the triangle's labels go and the viewBox that holds the drawing and
+ * every label with 6 units to spare (F-45). The base label sits under the
+ * base; the height label beside the altitude, on the side away from the
+ * triangle's body, and on the left when the right side has no room.
+ */
+export function triangleLabels(
+  l: ReturnType<typeof triangleLayout>,
+  baseText: string | null,
+  heightText: string | null,
+  size = 12,
+): {
+  base?: { x: number; y: number };
+  height?: { x: number; y: number; anchor: 'start' | 'end' };
+  viewBox: Box;
+} {
+  const pad = 6;
+  const xs = [l.a.x, l.b.x, l.apex.x, l.foot.x];
+  const ys = [l.a.y, l.apex.y];
+  const out: ReturnType<typeof triangleLabels> = { viewBox: { x: 0, y: 0, width: 0, height: 0 } };
+  if (baseText) {
+    const x = (l.a.x + l.b.x) / 2;
+    const y = l.a.y + 16;
+    out.base = { x, y };
+    const w = textWidth(baseText, size);
+    xs.push(x - w / 2, x + w / 2);
+    ys.push(y);
+  }
+  if (heightText) {
+    const w = textWidth(heightText, size);
+    const y = (l.apex.y + l.foot.y) / 2 + size / 3;
+    // right of the altitude unless the triangle's body lies there and the left is clear
+    const bodyRight = (l.a.x + l.b.x) / 2 > l.foot.x;
+    const anchor: 'start' | 'end' = bodyRight && l.foot.x - 4 - w >= 0 ? 'end' : 'start';
+    const x = anchor === 'start' ? l.foot.x + 4 : l.foot.x - 4;
+    out.height = { x, y, anchor };
+    xs.push(anchor === 'start' ? x + w : x - w);
+    ys.push(y - size, y);
+  }
+  const minX = Math.min(0, ...xs) - (Math.min(...xs) < pad ? pad : 0);
+  const maxX = Math.max(300, ...xs.map((v) => v + pad));
+  const minY = Math.min(0, ...ys.map((v) => v - pad));
+  const maxY = Math.max(200, ...ys.map((v) => v + pad));
+  out.viewBox = { x: minX, y: minY, width: maxX - minX, height: maxY - minY };
+  return out;
+}
+
 /** Digits of a whole number with the place each one stands in (0 = ones). */
 export function placeDigits(n: number): { digit: number; place: number }[] {
   const digits = String(Math.trunc(n)).split('');
@@ -143,9 +199,17 @@ export function placeDigits(n: number): { digit: number; place: number }[] {
 
 /** "3000 + 400 + 5": the non-zero places, largest first. */
 export function expandedForm(n: number): string {
-  return placeDigits(n)
+  return expandedFromPlaces(placeDigits(n));
+}
+
+/** The expanded form from digits in their places. */
+export function expandedFromPlaces(
+  places: readonly { digit: number; place: number }[],
+  locale: string = 'en',
+): string {
+  return places
     .filter((p) => p.digit !== 0)
-    .map((p) => String(p.digit * 10 ** p.place))
+    .map((p) => groupDigits(String(p.digit) + '0'.repeat(p.place), locale))
     .join(' + ');
 }
 
