@@ -4,7 +4,7 @@ import { api } from '@mathpath/client';
 import Link from 'next/link';
 import { type FormEvent, useState } from 'react';
 import { type Me, StaffShell } from '../../components/staff-shell';
-import { Badge, Button, ErrorText, Field } from '../../components/ui';
+import { Badge, Button, ErrorText, Field, PageHead } from '../../components/ui';
 import { tashkentTime } from '../../lib/admin';
 import { errorMessage } from '../../lib/editor';
 import { isMessageKey, t } from '../../lib/i18n';
@@ -79,8 +79,7 @@ function Payments({ me }: { me: Me }) {
 
   return (
     <>
-      <h1>{t('payments.title')}</h1>
-      <p className="hint">{t('payments.lead')}</p>
+      <PageHead title={t('payments.title')} lead={t('payments.lead')} />
       <form className="search-row" onSubmit={submit} role="search">
         <Field
           label={t('payments.searchLabel')}

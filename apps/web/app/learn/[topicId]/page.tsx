@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { Suspense, use, useCallback, useEffect, useState } from 'react';
+import { ActivityStep } from '../../../components/activities';
 import { useI18n } from '../../../components/i18n-provider';
 import { SignedIn } from '../../../components/signed-in';
 import { MasteryStep } from '../../../components/mastery-step';
@@ -43,19 +44,25 @@ function LessonView({ topicId }: { topicId: string }) {
   const step = lesson && current !== null ? lesson.steps[current] : undefined;
   const markSeen = (index: number) => setSeen((s) => new Set(s).add(index));
   /**
-   * Videos and activities have no questions, so leaving them (or a video
-   * ending) records them as done; practice and tests finish through their
-   * attempts. A failure here is not worth interrupting the learner for.
+   * Records a video or activity step as done. A video counts once it ends or
+   * the learner moves on; an activity only once it is solved, so the home
+   * page never says "step 3 of 4" for activities that were skipped. Practice
+   * and tests finish through their attempts. A failure here is not worth
+   * interrupting the learner for.
    */
   const completeStep = (s: LessonStep | undefined) => {
     if (!s || s.completed || (s.type !== 'video' && s.type !== 'activity')) return;
     api(`/topics/${topicId}/steps/${s.index}/complete`, { method: 'POST' }).catch(() => {});
   };
+  /** Leaving a step: everything but an unsolved activity counts as seen. */
+  const leave = (index: number) => {
+    const s = lesson?.steps[index];
+    if (s?.type === 'activity') return;
+    markSeen(index);
+    completeStep(s);
+  };
   const goTo = (index: number) => {
-    if (current !== null) {
-      markSeen(current);
-      completeStep(lesson?.steps[current]);
-    }
+    if (current !== null) leave(current);
     setCurrent(index);
     window.scrollTo({ top: 0 });
   };
@@ -129,8 +136,7 @@ function LessonView({ topicId }: { topicId: string }) {
                 onClick={() => {
                   if (current < lesson.steps.length - 1) goTo(current + 1);
                   else {
-                    markSeen(current);
-                    completeStep(step);
+                    leave(current);
                     setFinished(true);
                   }
                 }}
@@ -145,7 +151,7 @@ function LessonView({ topicId }: { topicId: string }) {
   );
 }
 
-/** One step. Interactive activities and reviews get their screens in later steps. */
+/** One step: video, interactive activity, practice, mastery test, or a note about reviews. */
 function StepView({
   step,
   topicId,
@@ -174,10 +180,10 @@ function StepView({
   if (step.type === 'mastery_test') {
     return <MasteryStep topicId={topicId} courseId={courseId} onPractise={onPractise} />;
   }
+  if (step.type === 'activity') return <ActivityStep step={step} onSolved={onDone} />;
   return (
     <section className="step-placeholder">
-      {step.prompt && <p className="lead">{step.prompt}</p>}
-      <p className="hint">{t('lesson.comingSoon')}</p>
+      <p className="lead">{t('lesson.reviewStep')}</p>
     </section>
   );
 }

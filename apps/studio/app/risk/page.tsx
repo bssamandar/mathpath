@@ -4,7 +4,7 @@ import { api } from '@mathpath/client';
 import Link from 'next/link';
 import { type FormEvent, useCallback, useEffect, useState } from 'react';
 import { type Me, StaffShell } from '../../components/staff-shell';
-import { Badge, Button, ErrorText, Field } from '../../components/ui';
+import { Badge, Button, ErrorText, Field, PageHead } from '../../components/ui';
 import {
   daysBetween,
   type Page,
@@ -62,8 +62,7 @@ function RiskQueue({ me }: { me: Me }) {
 
   return (
     <>
-      <h1>{t('risk.title')}</h1>
-      <p className="hint">{t('risk.lead')}</p>
+      <PageHead title={t('risk.title')} lead={t('risk.lead')} />
       <div className="tabs" role="group" aria-label={t('risk.tabs')}>
         {STATUSES.map((s) => (
           <button
@@ -82,7 +81,7 @@ function RiskQueue({ me }: { me: Me }) {
       </div>
       <ErrorText message={error} />
       {!page && busy && <p>{t('admin.loading')}</p>}
-      {page && page.items.length === 0 && <p>{t('risk.empty')}</p>}
+      {page && page.items.length === 0 && <p className="empty">{t('risk.empty')}</p>}
       {page?.items.map((review) => (
         <ReviewCard
           key={review.id}

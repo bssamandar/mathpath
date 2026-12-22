@@ -72,6 +72,16 @@ Then open:
 - Studio: <http://localhost:3001>. Staff accounts need an authenticator app
   (2FA is set up on first sign-in); `pnpm db:seed` loads demo lessons to edit.
 
+`pnpm db:seed` also creates test accounts (never in production), so you can
+sign in without SMS codes:
+
+| Who                       | Where  | Sign in with                                                    |
+| ------------------------- | ------ | --------------------------------------------------------------- |
+| Parent                    | web    | phone `+998 90 000 00 01`, password `Test-Parol-2026`           |
+| Student Ali (subscribed)  | web    | family code `MATHTEST`, nickname `Ali`, PIN `2580`              |
+| Student Laylo (free plan) | web    | family code `MATHTEST`, nickname `Laylo`, PIN `2580`            |
+| Admin, author, reviewer   | studio | phone `+998 90 000 00 09`, password `Test-Parol-2026`, then 2FA |
+
 Stop the local services with `pnpm services:down`.
 
 ---

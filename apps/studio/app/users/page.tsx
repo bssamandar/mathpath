@@ -4,7 +4,7 @@ import { api } from '@mathpath/client';
 import Link from 'next/link';
 import { type FormEvent, useState } from 'react';
 import { type Me, StaffShell } from '../../components/staff-shell';
-import { Badge, Button, ErrorText, Field } from '../../components/ui';
+import { Badge, Button, ErrorText, Field, PageHead } from '../../components/ui';
 import {
   type AdminUser,
   changeBody,
@@ -69,8 +69,7 @@ function Users({ me }: { me: Me }) {
 
   return (
     <>
-      <h1>{t('users.title')}</h1>
-      <p className="hint">{t('users.lead')}</p>
+      <PageHead title={t('users.title')} lead={t('users.lead')} />
       <form className="search-row" onSubmit={submit} role="search">
         <Field
           label={t('users.searchLabel')}

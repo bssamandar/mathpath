@@ -5,14 +5,52 @@ import type { ButtonHTMLAttributes, ReactNode } from 'react';
 import { LOCALE_NAMES, LOCALES } from '../lib/i18n';
 import { useI18n } from './i18n-provider';
 
-/** Page frame: language switcher on top, one column, readable width (UX §2). */
-export function Screen({ title, children }: { title: string; children: ReactNode }) {
+/**
+ * Page frame: brand and language switcher on top, one column, readable width (UX §2).
+ * Without a title the page writes its own h1.
+ */
+export function Screen({
+  title,
+  languages = true,
+  children,
+}: {
+  title?: string;
+  languages?: boolean;
+  children: ReactNode;
+}) {
   return (
     <main className="screen">
-      <LanguageSwitcher />
-      <h1>{title}</h1>
+      <div className="topline">
+        <span className="brand">
+          <BrandMark />
+          MathPath
+        </span>
+        {languages && <LanguageSwitcher />}
+      </div>
+      {title && <h1>{title}</h1>}
       {children}
     </main>
+  );
+}
+
+/** The logo square: a path between two points. Decorative; the name is written next to it. */
+export function BrandMark() {
+  return (
+    <span className="brand-mark" aria-hidden="true">
+      <svg
+        width="22"
+        height="22"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.4"
+        strokeLinecap="round"
+      >
+        <path d="M4 18c3-1 4-5 8-6s5-5 8-6" />
+        <circle cx="4" cy="18" r="1.6" fill="currentColor" />
+        <circle cx="20" cy="6" r="1.6" fill="currentColor" />
+      </svg>
+    </span>
   );
 }
 

@@ -141,6 +141,9 @@ export function StepEditor({
             disabled={disabled}
             onChange={(config) => onChange({ ...step, config })}
           />
+          <p className="hint">
+            {t('editor.activityExample')} <code>{ACTIVITY_EXAMPLES[step.activity]}</code>
+          </p>
           <LocalisedFields
             label={t('editor.prompt')}
             value={step.prompt}
@@ -181,6 +184,18 @@ export function StepEditor({
     </li>
   );
 }
+
+/**
+ * One working config per activity, shown under the JSON field. The web app's
+ * apps/web/lib/activities.ts documents every field and checks them.
+ */
+const ACTIVITY_EXAMPLES: Record<(typeof ACTIVITIES)[number], string> = {
+  fraction_model: '{"shape": "circle", "parts": 4, "target": [1, 4]}',
+  number_line: '{"min": 0, "max": 1, "ticks": 8, "target": [3, 8]}',
+  step_solver: '{"expression": "2/7 + 3/7"}',
+  drag_drop:
+    '{"targets": ["< 1/2", "> 1/2"], "items": [{"label": "1/3", "target": 0}, {"label": "3/4", "target": 1}]}',
+};
 
 /** Activity settings as JSON; kept as text until it parses, so typing is not interrupted. */
 function ConfigField({

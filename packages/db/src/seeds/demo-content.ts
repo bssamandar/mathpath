@@ -82,7 +82,7 @@ const TOPICS: DemoTopic[] = [
       {
         type: 'activity',
         activity: 'number_line',
-        config: { min: 0, max: 1, ticks: 8 },
+        config: { min: 0, max: 1, ticks: 8, target: [3, 8] },
         prompt: {
           'uz-Latn': '3/8 ni son o‘qiga joylashtiring.',
           ru: 'Отметьте 3/8 на числовом луче.',

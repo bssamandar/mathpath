@@ -58,7 +58,16 @@ export function ProgressCard({ summary }: { summary: GamificationSummary }) {
         </div>
         <div className={`streak ${streak.activeToday ? 'active' : ''}`}>
           <span className="streak-count" aria-hidden="true">
-            🔥 {streak.current}
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              strokeWidth="1.6"
+              strokeLinejoin="round"
+            >
+              <path d="M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-3 2-4 2-6 1.5 1 2 2 2 3 1-2 1-5 1-7z" />
+            </svg>
+            {streak.current}
           </span>
           <span className="visually-hidden">{t('streak.days', { n: streak.current })}</span>
         </div>

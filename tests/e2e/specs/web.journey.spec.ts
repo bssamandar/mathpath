@@ -77,12 +77,13 @@ test('the child signs in with the family code and practises', async ({ browser }
   await page.getByLabel('PIN').fill(pin);
   await page.getByRole('button', { name: 'Kirish' }).click();
   await page.waitForURL('**/student');
-  await expect(page.getByRole('heading', { name: 'Kurslaring' })).toBeVisible();
+  // The home leads with the topic to continue: the demo course's first topic (db seed).
+  await expect(page.getByRole('heading', { name: 'Kasr nima?' })).toBeVisible();
   await expectAccessible(page);
 
-  // The demo course (db seed) and its first topic.
-  await page.locator('a.card[href^="/course/"]').first().click();
-  await page.locator('a.card[href^="/learn/"]').first().click();
+  // The course page shows the chapter as a path; open its first topic.
+  await page.locator('a.text-link[href^="/course/"]').first().click();
+  await page.locator('a.node-link[href^="/learn/"]').first().click();
   await page.locator('.stepper').waitFor();
   // Step through the lesson to its practice step ("2-qadam / 4 · Mashq"); the
   // practice panel loads its status before the start button appears.

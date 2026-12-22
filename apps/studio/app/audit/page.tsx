@@ -4,7 +4,7 @@ import { api } from '@mathpath/client';
 import { useSearchParams } from 'next/navigation';
 import { type FormEvent, Suspense, useCallback, useEffect, useState } from 'react';
 import { type Me, StaffShell } from '../../components/staff-shell';
-import { Button, ErrorText, Field } from '../../components/ui';
+import { Button, ErrorText, Field, PageHead } from '../../components/ui';
 import {
   type AuditEntry,
   type AuditFilters,
@@ -88,8 +88,7 @@ function AuditLog({ me }: { me: Me }) {
 
   return (
     <>
-      <h1>{t('audit.title')}</h1>
-      <p className="hint">{t('audit.lead')}</p>
+      <PageHead title={t('audit.title')} lead={t('audit.lead')} />
       <form className="panel filters" onSubmit={apply}>
         <Field
           label={t('audit.action')}

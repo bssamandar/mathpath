@@ -3,7 +3,7 @@
 import { api } from '@mathpath/client';
 import { type FormEvent, useCallback, useEffect, useState } from 'react';
 import { type Me, StaffShell } from '../../components/staff-shell';
-import { Badge, Button, ErrorText, Field } from '../../components/ui';
+import { Badge, Button, ErrorText, Field, PageHead } from '../../components/ui';
 import { errorMessage } from '../../lib/editor';
 import { t } from '../../lib/i18n';
 import {
@@ -92,8 +92,7 @@ function PromoCodes({ me }: { me: Me }) {
 
   return (
     <>
-      <h1>{t('promo.title')}</h1>
-      <p className="hint">{t('promo.lead')}</p>
+      <PageHead title={t('promo.title')} lead={t('promo.lead')} />
       <ErrorText message={error} />
 
       <form className="panel stack" onSubmit={(e) => void create(e)} noValidate>
