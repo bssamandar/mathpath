@@ -432,6 +432,12 @@ section.done {
   border-radius: var(--radius-lg);
   background: var(--color-surface);
 }
+.lesson-text p {
+  margin: 0 0 1rem;
+  line-height: 1.6;
+  white-space: pre-line;
+}
+
 .lesson-nav {
   justify-content: space-between;
   margin: calc(var(--space) * 6) 0 calc(var(--space) * 10);
@@ -1613,283 +1619,134 @@ a.node-link:hover .node-title {
   }
 }
 
-/* ── Interactive activities (PRD §5.2) ─────────────────── */
-.activity {
-  display: flex;
-  flex-direction: column;
-  gap: calc(var(--space) * 4);
-}
-
-.activity .lead,
-.activity .hint {
-  margin: 0;
-}
-
-.activity-status {
-  margin: 0;
-  font-weight: 700;
-  min-height: 1.5em;
-}
-
-/* Parts are buttons: a visible outline when focused, never colour alone (shaded parts get stripes). */
-.fraction-circle {
-  width: min(100%, 260px);
-  align-self: center;
-}
-
-.fraction-circle .part {
-  fill: var(--color-surface);
-  stroke: var(--color-primary-strong);
-  stroke-width: 2.5;
-  cursor: pointer;
-}
-
-.fraction-circle .part.on {
-  fill: var(--color-primary);
-}
-
-.fraction-circle .part:focus-visible {
-  outline: none;
-  stroke: var(--color-xp);
-  stroke-width: 6;
-}
-
-.fraction-bar {
-  display: grid;
-  gap: 4px;
-  padding: 4px;
-  border-radius: var(--radius);
-  background: var(--color-primary-strong);
-}
-
-.fraction-bar .part {
-  min-height: 64px;
-  border-radius: 6px;
-  background: var(--color-surface);
-  cursor: pointer;
-}
-
-.fraction-bar.shape-grid .part {
-  min-height: 52px;
-}
-
-.fraction-bar .part.on {
-  background: repeating-linear-gradient(
-    135deg,
-    var(--color-primary) 0 10px,
-    var(--color-primary-strong) 10px 14px
-  );
-}
-
-.fraction-bar .part:focus-visible {
-  outline: 4px solid var(--color-xp);
-  outline-offset: -4px;
-}
-
-/* Number line: one column per mark, the line drawn between the first and last centre. */
-.number-line {
-  position: relative;
-  display: grid;
-  padding: calc(var(--space) * 6) 0 calc(var(--space) * 2);
-}
-
-.number-line::before {
-  content: '';
-  position: absolute;
-  top: calc(var(--space) * 6 + 22px);
-  left: calc(100% / var(--cols, 2) / 2);
-  right: calc(100% / var(--cols, 2) / 2);
-  height: 4px;
-  border-radius: 2px;
-  background: var(--color-text);
-}
-
-.tick {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: calc(var(--space) * 2);
-  min-height: 80px;
-  padding: 10px 0 0;
-  border: 0;
-  border-radius: var(--radius);
-  background: none;
-  color: var(--color-text);
-  font: inherit;
-  cursor: pointer;
-}
-
-.tick:disabled {
-  cursor: default;
-}
-
-.tick-dot {
-  width: 4px;
-  height: 28px;
-  border-radius: 2px;
-  background: var(--color-text);
-}
-
-.tick.picked .tick-dot {
-  width: 22px;
-  height: 22px;
-  margin: 3px 0;
-  border: 4px solid var(--color-surface);
-  border-radius: 50%;
-  background: var(--color-primary);
-  box-shadow: 0 0 0 2px var(--color-primary);
-}
-
-.tick-label {
-  font-size: 0.85rem;
-  font-weight: 700;
-}
-
-.tick:focus-visible {
-  outline: 3px solid var(--color-primary);
-}
-
-/* Step solver */
-.solver-expression {
-  margin: 0;
+/* Home page: news first, sign-in to the side on wide screens. */
+.home {
+  max-width: 64rem;
+  margin: 0 auto;
   padding: calc(var(--space) * 4);
-  border-radius: var(--radius-lg);
-  background: var(--color-primary-soft);
-  color: var(--color-primary-strong);
-  font: 900 1.75rem var(--font-display);
-  text-align: center;
 }
 
-.solver-done {
-  display: flex;
-  flex-direction: column;
-  gap: calc(var(--space) * 2);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.solver-done li {
-  display: flex;
-  justify-content: space-between;
-  gap: calc(var(--space) * 3);
-  padding: calc(var(--space) * 3) calc(var(--space) * 4);
-  border-radius: var(--radius);
-  background: var(--color-success-soft);
-  color: var(--color-success-ink);
-}
-
-.solver-done li::before {
-  content: '✓';
-  font-weight: 800;
-}
-
-.solver-done li span {
-  flex: 1;
-}
-
-.solver-step {
-  display: flex;
-  flex-direction: column;
-  gap: calc(var(--space) * 3);
-}
-
-.solver-step .hint {
-  margin: 0;
-}
-
-.solver-prompt {
-  font-weight: 700;
-}
-
-.solver-hint {
-  margin: 0;
-  padding: calc(var(--space) * 3) calc(var(--space) * 4);
-  border-left: 4px solid var(--color-primary);
-  border-radius: 0 var(--radius) var(--radius) 0;
-  background: var(--color-primary-soft);
-}
-
-/* Drag and drop, by tapping: a card, then the box it belongs in. */
-.drag-pool,
-.drag-target-body {
+.home-head {
   display: flex;
   flex-wrap: wrap;
-  gap: calc(var(--space) * 2);
-}
-
-.drag-card {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: var(--target-min);
-  padding: 0 calc(var(--space) * 4);
-  border: 2px solid var(--color-primary-line);
-  border-radius: var(--radius);
-  background: var(--color-surface);
-  color: var(--color-text);
-  font: 800 1.05rem var(--font-display);
-  cursor: pointer;
-}
-
-.drag-card[aria-pressed='true'] {
-  border-color: var(--color-primary);
-  background: var(--color-primary-soft);
-  box-shadow: 0 0 0 2px var(--color-primary);
-}
-
-.drag-card.wrong {
-  border-color: var(--color-attention);
-  background: var(--color-attention-soft);
-  color: var(--color-attention-ink);
-}
-
-.drag-mark {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  background: var(--color-attention);
-  color: #ffffff;
-  font-size: 0.8rem;
-}
-
-.drag-targets {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
   gap: calc(var(--space) * 3);
+  justify-content: space-between;
+  align-items: flex-start;
 }
 
-.drag-target {
+.home-head-actions {
   display: flex;
   flex-direction: column;
   gap: calc(var(--space) * 2);
-  min-height: 140px;
-  padding: calc(var(--space) * 2);
-  border: 2px dashed var(--color-border);
-  border-radius: var(--radius-lg);
-  background: var(--color-surface);
+  align-items: flex-end;
 }
 
-.drag-target-head {
-  min-height: var(--target-min);
-  border: 0;
-  border-radius: var(--radius);
-  background: var(--color-muted-surface);
+.home-grid {
+  display: grid;
+  gap: calc(var(--space) * 5);
+  margin-top: calc(var(--space) * 3);
+}
+
+.news-post {
+  padding: calc(var(--space) * 3) 0;
+  border-bottom: 1px solid #0002;
+}
+
+.news-post.pinned {
+  border-left: 4px solid currentColor;
+  padding-left: calc(var(--space) * 3);
+}
+
+.news-post h3 {
+  margin: 0 0 calc(var(--space) * 1);
+}
+
+.news-post p {
+  margin: calc(var(--space) * 2) 0 0;
+  line-height: 1.6;
+}
+
+@media (min-width: 52rem) {
+  .home-grid {
+    grid-template-columns: minmax(0, 1fr) 18rem;
+    align-items: start;
+  }
+
+  .home-enter {
+    order: 2;
+    position: sticky;
+    top: calc(var(--space) * 4);
+  }
+
+  .home-signin {
+    display: none;
+  }
+}
+
+@media (max-width: 51.99rem) {
+  .home-enter {
+    order: 2;
+  }
+}
+
+.exercise {
+  display: grid;
+  gap: calc(var(--space) * 3);
+  margin-block-end: calc(var(--space) * 6);
+}
+.drawing {
+  width: 100%;
+  max-width: 28rem;
+  height: auto;
   color: var(--color-text);
-  font: 800 1rem var(--font-display);
-  cursor: pointer;
 }
 
-.drag-target-head:not(:disabled) {
-  background: var(--color-primary-soft);
-  color: var(--color-primary-strong);
-  outline: 2px solid var(--color-primary);
+.place-table {
+  border-collapse: collapse;
+  text-align: center;
+  /* Up to eight columns must fit a phone: equal columns, headings may wrap. */
+  width: 100%;
+  max-width: 40rem;
+  table-layout: fixed;
+}
+.place-table th,
+.place-table td {
+  border: 1px solid var(--color-border);
+  padding: calc(var(--space) * 1.5) calc(var(--space) * 0.5);
+}
+.place-table th {
+  font-size: 0.75rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+.place-table th.place-class {
+  font-size: 0.8rem;
+  background: var(--color-surface-muted, rgba(0, 0, 0, 0.04));
+}
+.place-table td {
+  font-size: 1.5rem;
+  font-variant-numeric: tabular-nums;
+}
+.expression {
+  font-size: 1.5rem;
 }
 
-.drag-target-head:disabled {
-  cursor: default;
+.lesson-pictures figure {
+  margin: 0 0 1rem;
+}
+.lesson-pictures img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  background: #fff;
+  border-radius: 8px;
+}
+.lesson-pictures figcaption {
+  font-size: 0.9rem;
+  margin-top: 0.35rem;
+}
+
+.welcome .home-news {
+  margin-top: calc(var(--space) * 4);
 }

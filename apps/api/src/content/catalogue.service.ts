@@ -57,6 +57,8 @@ export interface LessonStepView {
   activity?: string;
   config?: Record<string, unknown>;
   prompt?: string;
+  /** Reading text of a `text` step. */
+  body?: string;
 }
 
 export interface LessonView {
@@ -78,7 +80,7 @@ export class CatalogueService {
     private readonly rules: AppConfig['content'],
   ) {}
 
-  /** Active tracks with their published courses. */
+  /** Active tracks that have published courses, with those courses. */
   async tracks(locale: string): Promise<TrackView[]> {
     const tracks = await this.db
       .selectFrom('tracks')
@@ -94,19 +96,23 @@ export class CatalogueService {
       .orderBy('sort')
       .orderBy('slug')
       .execute();
-    return tracks.map((track) => ({
-      id: track.id,
-      slug: track.slug,
-      title: this.text(track.title, locale),
-      courses: courses
-        .filter((c) => c.track_id === track.id)
-        .map((c) => ({
-          id: c.id,
-          slug: c.slug,
-          title: this.text(c.title, locale),
-          grade: c.grade,
-        })),
-    }));
+    // A track appears once it has a published course, so a track just made
+    // in the studio does not show learners an empty heading.
+    return tracks
+      .map((track) => ({
+        id: track.id,
+        slug: track.slug,
+        title: this.text(track.title, locale),
+        courses: courses
+          .filter((c) => c.track_id === track.id)
+          .map((c) => ({
+            id: c.id,
+            slug: c.slug,
+            title: this.text(c.title, locale),
+            grade: c.grade,
+          })),
+      }))
+      .filter((track) => track.courses.length > 0);
   }
 
   /**
@@ -246,6 +252,8 @@ export class CatalogueService {
     switch (step.type) {
       case 'video':
         return { ...base, mediaId: step.mediaId };
+      case 'text':
+        return { ...base, body: this.text(step.body, locale) };
       case 'activity':
         return {
           ...base,

@@ -1,0 +1,28 @@
+{
+  "handoffVersion": 2,
+  "trackSlug": "school-maths",
+  "courseSlug": "grade-5",
+  "chapterSlug": "components-demo",
+  "assets": [
+    {
+      "externalRef": "demo-polygon-angles",
+      "topicSlug": "demo-topic",
+      "component": "polygon_angles",
+      "placement": "topic_activity",
+      "prompt": {
+        "uz-Latn": "Savol matni.",
+        "ru": "Текст задания."
+      },
+      "config": {
+        "kind": "missing",
+        "sides": 4,
+        "knownAngles": [90, 80, 100]
+      },
+      "mode": "answer",
+      "expectedAnswer": {
+        "value": 90,
+        "unit": "degree"
+      }
+    }
+  ]
+}

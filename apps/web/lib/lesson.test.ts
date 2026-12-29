@@ -3,6 +3,7 @@ import {
   type LessonStep,
   orderSubtitles,
   playbackExpired,
+  withExercises,
   qualityLabel,
   resumeIndex,
   watermarkPosition,
@@ -56,5 +57,35 @@ describe('lesson helpers', () => {
     };
     expect(playbackExpired(playback, Date.parse('2026-11-16T09:59:00Z'))).toBe(false);
     expect(playbackExpired(playback, Date.parse('2026-11-16T09:59:45Z'))).toBe(true);
+  });
+});
+
+describe('withExercises', () => {
+  const lesson = {
+    topicId: 't',
+    versionId: 'v',
+    title: 'T',
+    steps: [
+      { index: 0, type: 'text' as const, completed: true },
+      { index: 1, type: 'practice' as const, completed: false },
+    ],
+  };
+  it('leaves the lesson alone without exercises', () => {
+    expect(withExercises(lesson, [])).toBe(lesson);
+  });
+  it('adds one activity step before the practice', () => {
+    const l = withExercises(lesson, [{ done: true }, { done: false }]);
+    expect(l.steps.map((s) => s.type)).toEqual(['text', 'activity', 'practice']);
+    expect(l.steps[1]).toMatchObject({ index: -1, completed: false });
+    expect(withExercises(lesson, [{ done: true }]).steps[1]!.completed).toBe(true);
+  });
+  it('reuses the lesson’s own activity step', () => {
+    const own = {
+      ...lesson,
+      steps: [{ index: 0, type: 'activity' as const, completed: false }, ...lesson.steps.slice(1)],
+    };
+    const l = withExercises(own, [{ done: true }]);
+    expect(l.steps).toHaveLength(2);
+    expect(l.steps[0]).toMatchObject({ index: 0, completed: true });
   });
 });

@@ -31,7 +31,44 @@ export default defineConfig({
   },
   projects: [
     // Students and parents mostly use phones (UX §1).
-    { name: 'web', testMatch: /web\..*spec\.ts/, use: { ...devices['Pixel 7'] } },
+    {
+      name: 'web',
+      testMatch: /web\..*spec\.ts/,
+      testIgnore: /web\.(activities|qa-recheck)\.spec\.ts/,
+      use: { ...devices['Pixel 7'] },
+    },
     { name: 'studio', testMatch: /studio\..*spec\.ts/, use: { ...devices['Desktop Chrome'] } },
+    // Interactive exercises on three screen sizes (run with E2E_INTERACTIVE=on).
+    { name: 'activities-setup', testMatch: /activities\.setup\.ts/ },
+    ...(
+      [
+        ['activities-desktop', devices['Desktop Chrome']],
+        ['activities-tablet', devices['Galaxy Tab S4']],
+        ['activities-mobile', devices['Pixel 7']],
+      ] as const
+    ).map(([name, device]) => ({
+      name,
+      testMatch: /web\.activities\.spec\.ts/,
+      dependencies: ['activities-setup'],
+      use: { ...device },
+    })),
+    // Re-check of the independent QA on real reviewed content (QA_CONTENT_DIR set; local database only).
+    ...(process.env.QA_CONTENT_DIR
+      ? [
+          { name: 'qa-setup', testMatch: /qa\.setup\.ts/ },
+          ...(
+            [
+              ['qa-desktop', devices['Desktop Chrome']],
+              ['qa-tablet', devices['Galaxy Tab S4']],
+              ['qa-mobile', devices['Pixel 7']],
+            ] as const
+          ).map(([name, device]) => ({
+            name,
+            testMatch: /web\.qa-recheck\.spec\.ts/,
+            dependencies: ['qa-setup'],
+            use: { ...device },
+          })),
+        ]
+      : []),
   ],
 });

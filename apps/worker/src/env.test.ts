@@ -39,4 +39,14 @@ describe('parseWorkerEnv', () => {
       ESKIZ_SENDER: '4546',
     });
   });
+
+  it('lets a staging deploy switch the report SMS off', () => {
+    const prod = {
+      ...base,
+      NODE_ENV: 'production',
+      MEDIA_KEY_SECRET: 'k'.repeat(64),
+      WEB_ORIGIN: 'https://mathpath.vercel.app',
+    };
+    expect(parseWorkerEnv({ ...prod, SMS_PROVIDER: 'off' })).toMatchObject({ SMS_PROVIDER: 'off' });
+  });
 });

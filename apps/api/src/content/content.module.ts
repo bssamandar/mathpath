@@ -14,6 +14,7 @@ import { SubscriptionEntitlements } from '../billing/entitlements';
 import { CatalogueService, Entitlements } from './catalogue.service';
 import { CatalogueController, StudioController } from './content.controller';
 import { QuestionStudioService } from './question-studio.service';
+import { StructureService } from './structure.service';
 import { StudioService } from './studio.service';
 
 @Module({
@@ -36,6 +37,11 @@ import { StudioService } from './studio.service';
       inject: [DB, AuditService, Clock, BUSINESS_RULES],
       useFactory: (db: Kysely<Database>, audit: AuditService, clock: Clock, rules: AppConfig) =>
         new StudioService(db, audit, clock, rules.content),
+    },
+    {
+      provide: StructureService,
+      inject: [DB, AuditService],
+      useFactory: (db: Kysely<Database>, audit: AuditService) => new StructureService(db, audit),
     },
     {
       provide: QuestionStudioService,

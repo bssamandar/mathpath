@@ -1,0 +1,253 @@
+{
+  "handoffVersion": 2,
+  "trackSlug": "school-maths",
+  "courseSlug": "grade-5",
+  "chapterSlug": "extra-components-demo",
+  "assets": [
+    {
+      "externalRef": "demo-data-chart",
+      "topicSlug": "demo-topic",
+      "component": "data_chart",
+      "placement": "topic_activity",
+      "prompt": {
+        "uz-Latn": "Savol matni.",
+        "ru": "Текст задания."
+      },
+      "config": {
+        "chart": "bar",
+        "categories": [
+          {
+            "label": {
+              "uz-Latn": "Dushanba",
+              "ru": "Пн"
+            },
+            "value": 12
+          },
+          {
+            "label": {
+              "uz-Latn": "Seshanba",
+              "ru": "Вт"
+            },
+            "value": 18
+          },
+          {
+            "label": {
+              "uz-Latn": "Chorshanba",
+              "ru": "Ср"
+            },
+            "value": 9
+          },
+          {
+            "label": {
+              "uz-Latn": "Payshanba",
+              "ru": "Чт"
+            },
+            "value": 21
+          }
+        ],
+        "ask": {
+          "type": "total"
+        }
+      },
+      "mode": "answer",
+      "expectedAnswer": {
+        "value": 60
+      }
+    },
+    {
+      "externalRef": "demo-pictogram",
+      "topicSlug": "demo-topic",
+      "component": "data_chart",
+      "placement": "topic_activity",
+      "prompt": {
+        "uz-Latn": "Savol matni.",
+        "ru": "Текст задания."
+      },
+      "config": {
+        "chart": "pictogram",
+        "iconValue": 5,
+        "categories": [
+          {
+            "label": {
+              "uz-Latn": "Olma",
+              "ru": "Яблоки"
+            },
+            "value": 15
+          },
+          {
+            "label": {
+              "uz-Latn": "Nok",
+              "ru": "Груши"
+            },
+            "value": 25
+          }
+        ],
+        "ask": {
+          "type": "difference",
+          "category": 1,
+          "other": 0
+        }
+      },
+      "mode": "answer",
+      "expectedAnswer": {
+        "value": 10
+      }
+    },
+    {
+      "externalRef": "demo-coordinate-plot",
+      "topicSlug": "demo-topic",
+      "component": "coordinate_plot",
+      "placement": "topic_activity",
+      "prompt": {
+        "uz-Latn": "Savol matni.",
+        "ru": "Текст задания."
+      },
+      "config": {
+        "xMin": -2,
+        "xMax": 8,
+        "yMin": -2,
+        "yMax": 8,
+        "showGrid": true,
+        "connect": false,
+        "points": [
+          {
+            "label": "A",
+            "x": 2,
+            "y": 3
+          },
+          {
+            "label": "B",
+            "x": 7,
+            "y": 3
+          }
+        ],
+        "ask": {
+          "type": "distance_x",
+          "point": 0,
+          "other": 1
+        }
+      },
+      "mode": "answer",
+      "expectedAnswer": {
+        "value": 5
+      }
+    },
+    {
+      "externalRef": "demo-angle-relationships",
+      "topicSlug": "demo-topic",
+      "component": "angle_relationships",
+      "placement": "topic_activity",
+      "prompt": {
+        "uz-Latn": "Savol matni.",
+        "ru": "Текст задания."
+      },
+      "config": {
+        "relation": "supplementary",
+        "angle": 65,
+        "showMeasure": true
+      },
+      "mode": "answer",
+      "expectedAnswer": {
+        "value": 115,
+        "unit": "degree"
+      }
+    },
+    {
+      "externalRef": "demo-polygon-angles",
+      "topicSlug": "demo-topic",
+      "component": "polygon_angles",
+      "placement": "topic_activity",
+      "prompt": {
+        "uz-Latn": "Savol matni.",
+        "ru": "Текст задания."
+      },
+      "config": {
+        "kind": "missing",
+        "sides": 4,
+        "knownAngles": [90, 80, 100]
+      },
+      "mode": "answer",
+      "expectedAnswer": {
+        "value": 90,
+        "unit": "degree"
+      }
+    },
+    {
+      "externalRef": "demo-unit-conversion",
+      "topicSlug": "demo-topic",
+      "component": "unit_conversion",
+      "placement": "topic_activity",
+      "prompt": {
+        "uz-Latn": "Savol matni.",
+        "ru": "Текст задания."
+      },
+      "config": {
+        "quantity": "length",
+        "from": "km",
+        "to": "m",
+        "value": 2.5
+      },
+      "mode": "answer",
+      "expectedAnswer": {
+        "value": 2500,
+        "unit": "m"
+      }
+    },
+    {
+      "externalRef": "demo-rate-table",
+      "topicSlug": "demo-topic",
+      "component": "rate_table",
+      "placement": "topic_activity",
+      "prompt": {
+        "uz-Latn": "Savol matni.",
+        "ru": "Текст задания."
+      },
+      "config": {
+        "quantityLabel": {
+          "uz-Latn": "kg",
+          "ru": "кг"
+        },
+        "totalLabel": {
+          "uz-Latn": "so‘m",
+          "ru": "сум"
+        },
+        "rows": [
+          {
+            "quantity": 2,
+            "total": 14000
+          },
+          {
+            "quantity": 5,
+            "total": null
+          }
+        ]
+      },
+      "mode": "answer",
+      "expectedAnswer": {
+        "value": 35000
+      }
+    },
+    {
+      "externalRef": "demo-liquid-volume",
+      "topicSlug": "demo-topic",
+      "component": "liquid_volume",
+      "placement": "topic_activity",
+      "prompt": {
+        "uz-Latn": "Savol matni.",
+        "ru": "Текст задания."
+      },
+      "config": {
+        "shape": "beaker",
+        "capacity": 500,
+        "filled": 350,
+        "unit": "ml",
+        "ticks": 10
+      },
+      "mode": "answer",
+      "expectedAnswer": {
+        "value": 350,
+        "unit": "ml"
+      }
+    }
+  ]
+}

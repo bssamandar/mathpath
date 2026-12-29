@@ -8,6 +8,7 @@ import {
   Headers,
   HttpCode,
   Param,
+  Patch,
   Post,
   Put,
   Query,
@@ -25,6 +26,17 @@ import { Access } from '../identity/permissions';
 import { CatalogueService } from './catalogue.service';
 import { topicVersionInput } from './documents';
 import { QuestionStudioService, questionTemplateInput } from './question-studio.service';
+import {
+  chapterChange,
+  chapterInput,
+  courseChange,
+  courseInput,
+  StructureService,
+  topicChange,
+  topicInput,
+  trackChange,
+  trackInput,
+} from './structure.service';
 import { StudioService } from './studio.service';
 import { QUESTION_TYPES } from '@mathpath/questions';
 
@@ -125,6 +137,7 @@ export class StudioController {
   constructor(
     private readonly studio: StudioService,
     private readonly questions: QuestionStudioService,
+    private readonly structure: StructureService,
   ) {}
 
   /** GET /studio/tree: tracks, courses, chapters and topics, drafts included. */
@@ -132,6 +145,101 @@ export class StudioController {
   @Access('content:author')
   async tree() {
     return this.studio.tree();
+  }
+
+  /** POST /studio/tracks: tracks are visible at once, so only publishers add them. */
+  @Post('tracks')
+  @HttpCode(201)
+  @Access('content:publish')
+  async createTrack(@Body() raw: unknown, @Req() req: AuthedRequest) {
+    return this.structure.createTrack(req.auth!, parseInput(trackInput, raw));
+  }
+
+  /** PATCH /studio/tracks/{trackId} */
+  @Patch('tracks/:trackId')
+  @Access('content:publish')
+  async updateTrack(
+    @Param('trackId') trackId: string,
+    @Body() raw: unknown,
+    @Req() req: AuthedRequest,
+  ) {
+    return this.structure.updateTrack(
+      req.auth!,
+      parseInput(id, trackId),
+      parseInput(trackChange, raw),
+    );
+  }
+
+  /** POST /studio/courses: a draft course. */
+  @Post('courses')
+  @HttpCode(201)
+  @Access('content:author')
+  async createCourse(@Body() raw: unknown, @Req() req: AuthedRequest) {
+    return this.structure.createCourse(req.auth!, parseInput(courseInput, raw));
+  }
+
+  /** PATCH /studio/courses/{courseId}: rename, reorder, publish or archive. */
+  @Patch('courses/:courseId')
+  @Access('content:publish')
+  async updateCourse(
+    @Param('courseId') courseId: string,
+    @Body() raw: unknown,
+    @Req() req: AuthedRequest,
+  ) {
+    return this.structure.updateCourse(
+      req.auth!,
+      parseInput(id, courseId),
+      parseInput(courseChange, raw),
+    );
+  }
+
+  /** POST /studio/chapters: a draft chapter. */
+  @Post('chapters')
+  @HttpCode(201)
+  @Access('content:author')
+  async createChapter(@Body() raw: unknown, @Req() req: AuthedRequest) {
+    return this.structure.createChapter(req.auth!, parseInput(chapterInput, raw));
+  }
+
+  /** PATCH /studio/chapters/{chapterId}: rename, reorder, publish or archive. */
+  @Patch('chapters/:chapterId')
+  @Access('content:publish')
+  async updateChapter(
+    @Param('chapterId') chapterId: string,
+    @Body() raw: unknown,
+    @Req() req: AuthedRequest,
+  ) {
+    return this.structure.updateChapter(
+      req.auth!,
+      parseInput(id, chapterId),
+      parseInput(chapterChange, raw),
+    );
+  }
+
+  /** POST /studio/topics: the topic and its first draft (version 1). */
+  @Post('topics')
+  @HttpCode(201)
+  @Access('content:author')
+  async createTopic(@Body() raw: unknown, @Req() req: AuthedRequest) {
+    const actor = req.auth!;
+    return this.structure.createTopic(actor, parseInput(topicInput, raw), (trx, topicId, title) =>
+      this.studio.firstDraft(trx, actor, topicId, title),
+    );
+  }
+
+  /** PATCH /studio/topics/{topicId}: free or paid, and position in the chapter. */
+  @Patch('topics/:topicId')
+  @Access('content:publish')
+  async updateTopic(
+    @Param('topicId') topicId: string,
+    @Body() raw: unknown,
+    @Req() req: AuthedRequest,
+  ) {
+    return this.structure.updateTopic(
+      req.auth!,
+      parseInput(id, topicId),
+      parseInput(topicChange, raw),
+    );
   }
 
   /** GET /studio/topics/{topicId}/versions */

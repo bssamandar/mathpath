@@ -22,6 +22,8 @@ RUN xcaddy build v2.11.8 \
     --replace github.com/go-jose/go-jose/v4=github.com/go-jose/go-jose/v4@v4.1.7
 
 FROM caddy:2.11.8@sha256:4fcafa98afd1c2e642e353e3c5cf9ddbe892fcee14bc990e7ba2c5b78e51f9cf
+# The pinned base can lag behind Alpine security fixes (openssl, busybox); take them at build time.
+RUN apk upgrade --no-cache
 COPY --from=build /usr/bin/caddy /usr/bin/caddy
 COPY infra/proxy/Caddyfile /etc/caddy/Caddyfile
 COPY infra/proxy/errors /srv/errors

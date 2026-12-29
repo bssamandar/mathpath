@@ -1,0 +1,42 @@
+{
+  "assetsIndexVersion": 1,
+  "trackSlug": "school-maths",
+  "courseSlug": "grade-5",
+  "chapterSlug": "ordinary-fractions",
+  "assets": [
+    {
+      "assetRef": "fraction-bar-figure",
+      "fileName": "fraction-bar.svg",
+      "contentType": "image/svg+xml",
+      "sizeBytes": 281,
+      "sha256": "b9bdbfcb8c810f853d0a58f55587d9116ec7ce8035956a9f7e711affd79453f0",
+      "alt": {
+        "uz-Latn": "Beshdan uch qismi bo'yalgan to'g'ri to'rtburchak",
+        "ru": "Прямоугольник, у которого закрашены три пятых"
+      },
+      "links": [
+        {
+          "type": "topic",
+          "topicSlug": "adding-like-fractions"
+        }
+      ]
+    },
+    {
+      "assetRef": "fraction-bar-photo",
+      "fileName": "fraction-bar.png",
+      "contentType": "image/png",
+      "sizeBytes": 80,
+      "sha256": "800318c03e7204bd814ba36b28e7f51099ab6c45ca55719349c1684b82ce3991",
+      "alt": {
+        "uz-Latn": "Sariq rangli kasr chizmasi",
+        "ru": "Жёлтая схема дроби"
+      },
+      "links": [
+        {
+          "type": "question",
+          "questionRef": "g5-frac-add-like-001"
+        }
+      ]
+    }
+  ]
+}

@@ -1,5 +1,7 @@
 import { Module } from '@nestjs/common';
 import { AdminModule } from './admin/admin.module';
+import { NewsModule } from './news/news.module';
+import { ActivitiesModule } from './activities/activities.module';
 import { ObservabilityModule } from './observability/observability.module';
 import { AssessmentModule } from './assessment/assessment.module';
 import { AuditModule } from './audit/audit.module';
@@ -42,6 +44,8 @@ import { LearningModule } from './learning/learning.module';
     BillingModule,
     ReportingModule,
     AdminModule,
+    NewsModule,
+    ActivitiesModule,
   ],
 })
 export class AppModule {}

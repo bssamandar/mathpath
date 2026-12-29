@@ -12,6 +12,7 @@ import {
   responseFor,
   type TopicStatus,
 } from '../lib/practice';
+import { QuestionPicture } from './activity-step';
 import { RewardLine } from './gamification';
 import { useI18n } from './i18n-provider';
 import { MathText } from './math-text';
@@ -115,6 +116,7 @@ export function PracticeStep({ topicId, onProgress }: { topicId: string; onProgr
           <span>{t('practice.item', { n, total: attempt.itemCount })}</span>
           <progress max={attempt.itemCount} value={n - 1} aria-hidden="true" />
         </div>
+        {question.visual && <QuestionPicture visual={question.visual} />}
         <MathText block text={question.stem} />
         <AnswerArea
           question={question}

@@ -8,11 +8,54 @@ project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
+- Independent QA (Codex) findings, platform side:
+  - F-44: a built figure is graded as a copy of the given one (moved, turned or
+    mirrored) or by stated conditions, never by area alone; degenerate,
+    repeated and self-crossing figures are refused.
+  - F-18: in answer mode the learner's browser no longer receives the answer
+    (place value number, number line target, angle, liquid level).
+  - F-04: numbers are shown grouped (5 938 263) and typed answers with spaces,
+    no-break or narrow no-break spaces are read; wrong groups are refused.
+  - F-45: triangle labels stay inside the drawing at every slider position;
+    `showAltitude: false` no longer draws the height number at the foot.
+  - Re-importing an unchanged chapter no longer rewrites drafts or adds audit
+    entries, and the media plan says "noop" when every picture is already
+    linked.
+  - Topic pictures imported with a chapter are now shown to learners (with
+    alt text and caption) on the lesson's text step; before they were stored
+    but never drawn.
+
+- Interactive exercises: pictures name units as each language writes them
+  ("sm" in Uzbek, "см", "мл" in Russian, not "cm") and write decimals with a
+  comma; tapping the construction grid no longer flips the y coordinate.
 - Studio: a person who is to become an author or admin can now sign in to the
   studio without a role and turn on 2FA, so an admin can grant the staff role.
   Before, the studio turned them away and the role could never be granted.
 
 ### Added
+
+- Contracts v4.1 (backward compatible, docs/contracts/COMPATIBILITY.md):
+  place value table with classes, chart value labels, separate triangle
+  labels, construction by conditions, cube counting, cm3/dm3/m3, a read-only
+  question ref inventory and an import guard against old and new refs side
+  by side (docs/guides/content-ref-migration.md).
+
+- Re-check of the Codex QA on the reviewed chapters 1 and 4
+  (`tests/e2e/specs/web.qa-recheck.spec.ts`, projects qa-desktop, qa-tablet,
+  qa-mobile; run only when `QA_CONTENT_DIR` points at the content): the real
+  importer on a disposable database, a learner's full practice set with a
+  reload, the failed Codex cases, feature flag on and off.
+
+- Browser tests for every interactive exercise component on a desktop, a
+  tablet and a phone in Uzbek and Russian (`tests/e2e/specs/web.activities.spec.ts`),
+  run by the E2E workflow with the API restarted with the feature on.
+
+- Studio: build the catalogue in the content tree. Authors add courses,
+  chapters and topics (as drafts; a new topic opens in the editor with its
+  first version); reviewers and admins also add tracks, rename, reorder,
+  publish or archive courses and chapters, hide tracks and make topics free.
+  New API: `POST /studio/{tracks,courses,chapters,topics}` and `PATCH` on each.
+  A track appears in the learner catalogue only once it has a published course.
 
 - Design documents: PRD, architecture overview, ADR 0001–0009, database schema,
   OpenAPI contract, STRIDE threat model, security plan and UX specification.

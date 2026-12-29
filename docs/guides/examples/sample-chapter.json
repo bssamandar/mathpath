@@ -1,0 +1,117 @@
+{
+  "schemaVersion": 1,
+  "track": {
+    "slug": "school-maths",
+    "title": { "uz-Latn": "Maktab matematikasi", "ru": "Школьная математика" }
+  },
+  "course": {
+    "slug": "grade-5",
+    "grade": 5,
+    "title": { "uz-Latn": "5-sinf matematika", "ru": "Математика, 5 класс" }
+  },
+  "chapter": {
+    "slug": "ordinary-fractions",
+    "title": { "uz-Latn": "Oddiy kasrlar", "ru": "Обыкновенные дроби" }
+  },
+  "topics": [
+    {
+      "slug": "adding-like-fractions",
+      "title": {
+        "uz-Latn": "Maxrajlari bir xil kasrlarni qo'shish",
+        "ru": "Сложение дробей с одинаковыми знаменателями"
+      },
+      "isFree": true,
+      "summary": {
+        "uz-Latn": "Maxraj o'zgarmaydi, suratlar qo'shiladi.",
+        "ru": "Знаменатель не меняется, числители складываются."
+      },
+      "explanation": {
+        "uz-Latn": "Pitsani 7 ta teng bo'lakka bo'lamiz. 2 bo'lak sizniki, 3 bo'lak do'stingizniki.\n\nJami 5 bo'lak, ya'ni 5/7. Bo'laklarning kattaligi (maxraj) o'zgarmadi, soni (surat) qo'shildi.",
+        "ru": "Делим пиццу на 7 равных частей. 2 части ваши, 3 части друга.\n\nВсего 5 частей, то есть 5/7. Размер части (знаменатель) не изменился, а число частей (числитель) сложилось."
+      },
+      "videoScript": {
+        "durationSeconds": 150,
+        "scenes": [
+          {
+            "startSecond": 0,
+            "endSecond": 150,
+            "visual": {
+              "uz-Latn": "Pitsa 7 bo'lakka bo'lingan.",
+              "ru": "Пицца разделена на 7 частей."
+            },
+            "narration": {
+              "uz-Latn": "Bugun kasrlarni qo'shishni o'rganamiz.",
+              "ru": "Сегодня учимся складывать дроби."
+            }
+          }
+        ]
+      },
+      "steps": [
+        { "type": "video", "mediaId": null, "required": true },
+        {
+          "type": "activity",
+          "activity": "step_solver",
+          "config": { "expression": "2/7 + 3/7" },
+          "prompt": { "uz-Latn": "Qadamma-qadam yeching.", "ru": "Решите по шагам." }
+        },
+        { "type": "practice", "minCorrect": 6, "prompt": {} },
+        { "type": "mastery_test" }
+      ],
+      "questions": [
+        {
+          "role": "practice",
+          "type": "numeric",
+          "difficulty": 2,
+          "skills": ["add_like_fractions"],
+          "externalRef": "g5-frac-add-like-001",
+          "body": {
+            "variables": {
+              "a": { "int": [1, 5] },
+              "b": { "int": [1, 5] },
+              "d": { "int": [7, 12] }
+            },
+            "constraints": ["a + b < d"],
+            "stem": {
+              "uz-Latn": "Hisoblang: $\\frac{{a}}{{d}} + \\frac{{b}}{{d}}$. Javobni kasr bilan yozing.",
+              "ru": "Вычислите: $\\frac{{a}}{{d}} + \\frac{{b}}{{d}}$. Ответ запишите дробью."
+            },
+            "answer": { "kind": "fraction", "expr": "(a+b)/d", "accept": ["equivalent"] },
+            "hints": [
+              {
+                "uz-Latn": "Maxraj o'zgarmaydi. Faqat suratlarni qo'shing.",
+                "ru": "Знаменатель не меняется. Складывайте только числители."
+              }
+            ],
+            "solution": {
+              "uz-Latn": "Suratlar: {a} + {b} = {a+b}. Maxraj {d} o'zgarmaydi.",
+              "ru": "Числители: {a} + {b} = {a+b}. Знаменатель {d} не меняется."
+            }
+          }
+        },
+        {
+          "role": "mastery",
+          "type": "single_choice",
+          "difficulty": 3,
+          "skills": ["add_like_fractions"],
+          "externalRef": "g5-frac-add-like-002",
+          "body": {
+            "variables": {
+              "a": { "int": [1, 4] },
+              "b": { "int": [1, 4] },
+              "d": { "int": [6, 11] }
+            },
+            "constraints": ["a + b < d"],
+            "stem": {
+              "uz-Latn": "$\\frac{{a}}{{d}} + \\frac{{b}}{{d}}$ nimaga teng?",
+              "ru": "Чему равно $\\frac{{a}}{{d}} + \\frac{{b}}{{d}}$?"
+            },
+            "answer": { "kind": "choice", "expr": "(a+b)/d", "display": "fraction" },
+            "distractors": ["(a+b)/(2*d)", "a/d + b", "(a*b)/d"],
+            "hints": []
+          }
+        }
+      ],
+      "notes": "Namuna: videoni Studio'da yuklab, shu qadamga biriktiring."
+    }
+  ]
+}

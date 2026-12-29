@@ -1,0 +1,95 @@
+{
+  "schemaVersion": 1,
+  "track": {
+    "slug": "school-maths",
+    "title": {
+      "uz-Latn": "Maktab matematikasi",
+      "ru": "Школьная математика"
+    }
+  },
+  "course": {
+    "slug": "grade-5",
+    "grade": 5,
+    "title": {
+      "uz-Latn": "5-sinf matematika",
+      "ru": "Математика, 5 класс"
+    }
+  },
+  "chapter": {
+    "slug": "volume",
+    "title": {
+      "uz-Latn": "Hajm",
+      "ru": "Объём"
+    }
+  },
+  "topics": [
+    {
+      "slug": "solid-volume",
+      "title": {
+        "uz-Latn": "Fazoviy jismlarning hajmi",
+        "ru": "Объём тела"
+      },
+      "isFree": true,
+      "summary": {
+        "uz-Latn": "Hajm — jism egallagan joy, birlik kublar bilan o'lchanadi.",
+        "ru": "Объём — место, которое занимает тело; измеряется единичными кубами."
+      },
+      "explanation": {
+        "uz-Latn": "1 sm qirrali kubning hajmi 1 sm³. Kuboid hajmi = bo'y × en × balandlik.",
+        "ru": "Объём куба с ребром 1 см равен 1 см³. Объём кубоида = длина × ширина × высота."
+      },
+      "steps": [
+        {
+          "type": "video",
+          "mediaId": null,
+          "required": true
+        },
+        {
+          "type": "practice",
+          "minCorrect": 4,
+          "prompt": {}
+        },
+        {
+          "type": "mastery_test"
+        }
+      ],
+      "questions": [
+        {
+          "role": "practice",
+          "type": "numeric",
+          "difficulty": 2,
+          "skills": ["cuboid_volume"],
+          "externalRef": "g5-solid-volume-q-001",
+          "body": {
+            "variables": {
+              "l": {
+                "int": [2, 9]
+              },
+              "w": {
+                "int": [2, 6]
+              },
+              "h": {
+                "int": [2, 5]
+              }
+            },
+            "stem": {
+              "uz-Latn": "Kuboidning bo'yi {l} sm, eni {w} sm, balandligi {h} sm. Hajmini toping (sm³).",
+              "ru": "Длина кубоида {l} см, ширина {w} см, высота {h} см. Найдите его объём (см³)."
+            },
+            "answer": {
+              "kind": "number",
+              "expr": "l * w * h"
+            },
+            "hints": [
+              {
+                "uz-Latn": "Hajm = bo'y × en × balandlik",
+                "ru": "Объём = длина × ширина × высота"
+              }
+            ]
+          }
+        }
+      ],
+      "notes": "Namuna (sintaksis uchun), darslik 111-bet. To'liq mavzu uchun kamida 17 savol kerak (prompt v4)."
+    }
+  ]
+}

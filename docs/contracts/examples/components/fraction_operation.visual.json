@@ -1,0 +1,29 @@
+{
+  "handoffVersion": 1,
+  "trackSlug": "school-maths",
+  "courseSlug": "grade-5",
+  "chapterSlug": "components-demo",
+  "assets": [
+    {
+      "externalRef": "demo-fraction-operation",
+      "topicSlug": "demo-topic",
+      "component": "fraction_operation",
+      "placement": "topic_activity",
+      "prompt": {
+        "uz-Latn": "Savol matni.",
+        "ru": "Текст задания."
+      },
+      "config": {
+        "a": 1,
+        "b": 4,
+        "c": 1,
+        "d": 2,
+        "operation": "add"
+      },
+      "mode": "answer",
+      "expectedAnswer": {
+        "value": 0.75
+      }
+    }
+  ]
+}

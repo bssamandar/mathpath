@@ -1,0 +1,55 @@
+{
+  "handoffVersion": 1,
+  "trackSlug": "school-maths",
+  "courseSlug": "grade-5",
+  "chapterSlug": "components-demo",
+  "assets": [
+    {
+      "externalRef": "demo-drag-drop",
+      "topicSlug": "demo-topic",
+      "component": "drag_drop",
+      "placement": "topic_activity",
+      "prompt": {
+        "uz-Latn": "Savol matni.",
+        "ru": "Текст задания."
+      },
+      "config": {
+        "items": [
+          {
+            "id": "a",
+            "text": {
+              "uz-Latn": "3",
+              "ru": "3"
+            }
+          },
+          {
+            "id": "b",
+            "text": {
+              "uz-Latn": "4",
+              "ru": "4"
+            }
+          }
+        ],
+        "targets": [
+          {
+            "id": "odd",
+            "text": {
+              "uz-Latn": "Toq",
+              "ru": "Нечётные"
+            },
+            "itemIds": ["a"]
+          },
+          {
+            "id": "even",
+            "text": {
+              "uz-Latn": "Juft",
+              "ru": "Чётные"
+            },
+            "itemIds": ["b"]
+          }
+        ]
+      },
+      "mode": "explore"
+    }
+  ]
+}

@@ -3,16 +3,19 @@
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { Suspense, use, useCallback, useEffect, useState } from 'react';
-import { ActivityStep } from '../../../components/activities';
+import { ActivityStep } from '../../../components/activity-step';
 import { useI18n } from '../../../components/i18n-provider';
+import { NumberText } from '../../../components/math-text';
 import { SignedIn } from '../../../components/signed-in';
+import { TopicPictures } from '../../../components/topic-pictures';
 import { MasteryStep } from '../../../components/mastery-step';
 import { PracticeStep } from '../../../components/practice-step';
 import { Button, ErrorText } from '../../../components/ui';
 import { useLoad } from '../../../components/use-load';
 import { VideoPlayer } from '../../../components/video-player';
 import { api } from '../../../lib/api';
-import { type Lesson, type LessonStep, resumeIndex } from '../../../lib/lesson';
+import type { Activity } from '../../../lib/activities';
+import { type Lesson, type LessonStep, resumeIndex, withExercises } from '../../../lib/lesson';
 
 /** The lesson player (UX S4–S5): one step at a time, with a stepper on top. */
 export default function LearnPage({ params }: { params: Promise<{ topicId: string }> }) {
@@ -32,7 +35,17 @@ function LessonView({ topicId }: { topicId: string }) {
     () => api<Lesson>(`/topics/${topicId}/lesson?locale=${encodeURIComponent(locale)}`),
     [topicId, locale],
   );
-  const { data: lesson, error } = useLoad(load);
+  const { data: base, error } = useLoad(load);
+  // Interactive exercises are optional: while the feature is off the list is empty.
+  const loadActivities = useCallback(
+    () =>
+      api<{ items: Activity[] }>(
+        `/topics/${topicId}/activities?locale=${encodeURIComponent(locale)}`,
+      ).then((r) => r.items),
+    [topicId, locale],
+  );
+  const { data: activities, reload: reloadActivities } = useLoad(loadActivities);
+  const lesson = base && activities ? withExercises(base, activities) : base;
   const [current, setCurrent] = useState<number | null>(null);
   const [seen, setSeen] = useState<Set<number>>(new Set());
   const [finished, setFinished] = useState(false);
@@ -51,13 +64,22 @@ function LessonView({ topicId }: { topicId: string }) {
    * interrupting the learner for.
    */
   const completeStep = (s: LessonStep | undefined) => {
-    if (!s || s.completed || (s.type !== 'video' && s.type !== 'activity')) return;
+    if (!s || s.index < 0 || s.completed || (s.type !== 'video' && s.type !== 'activity')) return;
     api(`/topics/${topicId}/steps/${s.index}/complete`, { method: 'POST' }).catch(() => {});
   };
-  /** Leaving a step: everything but an unsolved activity counts as seen. */
+  /**
+   * Leaving a step: everything but unsolved exercises counts as seen. The
+   * activity step is recorded with the server's own flag, since the merged one
+   * already reads "done" once every exercise is solved.
+   */
   const leave = (index: number) => {
     const s = lesson?.steps[index];
-    if (s?.type === 'activity') return;
+    if (s?.type === 'activity') {
+      if ((activities ?? []).some((a) => !a.done)) return;
+      markSeen(index);
+      completeStep(base?.steps.find((b) => b.index === s.index));
+      return;
+    }
     markSeen(index);
     completeStep(s);
   };
@@ -100,20 +122,29 @@ function LessonView({ topicId }: { topicId: string }) {
             </section>
           ) : (
             step && (
-              <StepView
-                key={step.index}
-                step={step}
-                topicId={topicId}
-                courseId={courseId}
-                onDone={() => {
-                  markSeen(current);
-                  completeStep(step);
-                }}
-                onPractise={() => {
-                  const practice = lesson.steps.findIndex((s) => s.type === 'practice');
-                  if (practice !== -1) goTo(practice);
-                }}
-              />
+              <>
+                {/* the topic's pictures go with its explanation, or the first step when there is none */}
+                {(step.type === 'text' ||
+                  (current === 0 && !lesson.steps.some((s) => s.type === 'text'))) && (
+                  <TopicPictures topicId={topicId} />
+                )}
+                <StepView
+                  key={step.index}
+                  step={step}
+                  topicId={topicId}
+                  courseId={courseId}
+                  activities={activities ?? []}
+                  onActivityChange={reloadActivities}
+                  onDone={() => {
+                    markSeen(current);
+                    completeStep(step);
+                  }}
+                  onPractise={() => {
+                    const practice = lesson.steps.findIndex((s) => s.type === 'practice');
+                    if (practice !== -1) goTo(practice);
+                  }}
+                />
+              </>
             )
           )}
 
@@ -156,12 +187,16 @@ function StepView({
   step,
   topicId,
   courseId,
+  activities,
+  onActivityChange,
   onDone,
   onPractise,
 }: {
   step: LessonStep;
   topicId: string;
   courseId: string | null;
+  activities: Activity[];
+  onActivityChange(): void;
   onDone(): void;
   onPractise(): void;
 }) {
@@ -169,10 +204,26 @@ function StepView({
   if (step.type === 'video' && step.mediaId) {
     return <VideoPlayer mediaId={step.mediaId} onEnded={onDone} />;
   }
+  if (step.type === 'text') {
+    return (
+      <section className="lesson-text">
+        {(step.body ?? '').split(/\n{2,}/).map((paragraph, i) => (
+          // Plain text only (C-13): paragraphs are split on blank lines, never parsed as markup.
+          <p key={i}>
+            <NumberText text={paragraph} />
+          </p>
+        ))}
+      </section>
+    );
+  }
   if (step.type === 'practice') {
     return (
       <>
-        {step.prompt && <p className="lead">{step.prompt}</p>}
+        {step.prompt && (
+          <p className="lead">
+            <NumberText text={step.prompt} />
+          </p>
+        )}
         <PracticeStep topicId={topicId} onProgress={onDone} />
       </>
     );
@@ -180,10 +231,24 @@ function StepView({
   if (step.type === 'mastery_test') {
     return <MasteryStep topicId={topicId} courseId={courseId} onPractise={onPractise} />;
   }
-  if (step.type === 'activity') return <ActivityStep step={step} onSolved={onDone} />;
+  if (step.type === 'activity' && activities.length > 0) {
+    return <ActivityStep activities={activities} onChange={onActivityChange} />;
+  }
+  if (step.type === 'review') {
+    return (
+      <section className="step-placeholder">
+        <p className="lead">{t('lesson.reviewStep')}</p>
+      </section>
+    );
+  }
   return (
     <section className="step-placeholder">
-      <p className="lead">{t('lesson.reviewStep')}</p>
+      {step.prompt && (
+        <p className="lead">
+          <NumberText text={step.prompt} />
+        </p>
+      )}
+      <p className="hint">{t('lesson.comingSoon')}</p>
     </section>
   );
 }

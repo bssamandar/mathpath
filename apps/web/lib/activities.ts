@@ -1,285 +1,265 @@
+import { groupDigits } from './number-format';
+
 /**
- * Interactive lesson activities (PRD §5.2): fraction model, number line,
- * step-by-step solver and drag-and-drop. The lesson API passes each step's
- * `config` as the author wrote it in the studio (free JSON), so every parser
- * here accepts only what it understands and returns null for anything else;
- * the player then shows a neutral "not set up" note instead of breaking.
- *
- * Config formats (also shown as examples in the studio's step editor):
- *
- *   fraction_model  { "shape": "circle" | "bar" | "grid", "parts": 4, "target": [1, 4] }
- *   number_line     { "min": 0, "max": 1, "ticks": 8, "target": [3, 8] }   target may be a number
- *   step_solver     { "expression": "2/7 + 3/7" }                           a/b ± c/d
- *                or { "steps": [{ "prompt": "…" | { "uz-Latn": "…" }, "answer": "5/7" }] }
- *   drag_drop       { "targets": ["< 1/2", "> 1/2"],
- *                     "items": [{ "label": "1/3", "target": 0 }, { "label": "3/4", "target": 1 }] }
- *
- * Labels and prompts may be plain text or `{ "uz-Latn": …, "ru": …, "en": … }`.
- * Grading happens on the device: activities are for learning, not marks.
+ * Interactive exercises on the learner side (docs/interactive-upgrade.md).
+ * Pure helpers for drawing; the server decides what is correct.
  */
 
-/** A fraction as [numerator, denominator], denominator > 0. */
-export type Frac = readonly [number, number];
-
-const isInt = (v: unknown): v is number => typeof v === 'number' && Number.isInteger(v);
-
-export function gcd(a: number, b: number): number {
-  a = Math.abs(a);
-  b = Math.abs(b);
-  while (b) [a, b] = [b, a % b];
-  return a || 1;
+export interface Activity {
+  revisionId: string;
+  ref: string;
+  component: string;
+  mode: 'explore' | 'answer' | 'display';
+  kind:
+    | 'number'
+    | 'drag_drop'
+    | 'matching'
+    | 'construct'
+    | 'explore'
+    | 'choice'
+    | 'multi'
+    | 'order';
+  /** Choice, multiple-choice and ordering: ids and text in this learner's order. */
+  options?: { id: string; text: string }[];
+  supported: boolean;
+  prompt: string;
+  config: Record<string, unknown>;
+  unit: string | null;
+  done: boolean;
+  /** Set when the numbers are drawn per learner: attempts must name this instance. */
+  instanceId?: string;
+  /** A parametric explore exercise: sliders and read-outs. */
+  explore?: ExploreState;
 }
 
-export const lcm = (a: number, b: number) => Math.abs(a * b) / gcd(a, b);
-
-export const sameValue = (a: Frac, b: Frac) => a[0] * b[1] === b[0] * a[1];
-
-export function reduce([n, d]: Frac): Frac {
-  const g = gcd(n, d);
-  return [n / g, d / g];
+export interface ExploreState {
+  parameters: {
+    name: string;
+    label: string;
+    min: number;
+    max: number;
+    step: number;
+    value: number;
+    unit?: string;
+  }[];
+  readouts: { label: string; value: string; unit?: string }[];
 }
 
-function asFrac(v: unknown): Frac | null {
-  if (Array.isArray(v) && v.length === 2 && isInt(v[0]) && isInt(v[1]) && v[1] > 0) {
-    return [v[0], v[1]];
+export interface Grade {
+  correct: boolean | null;
+  reason?: 'format' | 'unit' | 'not_simplified' | 'form';
+  triesLeft: number;
+}
+
+/**
+ * Unit names as a pupil reads them: Uzbek schools write "sm", Russian ones
+ * "см". Content stores the international code (cm, ml, ...); English and any
+ * unknown code are shown as stored.
+ */
+const UNIT_NAMES: Partial<Record<string, Record<string, string>>> = {
+  'uz-Latn': { cm: 'sm', h: 'soat', s: 'sek' },
+  ru: {
+    mm: 'мм',
+    cm: 'см',
+    dm: 'дм',
+    m: 'м',
+    km: 'км',
+    g: 'г',
+    kg: 'кг',
+    t: 'т',
+    ml: 'мл',
+    l: 'л',
+    s: 'с',
+    min: 'мин',
+    h: 'ч',
+  },
+};
+
+/** "cm2" is shown as "cm²" ("sm²" in Uzbek, "см²" in Russian), "degree" as "°". */
+export function unitLabel(unit: string, locale = 'en'): string {
+  if (unit === 'degree') return '°';
+  const power = /([23])$/.exec(unit)?.[1];
+  const base = power ? unit.slice(0, -1) : unit;
+  const name = UNIT_NAMES[locale]?.[base] ?? base;
+  return name + (power === '2' ? '²' : power === '3' ? '³' : '');
+}
+
+/** A number as written in the reader's language: see lib/number-format.ts. */
+export { formatNumber } from './number-format';
+
+/** Positions of the ticks of a number line, from 0 (left) to 1 (right), with their values. */
+export function lineTicks(
+  min: number,
+  max: number,
+  ticks: number,
+): { at: number; value: number }[] {
+  const out: { at: number; value: number }[] = [];
+  for (let i = 0; i <= ticks; i += 1) {
+    const at = i / ticks;
+    out.push({ at, value: Number((min + (max - min) * at).toPrecision(12)) });
   }
-  return null;
+  return out;
 }
 
-/** "5/7", "-3/4" or "2" (also with spaces); null for anything else. */
-export function parseFraction(text: string): Frac | null {
-  const m = /^\s*(-?\d{1,6})\s*(?:\/\s*(\d{1,6}))?\s*$/.exec(text);
-  if (!m) return null;
-  const d = m[2] === undefined ? 1 : Number(m[2]);
-  return d === 0 ? null : [Number(m[1]), d];
+/** The slice outline of one part of a circle, as an SVG path. Part 0 starts at the top. */
+export function slicePath(index: number, parts: number, r: number, cx: number, cy: number): string {
+  const angle = (i: number) => (i / parts) * 2 * Math.PI - Math.PI / 2;
+  const [a0, a1] = [angle(index), angle(index + 1)];
+  const p = (a: number) =>
+    `${(cx + r * Math.cos(a)).toFixed(2)} ${(cy + r * Math.sin(a)).toFixed(2)}`;
+  if (parts === 1)
+    return `M ${cx - r} ${cy} a ${r} ${r} 0 1 0 ${2 * r} 0 a ${r} ${r} 0 1 0 ${-2 * r} 0`;
+  return `M ${cx} ${cy} L ${p(a0)} A ${r} ${r} 0 ${a1 - a0 > Math.PI ? 1 : 0} 1 ${p(a1)} Z`;
 }
 
-export const formatFraction = ([n, d]: Frac) => (d === 1 ? String(n) : `${n}/${d}`);
-
-/** Text that may be localised: picks the reader's language, then Uzbek, then any. */
-export function localText(value: unknown, locale: string): string | null {
-  if (typeof value === 'string') return value;
-  if (value && typeof value === 'object' && !Array.isArray(value)) {
-    const map = value as Record<string, unknown>;
-    for (const key of [locale, 'uz-Latn', ...Object.keys(map)]) {
-      if (typeof map[key] === 'string' && map[key]) return map[key];
-    }
-  }
-  return null;
-}
-
-const record = (config: unknown): Record<string, unknown> | null =>
-  config && typeof config === 'object' && !Array.isArray(config)
-    ? (config as Record<string, unknown>)
-    : null;
-
-// ── Fraction model ─────────────────────────────────────────
-
-export interface FractionModel {
-  shape: 'circle' | 'bar' | 'grid';
-  parts: number;
-  /** Null: free exploration, any shading is fine. */
-  target: Frac | null;
-}
-
-export function parseFractionModel(config: unknown): FractionModel | null {
-  const c = record(config);
-  if (!c) return null;
-  const parts = c.parts ?? 4;
-  if (!isInt(parts) || parts < 2 || parts > 24) return null;
-  const shape = c.shape ?? 'bar';
-  if (shape !== 'circle' && shape !== 'bar' && shape !== 'grid') return null;
-  const target = c.target === undefined ? null : asFrac(c.target);
-  if (c.target !== undefined && (!target || target[0] < 0 || target[0] > target[1])) return null;
-  // The target must be reachable with whole parts (1/2 of 4 parts is, 1/3 of 4 is not).
-  if (target && (target[0] * parts) % target[1] !== 0) return null;
-  return { shape, parts, target };
-}
-
-export type ShadeResult = 'correct' | 'too_many' | 'too_few';
-
-export function checkShading(model: FractionModel, shaded: number): ShadeResult {
-  if (!model.target) return 'correct';
-  const cmp = shaded * model.target[1] - model.target[0] * model.parts;
-  return cmp === 0 ? 'correct' : cmp > 0 ? 'too_many' : 'too_few';
-}
-
-// ── Number line ────────────────────────────────────────────
-
-export interface NumberLine {
-  min: number;
-  max: number;
-  /** Number of equal intervals between min and max. */
-  ticks: number;
-  /** The tick index that is the answer; null: free exploration. */
-  answer: number | null;
-}
-
-export function parseNumberLine(config: unknown): NumberLine | null {
-  const c = record(config);
-  if (!c) return null;
-  const min = c.min ?? 0;
-  const max = c.max ?? 1;
-  const ticks = c.ticks ?? 10;
-  if (!isInt(min) || !isInt(max) || max <= min) return null;
-  if (!isInt(ticks) || ticks < 1 || ticks > 40) return null;
-  let answer: number | null = null;
-  if (c.target !== undefined) {
-    const target = typeof c.target === 'number' ? null : asFrac(c.target);
-    // index = (value - min) * ticks / (max - min), computed exactly for fractions.
-    const num = target
-      ? (target[0] - min * target[1]) * ticks
-      : typeof c.target === 'number'
-        ? (c.target - min) * ticks
-        : NaN;
-    const den = target ? target[1] * (max - min) : max - min;
-    const index = num / den;
-    if (!Number.isInteger(index) || index < 0 || index > ticks) return null;
-    answer = index;
-  }
-  return { min, max, ticks, answer };
-}
-
-/** The value at a tick, as a reduced fraction. */
-export function tickValue(line: NumberLine, index: number): Frac {
-  return reduce([line.min * line.ticks + index * (line.max - line.min), line.ticks]);
-}
-
-export type LineResult = 'correct' | 'left' | 'right';
-
-/** "left": the answer is further left than the pick. */
-export function checkTick(line: NumberLine, index: number): LineResult {
-  if (line.answer === null || index === line.answer) return 'correct';
-  return index > line.answer ? 'left' : 'right';
-}
-
-// ── Step solver ────────────────────────────────────────────
-
-/** One step: a question, the answer, and an optional hint (each as a message or text). */
-export interface SolverStep {
-  prompt: Message;
-  answer: Frac;
-  /** The answer must be written in lowest terms (the "simplify" step). */
-  reduced: boolean;
-  hint: Message | null;
-}
-
-/** Either a dictionary key with values, or text the author wrote. */
-export type Message = { key: string; values?: Record<string, string | number> } | { text: string };
-
-export interface Solver {
-  steps: SolverStep[];
-  /** The whole solution, shown at the end ("2/7 + 3/7 = 5/7"); null for authored steps. */
-  summary: string | null;
-}
-
-/** Builds the steps for "a/b + c/d" or "a/b - c/d". */
-export function solverForExpression(expression: string): Solver | null {
-  const m = /^\s*(\d{1,4})\s*\/\s*(\d{1,4})\s*([+-])\s*(\d{1,4})\s*\/\s*(\d{1,4})\s*$/.exec(
-    expression,
-  );
-  if (!m) return null;
-  const [a, b, op, c, d] = [Number(m[1]), Number(m[2]), m[3], Number(m[4]), Number(m[5])];
-  if (b === 0 || d === 0) return null;
-  const add = op === '+';
-  const L = lcm(b, d);
-  const a2 = (a * L) / b;
-  const c2 = (c * L) / d;
-  const n = add ? a2 + c2 : a2 - c2;
-  const steps: SolverStep[] = [
-    b === d
-      ? {
-          prompt: { key: 'solver.sameDenominator' },
-          answer: [L, 1],
-          reduced: false,
-          hint: { key: 'solver.hintSame' },
-        }
-      : {
-          prompt: { key: 'solver.commonDenominator' },
-          answer: [L, 1],
-          reduced: false,
-          hint: { key: 'solver.hintLcm', values: { b, d } },
-        },
-    {
-      prompt: { key: add ? 'solver.addNumerators' : 'solver.subtractNumerators', values: { d: L } },
-      answer: [n, 1],
-      reduced: false,
-      hint:
-        b === d
-          ? { key: add ? 'solver.hintAddSame' : 'solver.hintSubSame', values: { a, c } }
-          : { key: 'solver.hintConvert', values: { a, b, c, d, a2, c2, L } },
-    },
-  ];
-  const result = reduce([n, L]);
-  if (result[1] !== L) {
-    steps.push({
-      prompt: { key: 'solver.simplify', values: { f: `${n}/${L}` } },
-      answer: result,
-      reduced: true,
-      hint: { key: 'solver.hintSimplify', values: { g: gcd(n, L) } },
-    });
-  }
+/**
+ * Where the triangle's corners go in a 0..100 wide box, keeping the real
+ * proportions: base on the bottom, the apex `apexOffset` from the left end
+ * (it may lie outside the base for an obtuse triangle).
+ */
+export function triangleLayout(base: number, height: number, apexOffset: number) {
+  const left = Math.min(0, apexOffset);
+  const right = Math.max(base, apexOffset);
+  const width = right - left;
+  const scale = Math.min(240 / width, 150 / height);
+  const x0 = 30 + (240 - width * scale) / 2;
+  const y0 = 20 + 150; // the base line
+  const bx = (v: number) => x0 + (v - left) * scale;
   return {
-    steps,
-    summary: `${a}/${b} ${op} ${c}/${d} = ${formatFraction(result)}`,
+    scale,
+    a: { x: bx(0), y: y0 },
+    b: { x: bx(base), y: y0 },
+    apex: { x: bx(apexOffset), y: y0 - height * scale },
+    foot: { x: bx(apexOffset), y: y0 },
   };
 }
 
-export function parseSolver(config: unknown, locale: string): Solver | null {
-  const c = record(config);
-  if (!c) return null;
-  if (typeof c.expression === 'string') return solverForExpression(c.expression);
-  if (!Array.isArray(c.steps) || c.steps.length === 0 || c.steps.length > 12) return null;
-  const steps: SolverStep[] = [];
-  for (const raw of c.steps) {
-    const s = record(raw);
-    const prompt = s && localText(s.prompt, locale);
-    const answer = s && typeof s.answer === 'string' ? parseFraction(s.answer) : null;
-    if (!s || !prompt || !answer) return null;
-    const hint = localText(s.hint, locale);
-    steps.push({
-      prompt: { text: prompt },
-      answer,
-      reduced: false,
-      hint: hint ? { text: hint } : null,
-    });
+/** Rough width of a label in drawing units (digits and Latin/Cyrillic letters at most ~0.62 em). */
+export const textWidth = (text: string, size: number) => text.length * size * 0.62;
+
+export interface Box {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+/**
+ * Where the triangle's labels go and the viewBox that holds the drawing and
+ * every label with 6 units to spare (F-45). The base label sits under the
+ * base; the height label beside the altitude, on the side away from the
+ * triangle's body, and on the left when the right side has no room.
+ */
+export function triangleLabels(
+  l: ReturnType<typeof triangleLayout>,
+  baseText: string | null,
+  heightText: string | null,
+  size = 12,
+): {
+  base?: { x: number; y: number };
+  height?: { x: number; y: number; anchor: 'start' | 'end' };
+  viewBox: Box;
+} {
+  const pad = 6;
+  const xs = [l.a.x, l.b.x, l.apex.x, l.foot.x];
+  const ys = [l.a.y, l.apex.y];
+  const out: ReturnType<typeof triangleLabels> = { viewBox: { x: 0, y: 0, width: 0, height: 0 } };
+  if (baseText) {
+    const x = (l.a.x + l.b.x) / 2;
+    const y = l.a.y + 16;
+    out.base = { x, y };
+    const w = textWidth(baseText, size);
+    xs.push(x - w / 2, x + w / 2);
+    ys.push(y);
   }
-  return { steps, summary: null };
-}
-
-export function checkSolverStep(step: SolverStep, input: string): boolean {
-  const given = parseFraction(input);
-  if (!given || !sameValue(given, step.answer)) return false;
-  if (!step.reduced) return true;
-  const [n, d] = reduce(given);
-  return n === given[0] && d === given[1];
-}
-
-// ── Drag and drop ──────────────────────────────────────────
-
-export interface DragDrop {
-  targets: string[];
-  items: { label: string; target: number }[];
-}
-
-export function parseDragDrop(config: unknown, locale: string): DragDrop | null {
-  const c = record(config);
-  if (!c || !Array.isArray(c.targets) || !Array.isArray(c.items)) return null;
-  const targets = c.targets.map((v) => localText(v, locale));
-  if (targets.length < 2 || targets.length > 6 || targets.some((v) => !v)) return null;
-  const items: DragDrop['items'] = [];
-  for (const raw of c.items) {
-    const item = record(raw);
-    const label = item && localText(item.label, locale);
-    if (!item || !label || !isInt(item.target) || item.target < 0) return null;
-    if (item.target >= targets.length) return null;
-    items.push({ label, target: item.target });
+  if (heightText) {
+    const w = textWidth(heightText, size);
+    const y = (l.apex.y + l.foot.y) / 2 + size / 3;
+    // right of the altitude unless the triangle's body lies there and the left is clear
+    const bodyRight = (l.a.x + l.b.x) / 2 > l.foot.x;
+    const anchor: 'start' | 'end' = bodyRight && l.foot.x - 4 - w >= 0 ? 'end' : 'start';
+    const x = anchor === 'start' ? l.foot.x + 4 : l.foot.x - 4;
+    out.height = { x, y, anchor };
+    xs.push(anchor === 'start' ? x + w : x - w);
+    ys.push(y - size, y);
   }
-  if (items.length < 1 || items.length > 12) return null;
-  return { targets: targets as string[], items };
+  const minX = Math.min(0, ...xs) - (Math.min(...xs) < pad ? pad : 0);
+  const maxX = Math.max(300, ...xs.map((v) => v + pad));
+  const minY = Math.min(0, ...ys.map((v) => v - pad));
+  const maxY = Math.max(200, ...ys.map((v) => v + pad));
+  out.viewBox = { x: minX, y: minY, width: maxX - minX, height: maxY - minY };
+  return out;
 }
 
-/** Indexes of the items that are placed in the wrong box (unplaced ones count as wrong). */
-export function wrongPlacements(game: DragDrop, placed: readonly (number | null)[]): number[] {
-  return game.items.flatMap((item, i) => (placed[i] === item.target ? [] : [i]));
+/** Digits of a whole number with the place each one stands in (0 = ones). */
+export function placeDigits(n: number): { digit: number; place: number }[] {
+  const digits = String(Math.trunc(n)).split('');
+  return digits.map((d, i) => ({ digit: Number(d), place: digits.length - 1 - i }));
+}
+
+/** "3000 + 400 + 5": the non-zero places, largest first. */
+export function expandedForm(n: number): string {
+  return expandedFromPlaces(placeDigits(n));
+}
+
+/** The expanded form from digits in their places. */
+export function expandedFromPlaces(
+  places: readonly { digit: number; place: number }[],
+  locale: string = 'en',
+): string {
+  return places
+    .filter((p) => p.digit !== 0)
+    .map((p) => groupDigits(String(p.digit) + '0'.repeat(p.place), locale))
+    .join(' + ');
+}
+
+/**
+ * Cells of a decimal or percent grid. `parts` of 10 gives one row of 10;
+ * 100 gives 10 x 10; 1000 also shows 100 cells, each worth 10 parts, so a
+ * cell can be partly filled (0..1).
+ */
+export function gridCells(filled: number, parts: number): number[] {
+  const cells = Math.min(parts, 100);
+  const per = parts / cells;
+  return Array.from({ length: cells }, (_, i) =>
+    Math.max(0, Math.min(1, (filled - i * per) / per)),
+  );
+}
+
+/** The expression as a learner reads it: × ÷ and a real minus sign. */
+export function prettyExpression(expression: string): string {
+  return expression.replace(/\*/g, '×').replace(/\//g, '÷').replace(/-/g, '−').replace(/\s+/g, ' ');
+}
+
+/** LaTeX of "a/b ∘ c/d" for the fraction exercise. */
+export function fractionOperationTex(
+  a: number,
+  b: number,
+  c: number,
+  d: number,
+  operation: string,
+): string {
+  const sign: Record<string, string> = {
+    add: '+',
+    subtract: '-',
+    multiply: '\\times',
+    divide: '\\div',
+  };
+  return `\\frac{${a}}{${b}} ${sign[operation] ?? '+'} \\frac{${c}}{${d}}`;
+}
+
+/** The mean of the values, as the level the bars would settle at. */
+export function mean(values: readonly number[]): number {
+  return values.reduce((s, v) => s + v, 0) / values.length;
+}
+
+/**
+ * The grid point under a tap on the construction grid, from where the tap is
+ * in the picture (0..1 across and down). The picture has one empty cell of
+ * margin on each side, rows grow upwards, and points snap to half cells.
+ */
+export function gridPointAt(fx: number, fy: number, size: number): [number, number] {
+  const cells = size + 2;
+  const snap = (v: number) => Math.max(0, Math.min(size, Math.round(v * 2) / 2));
+  return [snap(fx * cells - 1), snap(cells - 1 - fy * cells)];
 }

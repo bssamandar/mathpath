@@ -176,6 +176,8 @@ function TopicEditor({ topicId, me }: { topicId: string; me: Me }) {
         </div>
         <p>
           <Link href={`/topics/${topicId}/questions`}>{t('questions.open')}</Link>
+          {' · '}
+          <Link href={`/topics/${topicId}/visuals`}>{t('visuals.open')}</Link>
         </p>
         {!editable && (
           <p className="hint">{t('editor.readOnly', { status: t(`status.${version.status}`) })}</p>

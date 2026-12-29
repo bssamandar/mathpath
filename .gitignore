@@ -33,3 +33,6 @@ Thumbs.db
 .idea/
 .vscode/*
 !.vscode/extensions.json
+
+# State the activities setup project leaves for the viewport projects.
+tests/e2e/.activities/

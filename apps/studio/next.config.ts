@@ -39,6 +39,8 @@ const nextConfig: NextConfig = {
     ? { output: 'standalone', outputFileTracingRoot: path.join(__dirname, '..', '..') }
     : {}),
   reactStrictMode: true,
+  // The Studio preview draws exercises with the learner app's own components.
+  experimental: { externalDir: true },
   async headers() {
     return [{ source: '/:path*', headers: securityHeaders }];
   },

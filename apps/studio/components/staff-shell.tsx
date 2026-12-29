@@ -14,12 +14,13 @@ export interface Me {
   roles: string[];
 }
 
-type Icon = 'home' | 'tree' | 'users' | 'risk' | 'payments' | 'promo' | 'audit';
+type Icon = 'home' | 'tree' | 'news' | 'users' | 'risk' | 'payments' | 'promo' | 'audit';
 
 /** Stroke icons for the side menu; each sits next to its label. */
 const ICONS: Record<Icon, ReactNode> = {
   home: <path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z" />,
   tree: <path d="M4 5h6M4 12h6M4 19h6M14 5h6M14 12h6M14 19h6" />,
+  news: <path d="M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2M8 9h5M8 13h5" />,
   users: (
     <>
       <circle cx="9" cy="8" r="3.5" />
@@ -80,6 +81,9 @@ export function StaffShell({ children }: { children: (me: Me) => ReactNode }) {
   const main: Item[] = [
     { href: '/', label: t('nav.home'), icon: 'home' },
     { href: '/content', label: t('nav.tree'), icon: 'tree' },
+    ...(me.roles.includes('admin') || me.roles.includes('reviewer')
+      ? [{ href: '/news', label: t('nav.news'), icon: 'news' as const }]
+      : []),
   ];
   const admin: Item[] = me.roles.includes('admin')
     ? [

@@ -56,6 +56,8 @@ tags:
   - name: Certificates
   - name: Classroom
   - name: Reports
+  - name: News
+    description: Announcements on the home page.
   - name: Studio
     description: Content management (authors, reviewers).
   - name: Admin
@@ -738,7 +740,13 @@ paths:
       security: []
       x-permission: public
       parameters:
-        - { name: locale, in: query, required: false, schema: { $ref: '#/components/schemas/Locale' }, description: 'Language of the returned texts. Without it, Accept-Language decides, then the default locale; a missing translation falls back to the default.' }
+        - {
+            name: locale,
+            in: query,
+            required: false,
+            schema: { $ref: '#/components/schemas/Locale' },
+            description: 'Language of the returned texts. Without it, Accept-Language decides, then the default locale; a missing translation falls back to the default.',
+          }
       responses:
         '200':
           description: OK (cacheable, ETag)
@@ -761,7 +769,13 @@ paths:
       x-permission: public
       parameters:
         - { name: courseId, in: path, required: true, schema: { $ref: '#/components/schemas/Id' } }
-        - { name: locale, in: query, required: false, schema: { $ref: '#/components/schemas/Locale' }, description: 'Language of the returned texts. Without it, Accept-Language decides, then the default locale; a missing translation falls back to the default.' }
+        - {
+            name: locale,
+            in: query,
+            required: false,
+            schema: { $ref: '#/components/schemas/Locale' },
+            description: 'Language of the returned texts. Without it, Accept-Language decides, then the default locale; a missing translation falls back to the default.',
+          }
       responses:
         '200':
           description: OK
@@ -782,7 +796,13 @@ paths:
       x-permission: content:read
       parameters:
         - $ref: '#/components/parameters/TopicId'
-        - { name: locale, in: query, required: false, schema: { $ref: '#/components/schemas/Locale' }, description: 'Language of the returned texts. Without it, Accept-Language decides, then the default locale; a missing translation falls back to the default.' }
+        - {
+            name: locale,
+            in: query,
+            required: false,
+            schema: { $ref: '#/components/schemas/Locale' },
+            description: 'Language of the returned texts. Without it, Accept-Language decides, then the default locale; a missing translation falls back to the default.',
+          }
       responses:
         '200':
           description: OK
@@ -843,7 +863,12 @@ paths:
       x-permission: content:read
       parameters:
         - { name: mediaId, in: path, required: true, schema: { $ref: '#/components/schemas/Id' } }
-        - { name: playlist, in: path, required: true, schema: { type: string, pattern: '^(master|\\d{3,4}p|audio)\\.m3u8$' } }
+        - {
+            name: playlist,
+            in: path,
+            required: true,
+            schema: { type: string, pattern: '^(master|\\d{3,4}p|audio)\\.m3u8$' },
+          }
         - { name: token, in: query, required: true, schema: { type: string } }
       responses:
         '200':
@@ -896,7 +921,12 @@ paths:
       parameters:
         - $ref: '#/components/parameters/StudentId'
         - { name: courseId, in: query, required: true, schema: { $ref: '#/components/schemas/Id' } }
-        - { name: locale, in: query, required: false, schema: { type: string, enum: [uz-Latn, ru, en] } }
+        - {
+            name: locale,
+            in: query,
+            required: false,
+            schema: { type: string, enum: [uz-Latn, ru, en] },
+          }
       responses:
         '200':
           description: OK
@@ -916,7 +946,12 @@ paths:
       parameters:
         - $ref: '#/components/parameters/StudentId'
         - { name: courseId, in: query, required: true, schema: { $ref: '#/components/schemas/Id' } }
-        - { name: locale, in: query, required: false, schema: { type: string, enum: [uz-Latn, ru, en] } }
+        - {
+            name: locale,
+            in: query,
+            required: false,
+            schema: { type: string, enum: [uz-Latn, ru, en] },
+          }
       responses:
         '200':
           description: OK
@@ -938,7 +973,12 @@ paths:
       x-permission: learning:write
       parameters:
         - $ref: '#/components/parameters/TopicId'
-        - { name: stepIndex, in: path, required: true, schema: { type: integer, minimum: 0, maximum: 100 } }
+        - {
+            name: stepIndex,
+            in: path,
+            required: true,
+            schema: { type: integer, minimum: 0, maximum: 100 },
+          }
       responses:
         '204': { description: Recorded. }
         '402': { $ref: '#/components/responses/PaymentRequired' }
@@ -1094,8 +1134,18 @@ paths:
               additionalProperties: false
               properties:
                 response: { $ref: '#/components/schemas/AnswerResponse' }
-                clientElapsedMs: { type: integer, minimum: 0, description: Advisory only; the server measures its own time. }
-                offlineQueuedAt: { type: string, format: date-time, description: Set when the answer was queued offline (practice only). }
+                clientElapsedMs:
+                  {
+                    type: integer,
+                    minimum: 0,
+                    description: Advisory only; the server measures its own time.,
+                  }
+                offlineQueuedAt:
+                  {
+                    type: string,
+                    format: date-time,
+                    description: Set when the answer was queued offline (practice only).,
+                  }
       responses:
         '200':
           description: Graded (or accepted for tests).
@@ -1266,7 +1316,12 @@ paths:
           required: true
           description: Client-generated UUID. Repeating it returns the original order.
           schema: { type: string, format: uuid }
-        - { name: locale, in: query, required: false, schema: { $ref: '#/components/schemas/Locale' } }
+        - {
+            name: locale,
+            in: query,
+            required: false,
+            schema: { $ref: '#/components/schemas/Locale' },
+          }
       requestBody:
         required: true
         content:
@@ -1362,7 +1417,12 @@ paths:
       summary: Turn off auto-renewal; access continues until the period ends.
       x-permission: billing:manage
       parameters:
-        - { name: subscriptionId, in: path, required: true, schema: { $ref: '#/components/schemas/Id' } }
+        - {
+            name: subscriptionId,
+            in: path,
+            required: true,
+            schema: { $ref: '#/components/schemas/Id' },
+          }
       responses:
         '200':
           description: Cancelled at period end.
@@ -1461,7 +1521,12 @@ paths:
       security: []
       x-permission: provider:click
       parameters:
-        - { name: stage, in: path, required: true, schema: { type: string, enum: [prepare, complete] } }
+        - {
+            name: stage,
+            in: path,
+            required: true,
+            schema: { type: string, enum: [prepare, complete] },
+          }
       requestBody:
         required: true
         content:
@@ -1505,7 +1570,12 @@ paths:
       security: []
       x-permission: public
       parameters:
-        - { name: serial, in: path, required: true, schema: { type: string, pattern: '^MP-[A-Z0-9]{4}-[A-Z0-9]{4}$' } }
+        - {
+            name: serial,
+            in: path,
+            required: true,
+            schema: { type: string, pattern: '^MP-[A-Z0-9]{4}-[A-Z0-9]{4}$' },
+          }
       responses:
         '200':
           description: OK
@@ -1669,7 +1739,13 @@ paths:
           required: false
           description: The Monday of a past or this week; defaults to this week.
           schema: { type: string, format: date }
-        - { name: locale, in: query, required: false, schema: { $ref: '#/components/schemas/Locale' }, description: Language of topic titles. }
+        - {
+            name: locale,
+            in: query,
+            required: false,
+            schema: { $ref: '#/components/schemas/Locale' },
+            description: Language of topic titles.,
+          }
       responses:
         '200':
           description: OK
@@ -1684,6 +1760,443 @@ paths:
         '422': { $ref: '#/components/responses/Unprocessable' }
 
   # ──────────────────────────── Studio ────────────────────────────
+  /news:
+    get:
+      tags: [News]
+      operationId: listNews
+      summary: Published news for the home page, pinned first, then newest first.
+      security: []
+      x-permission: public
+      parameters:
+        - {
+            name: locale,
+            in: query,
+            required: false,
+            schema: { $ref: '#/components/schemas/Locale' },
+          }
+      responses:
+        '200':
+          description: OK (cacheable for a minute)
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: '#/components/schemas/NewsPost' }
+
+  /topics/{topicId}/activities:
+    get:
+      tags: [Assessment]
+      operationId: listActivities
+      summary: Published interactive exercises of a topic (empty while the feature is off).
+      description: |
+        Never contains the expected answer. `supported: false` means the
+        learner screens cannot draw that component yet. 402 `PAYMENT_REQUIRED`
+        for a paid topic without a plan.
+      x-permission: assessment:take
+      parameters:
+        - $ref: '#/components/parameters/TopicId'
+        - { name: locale, in: query, required: false, schema: { $ref: '#/components/schemas/Locale' } }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: '#/components/schemas/Activity' }
+        '402': { $ref: '#/components/responses/PaymentRequired' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /activities/{revisionId}/attempts:
+    post:
+      tags: [Assessment]
+      operationId: attemptActivity
+      summary: Send an answer (or "I understand" for an explore exercise); graded on the server.
+      description: |
+        `correct` is null for an explore exercise. A `reason` of `format` (not
+        a number) does not count as a try. 429 `ACTIVITY_TRY_LIMIT` after too
+        many tries in 24 hours. 404 for an unpublished or not yet drawable exercise.
+      x-permission: assessment:take
+      parameters:
+        - { name: revisionId, in: path, required: true, schema: { $ref: '#/components/schemas/Id' } }
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                value: { type: string, maxLength: 60, description: 'A number: 12, 0.5, 0,5 or 3/4.' }
+                unit: { type: string, maxLength: 10 }
+                choice: { type: string, maxLength: 80, description: 'single_choice: the option id.' }
+                choices: { type: array, maxItems: 8, items: { type: string }, description: 'multiple_choice: option ids.' }
+                order: { type: array, maxItems: 8, items: { type: string }, description: 'ordering: item ids in the learner order.' }
+                placements: { type: object, additionalProperties: { type: string }, description: 'drag_drop: item id to target id.' }
+                pairs: { type: array, maxItems: 10, items: { type: array, items: { type: integer } }, description: 'matching_pairs: [left index, right index] in the order shown.' }
+                points: { type: array, minItems: 3, maxItems: 4, items: { type: array, items: { type: number } }, description: 'geometry_constructor: the built figure.' }
+                instanceId:
+                  $ref: '#/components/schemas/Id'
+                  description: Required for an exercise whose numbers are drawn per learner (the `instanceId` it was served with).
+      responses:
+        '200':
+          description: Graded
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [correct, triesLeft]
+                properties:
+                  correct: { type: [boolean, 'null'] }
+                  reason: { type: string, enum: [format, unit, not_simplified, form] }
+                  triesLeft: { type: integer }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '402': { $ref: '#/components/responses/PaymentRequired' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+
+  /activities/{revisionId}/instances:
+    post:
+      tags: [Assessment]
+      operationId: newActivityInstance
+      summary: Draw a new set of numbers for a generated exercise ("another task").
+      description: |
+        Only for an exercise published with variables. The numbers are drawn on
+        the server from a stored seed; the answer is never sent. 404 for a fixed
+        exercise, 429 `ACTIVITY_TRY_LIMIT` after too many new tasks in 24 hours.
+      x-permission: assessment:take
+      parameters:
+        - { name: revisionId, in: path, required: true, schema: { $ref: '#/components/schemas/Id' } }
+        - { name: locale, in: query, required: false, schema: { type: string, enum: [uz, ru, en] } }
+      responses:
+        '200':
+          description: The new task
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Activity' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+
+  /activities/{revisionId}/explore:
+    post:
+      tags: [Assessment]
+      operationId: exploreActivity
+      summary: Move the sliders of a parametric explore exercise.
+      description: |
+        Returns the picture's config and the read-outs at those slider
+        positions. Every value must be a slider position (between min and max,
+        on the step grid); otherwise 400 `EXPLORE_VALUE_INVALID`. Nothing is stored.
+      x-permission: assessment:take
+      parameters:
+        - { name: revisionId, in: path, required: true, schema: { $ref: '#/components/schemas/Id' } }
+        - { name: locale, in: query, required: false, schema: { type: string, enum: [uz, ru, en] } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [values]
+              properties:
+                values: { type: object, additionalProperties: { type: number } }
+      responses:
+        '200':
+          description: The picture and read-outs
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [config, explore]
+                properties:
+                  config: { type: object, additionalProperties: true }
+                  explore: { $ref: '#/components/schemas/ActivityExplore' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '402': { $ref: '#/components/responses/PaymentRequired' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /studio/topics/{topicId}/visuals:
+    get:
+      tags: [Studio]
+      operationId: studioListVisuals
+      summary: Interactive exercises of a topic with the state of their latest revision.
+      x-permission: content:author
+      parameters:
+        - $ref: '#/components/parameters/TopicId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      required: [revisionId, ref, revisionNo, status, component, placement, mode, supported]
+                      properties:
+                        revisionId: { $ref: '#/components/schemas/Id' }
+                        ref: { type: string }
+                        revisionNo: { type: integer }
+                        status: { type: string }
+                        component: { type: string }
+                        placement: { type: string }
+                        mode: { type: string }
+                        supported: { type: boolean }
+                        publishedAt: { type: [string, 'null'], format: date-time }
+    post:
+      tags: [Studio]
+      operationId: studioSaveVisual
+      summary: Save an exercise as a draft (a new revision of a published one).
+      description: >
+        Checked by the same code as the import; any error is `422 VISUAL_INVALID`.
+        Saving the same content again changes nothing (`action: noop`).
+        A revision that is in review cannot be saved over (`409 VISUAL_CONFLICT`).
+      x-permission: content:author
+      parameters:
+        - $ref: '#/components/parameters/TopicId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/StudioVisualInput' }
+      responses:
+        '201':
+          description: Saved.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [action, revisionId, revisionNo, status]
+                properties:
+                  action: { type: string, enum: [create, noop, update_draft, new_revision] }
+                  revisionId: { $ref: '#/components/schemas/Id' }
+                  revisionNo: { type: integer }
+                  status: { type: string }
+        '409': { description: '`VISUAL_CONFLICT`' }
+        '422': { description: '`VISUAL_INVALID`' }
+
+  /studio/topics/{topicId}/visuals/check:
+    post:
+      tags: [Studio]
+      operationId: studioCheckVisual
+      summary: Check an exercise as typed and preview it; nothing is saved.
+      description: >
+        The same check the import runs (`checkSidecar`). `asset` has the shape of
+        one asset of a visual sidecar without `topicSlug`. When it passes,
+        `variants` holds up to `variants` (0 to 20) learner views per language
+        (`uz-Latn`, `ru`) with the correct answer, which only authors see.
+        A generated exercise uses seeds `v2-0` to `v2-19`, the ones the import checks.
+      x-permission: content:author
+      parameters:
+        - $ref: '#/components/parameters/TopicId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/StudioVisualInput' }
+      responses:
+        '200':
+          description: The check result.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ok, issues, canonical, variants]
+                properties:
+                  ok: { type: boolean }
+                  issues:
+                    type: array
+                    items:
+                      type: object
+                      required: [severity, pointer, code, message]
+                      properties:
+                        severity: { type: string, enum: [error, warning] }
+                        pointer: { type: string }
+                        code: { type: string }
+                        message: { type: string }
+                  canonical: { type: [object, 'null'] }
+                  variants:
+                    type: array
+                    items:
+                      type: object
+                      required: [seed, params, answer, views]
+                      properties:
+                        seed: { type: string }
+                        params: { type: object, additionalProperties: { type: string } }
+                        answer: { type: [string, 'null'] }
+                        views: { type: object, additionalProperties: { type: object } }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /studio/visual-revisions/{revisionId}:
+    get:
+      tags: [Studio]
+      operationId: studioGetVisual
+      summary: One revision as the editor shows it (sidecar shape).
+      x-permission: content:author
+      parameters:
+        - { name: revisionId, in: path, required: true, schema: { $ref: '#/components/schemas/Id' } }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [revisionId, topicId, revisionNo, status, handoffVersion, asset]
+                properties:
+                  revisionId: { $ref: '#/components/schemas/Id' }
+                  topicId: { $ref: '#/components/schemas/Id' }
+                  revisionNo: { type: integer }
+                  status: { type: string }
+                  handoffVersion: { type: integer, enum: [1, 2] }
+                  authorId: { $ref: '#/components/schemas/Id' }
+                  asset: { type: object }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /studio/visual-revisions/{revisionId}/submit:
+    post:
+      tags: [Studio]
+      operationId: studioSubmitVisual
+      summary: Send a draft (or one with changes requested) to review.
+      x-permission: content:author
+      parameters:
+        - { name: revisionId, in: path, required: true, schema: { $ref: '#/components/schemas/Id' } }
+      responses:
+        '200': { description: The new state }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { description: '`VISUAL_STATE_CONFLICT`' }
+
+  /studio/visual-revisions/{revisionId}/review:
+    post:
+      tags: [Studio]
+      operationId: studioReviewVisual
+      summary: Approve a revision or ask for changes.
+      description: >
+        The author cannot review their own revision (`FOUR_EYES`), except an
+        admin while `adminSelfReview` is on. Publishing needs an approved
+        revision while `interactive.requireReview` is on.
+      x-permission: content:review
+      parameters:
+        - { name: revisionId, in: path, required: true, schema: { $ref: '#/components/schemas/Id' } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [decision]
+              additionalProperties: false
+              properties:
+                decision: { type: string, enum: [approved, changes_requested] }
+                comment: { type: string, maxLength: 500 }
+      responses:
+        '200': { description: The new state }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { description: '`VISUAL_STATE_CONFLICT`' }
+
+  /studio/visual-revisions/{revisionId}/publish:
+    post:
+      tags: [Studio]
+      operationId: studioPublishVisual
+      summary: Publish a draft exercise revision; the earlier published one is archived.
+      x-permission: content:publish
+      parameters:
+        - { name: revisionId, in: path, required: true, schema: { $ref: '#/components/schemas/Id' } }
+      responses:
+        '200':
+          description: Published (or already published)
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status]
+                properties:
+                  status: { type: string, enum: [published] }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { description: Only a draft can be published }
+
+  /studio/news:
+    get:
+      tags: [Studio]
+      operationId: studioListNews
+      summary: Every post, drafts included.
+      x-permission: content:publish
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: '#/components/schemas/StudioNewsPost' }
+    post:
+      tags: [Studio]
+      operationId: studioCreateNews
+      summary: Write a post (a draft until published). The title needs the Uzbek text.
+      x-permission: content:publish
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [title]
+              properties:
+                title: { $ref: '#/components/schemas/LocalizedText' }
+                body: { $ref: '#/components/schemas/LocalizedText' }
+                pinned: { type: boolean }
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/StudioNewsPost' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+
+  /studio/news/{newsId}:
+    patch:
+      tags: [Studio]
+      operationId: studioUpdateNews
+      summary: Edit, pin, publish, unpublish (draft) or archive a post.
+      x-permission: content:publish
+      parameters:
+        - { name: newsId, in: path, required: true, schema: { $ref: '#/components/schemas/Id' } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                title: { $ref: '#/components/schemas/LocalizedText' }
+                body: { $ref: '#/components/schemas/LocalizedText' }
+                pinned: { type: boolean }
+                status: { type: string, enum: [draft, published, archived] }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/StudioNewsPost' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+
   /studio/tree:
     get:
       tags: [Studio]
@@ -1696,6 +2209,156 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/StudioTree' }
+
+  /studio/tracks:
+    post:
+      tags: [Studio]
+      operationId: createTrack
+      summary: Add a track (for example "Maktab"). It shows in the catalogue once it has a published course.
+      x-permission: content:publish
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/TrackInput' }
+      responses:
+        '201': { $ref: '#/components/responses/StudioNodeCreated' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+
+  /studio/tracks/{trackId}:
+    parameters:
+      - $ref: '#/components/parameters/TrackId'
+    patch:
+      tags: [Studio]
+      operationId: updateTrack
+      summary: Rename, reorder, hide or show a track.
+      x-permission: content:publish
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/TrackChange' }
+      responses:
+        '200': { $ref: '#/components/responses/StudioNodeUpdated' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+
+  /studio/courses:
+    post:
+      tags: [Studio]
+      operationId: createCourse
+      summary: Add a course under a track. It starts as a draft, hidden from learners.
+      x-permission: content:author
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CourseInput' }
+      responses:
+        '201': { $ref: '#/components/responses/StudioNodeCreated' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+
+  /studio/courses/{courseId}:
+    parameters:
+      - $ref: '#/components/parameters/CourseId'
+    patch:
+      tags: [Studio]
+      operationId: updateCourse
+      summary: Rename, reorder, publish or archive a course.
+      x-permission: content:publish
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CourseChange' }
+      responses:
+        '200': { $ref: '#/components/responses/StudioNodeUpdated' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+
+  /studio/chapters:
+    post:
+      tags: [Studio]
+      operationId: createChapter
+      summary: Add a chapter under a course. It starts as a draft, hidden from learners.
+      x-permission: content:author
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ChapterInput' }
+      responses:
+        '201': { $ref: '#/components/responses/StudioNodeCreated' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+
+  /studio/chapters/{chapterId}:
+    parameters:
+      - $ref: '#/components/parameters/ChapterId'
+    patch:
+      tags: [Studio]
+      operationId: updateChapter
+      summary: Rename, reorder, publish or archive a chapter.
+      x-permission: content:publish
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ChapterChange' }
+      responses:
+        '200': { $ref: '#/components/responses/StudioNodeUpdated' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+
+  /studio/topics:
+    post:
+      tags: [Studio]
+      operationId: createTopic
+      summary: Add a topic under a chapter, with its first draft (version 1) carrying the title.
+      description: Learners see the topic once that draft is reviewed and published.
+      x-permission: content:author
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/TopicInput' }
+      responses:
+        '201':
+          description: Created.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/StudioNode'
+                  - type: object
+                    required: [versionId]
+                    properties:
+                      versionId: { $ref: '#/components/schemas/Id' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+
+  /studio/topics/{topicId}:
+    parameters:
+      - $ref: '#/components/parameters/TopicId'
+    patch:
+      tags: [Studio]
+      operationId: updateTopic
+      summary: Make a topic free or paid, or move it within its chapter.
+      x-permission: content:publish
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/TopicChange' }
+      responses:
+        '200': { $ref: '#/components/responses/StudioNodeUpdated' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
 
   /studio/topics/{topicId}/versions:
     parameters:
@@ -1754,7 +2417,13 @@ paths:
       summary: Save a draft. Only drafts in `draft` or `changes_requested` can be edited.
       x-permission: content:author
       parameters:
-        - { name: If-Match, in: header, required: true, schema: { type: string }, description: ETag of the version being edited (prevents lost updates). }
+        - {
+            name: If-Match,
+            in: header,
+            required: true,
+            schema: { type: string },
+            description: ETag of the version being edited (prevents lost updates).,
+          }
       requestBody:
         required: true
         content:
@@ -1873,7 +2542,13 @@ paths:
       summary: Save a draft. Only drafts in `draft` or `changes_requested` can be edited.
       x-permission: content:author
       parameters:
-        - { name: If-Match, in: header, required: true, schema: { type: string }, description: ETag of the version being edited (prevents lost updates). }
+        - {
+            name: If-Match,
+            in: header,
+            required: true,
+            schema: { type: string },
+            description: ETag of the version being edited (prevents lost updates).,
+          }
       requestBody:
         required: true
         content:
@@ -1925,7 +2600,11 @@ paths:
                       type: object
                       properties:
                         params: { type: object, additionalProperties: { type: string } }
-                        instance: { type: object, description: 'What a learner would see: stem per locale, input kind and choices.' }
+                        instance:
+                          {
+                            type: object,
+                            description: 'What a learner would see: stem per locale, input kind and choices.',
+                          }
                         answer: { type: object, description: The answer key the server keeps. }
                   warnings:
                     type: array
@@ -2032,7 +2711,7 @@ paths:
                 kind: { type: string, enum: [video, image, subtitle] }
                 contentType:
                   type: string
-                  enum: [video/mp4, image/png, image/jpeg, image/svg+xml, text/vtt]
+                  enum: [video/mp4, image/png, image/jpeg, image/webp, image/svg+xml, text/vtt]
                   description: video → video/mp4; image → png, jpeg or svg+xml; subtitle → text/vtt.
                 sizeBytes:
                   type: integer
@@ -2107,6 +2786,90 @@ paths:
               schema: { $ref: '#/components/schemas/MediaAsset' }
         '404': { $ref: '#/components/responses/NotFound' }
 
+  /studio/media/{mediaId}/links:
+    post:
+      tags: [Studio]
+      operationId: createMediaLink
+      summary: Link a ready picture to a topic, a question template or a video scene.
+      description: >
+        Alternative text is required in both content languages. A video can be
+        linked to a topic only. A scene link names a video and a second.
+      x-permission: content:author
+      parameters:
+        - { name: mediaId, in: path, required: true, schema: { $ref: '#/components/schemas/Id' } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [target, alt]
+              properties:
+                target:
+                  oneOf:
+                    - { type: object, required: [type, topicId], properties: { type: { const: topic }, topicId: { $ref: '#/components/schemas/Id' } } }
+                    - { type: object, required: [type, questionTemplateId], properties: { type: { const: question }, questionTemplateId: { $ref: '#/components/schemas/Id' } } }
+                    - { type: object, required: [type, videoId, sceneStartSecond], properties: { type: { const: video_scene }, videoId: { $ref: '#/components/schemas/Id' }, sceneStartSecond: { type: integer, minimum: 0 } } }
+                alt:
+                  type: object
+                  required: [uz-Latn, ru]
+                  properties: { uz-Latn: { type: string }, ru: { type: string } }
+                caption:
+                  type: object
+                  properties: { uz-Latn: { type: string }, ru: { type: string } }
+      responses:
+        '201': { description: Created }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409':
+          description: '`MEDIA_LINK_EXISTS`.'
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '422':
+          description: '`VALIDATION_FAILED`: not ready, wrong target, missing alt text.'
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+    get:
+      tags: [Studio]
+      operationId: listMediaLinks
+      summary: Where a picture or video is used.
+      x-permission: content:author
+      parameters:
+        - { name: mediaId, in: path, required: true, schema: { $ref: '#/components/schemas/Id' } }
+      responses:
+        '200': { description: OK }
+
+  /studio/media-links/{linkId}:
+    delete:
+      tags: [Studio]
+      operationId: deleteMediaLink
+      summary: Remove a link (the media stays).
+      x-permission: content:author
+      parameters:
+        - { name: linkId, in: path, required: true, schema: { $ref: '#/components/schemas/Id' } }
+      responses:
+        '204': { description: Removed }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /topics/{topicId}/media:
+    get:
+      tags: [Media]
+      operationId: getTopicMedia
+      summary: Pictures linked to a topic, its questions and its videos.
+      description: >
+        Alternative text and caption in the learner's language, a short-lived
+        download URL for pictures. Videos play through the protected playback
+        endpoint. Needs access to the topic. Never cached.
+      x-permission: content:read
+      parameters:
+        - { name: topicId, in: path, required: true, schema: { $ref: '#/components/schemas/Id' } }
+        - { name: locale, in: query, required: false, schema: { type: string } }
+      responses:
+        '200': { description: OK }
+        '402': { description: '`PAYMENT_REQUIRED`.' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
   # ───────────────────────────── Admin ─────────────────────────────
   /admin/users:
     get:
@@ -2121,7 +2884,12 @@ paths:
         results, never the term itself. Phone numbers come back masked.
       x-permission: admin:users
       parameters:
-        - { name: q, in: query, required: true, schema: { type: string, minLength: 3, maxLength: 64 } }
+        - {
+            name: q,
+            in: query,
+            required: true,
+            schema: { type: string, minLength: 3, maxLength: 64 },
+          }
         - $ref: '#/components/parameters/Cursor'
         - $ref: '#/components/parameters/Limit'
       responses:
@@ -2192,7 +2960,11 @@ paths:
       summary: Accounts flagged by the risk engine, newest first.
       x-permission: admin:risk
       parameters:
-        - { name: status, in: query, schema: { type: string, enum: [open, cleared, restricted, banned], default: open } }
+        - {
+            name: status,
+            in: query,
+            schema: { type: string, enum: [open, cleared, restricted, banned], default: open },
+          }
         - $ref: '#/components/parameters/Cursor'
         - $ref: '#/components/parameters/Limit'
       responses:
@@ -2256,7 +3028,12 @@ paths:
         Errors: 400 VALIDATION_FAILED (a name instead of a phone number or ID).
       x-permission: admin:billing
       parameters:
-        - { name: q, in: query, required: true, schema: { type: string, minLength: 3, maxLength: 64 } }
+        - {
+            name: q,
+            in: query,
+            required: true,
+            schema: { type: string, minLength: 3, maxLength: 64 },
+          }
       responses:
         '200':
           description: OK
@@ -2379,7 +3156,12 @@ paths:
       summary: Stop a promo code; orders already paid keep their price.
       x-permission: admin:billing
       parameters:
-        - { name: promoCodeId, in: path, required: true, schema: { $ref: '#/components/schemas/Id' } }
+        - {
+            name: promoCodeId,
+            in: path,
+            required: true,
+            schema: { $ref: '#/components/schemas/Id' },
+          }
       responses:
         '200':
           description: Deactivated.
@@ -2401,7 +3183,11 @@ paths:
       parameters:
         - { name: actorId, in: query, schema: { $ref: '#/components/schemas/Id' } }
         - { name: targetId, in: query, schema: { $ref: '#/components/schemas/Id' } }
-        - { name: action, in: query, schema: { type: string, pattern: '^[a-z_]+(\.[a-z_]+)*$', maxLength: 64 } }
+        - {
+            name: action,
+            in: query,
+            schema: { type: string, pattern: '^[a-z_]+(\.[a-z_]+)*$', maxLength: 64 },
+          }
         - { name: from, in: query, schema: { type: string, format: date-time } }
         - { name: to, in: query, schema: { type: string, format: date-time } }
         - $ref: '#/components/parameters/Cursor'
@@ -2469,6 +3255,21 @@ components:
         oneOf:
           - $ref: '#/components/schemas/Id'
           - { type: string, const: me }
+    TrackId:
+      name: trackId
+      in: path
+      required: true
+      schema: { $ref: '#/components/schemas/Id' }
+    ChapterId:
+      name: chapterId
+      in: path
+      required: true
+      schema: { $ref: '#/components/schemas/Id' }
+    CourseId:
+      name: courseId
+      in: path
+      required: true
+      schema: { $ref: '#/components/schemas/Id' }
     TopicId:
       name: topicId
       in: path
@@ -2521,6 +3322,16 @@ components:
       content:
         application/problem+json:
           schema: { $ref: '#/components/schemas/Problem' }
+    StudioNodeCreated:
+      description: Created.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/StudioNode' }
+    StudioNodeUpdated:
+      description: Updated.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/StudioNode' }
     Conflict:
       description: State conflict (duplicate, wrong state transition).
       content:
@@ -2561,6 +3372,16 @@ components:
           schema: { $ref: '#/components/schemas/Problem' }
 
   schemas:
+    StudioVisualInput:
+      type: object
+      required: [handoffVersion, asset]
+      additionalProperties: false
+      properties:
+        handoffVersion: { type: integer, enum: [1, 2] }
+        asset:
+          type: object
+          description: One asset of a visual sidecar, without `topicSlug`.
+        variants: { type: integer, minimum: 0, maximum: 20, description: Only for the check. }
     Id:
       type: string
       format: uuid
@@ -2576,6 +3397,78 @@ components:
     Locale:
       type: string
       enum: [uz-Latn, ru, en]
+    Activity:
+      type: object
+      required: [revisionId, ref, component, mode, supported, prompt, config, unit, done]
+      properties:
+        revisionId: { $ref: '#/components/schemas/Id' }
+        ref: { type: string }
+        component: { type: string }
+        mode: { type: string, enum: [explore, answer] }
+        supported: { type: boolean }
+        prompt: { type: string }
+        config: { type: object, additionalProperties: true }
+        unit: { type: [string, 'null'] }
+        done: { type: boolean }
+        instanceId:
+          $ref: '#/components/schemas/Id'
+          description: Present when the numbers are drawn per learner; send it with every attempt.
+        kind: { type: string, enum: [number, drag_drop, matching, construct, explore, choice, multi, order] }
+        options:
+          type: array
+          description: choice, multi and ordering exercises. Ids and text in this learner's order; no key.
+          items:
+            type: object
+            required: [id, text]
+            properties: { id: { type: string }, text: { type: string } }
+        explore: { $ref: '#/components/schemas/ActivityExplore' }
+
+    ActivityExplore:
+      type: object
+      required: [parameters, readouts]
+      properties:
+        parameters:
+          type: array
+          items:
+            type: object
+            required: [name, label, min, max, step, value]
+            properties:
+              name: { type: string }
+              label: { type: string }
+              min: { type: number }
+              max: { type: number }
+              step: { type: number }
+              value: { type: number }
+              unit: { type: string }
+        readouts:
+          type: array
+          items:
+            type: object
+            required: [label, value]
+            properties: { label: { type: string }, value: { type: string }, unit: { type: string } }
+
+    NewsPost:
+      type: object
+      required: [id, title, body, pinned, publishedAt]
+      properties:
+        id: { $ref: '#/components/schemas/Id' }
+        title: { type: string }
+        body: { type: string, description: Plain text; blank lines separate paragraphs. }
+        pinned: { type: boolean }
+        publishedAt: { type: string, format: date-time }
+
+    StudioNewsPost:
+      type: object
+      required: [id, title, body, status, pinned, publishedAt, updatedAt]
+      properties:
+        id: { $ref: '#/components/schemas/Id' }
+        title: { $ref: '#/components/schemas/LocalizedText' }
+        body: { $ref: '#/components/schemas/LocalizedText' }
+        status: { type: string, enum: [draft, published, archived] }
+        pinned: { type: boolean }
+        publishedAt: { type: string, format: date-time, nullable: true }
+        updatedAt: { type: string, format: date-time }
+
     LocalizedText:
       type: object
       description: Text per locale (CMS only; other endpoints return a plain string in the caller's locale).
@@ -2603,7 +3496,12 @@ components:
       description: RFC 9457 problem details.
       required: [type, title, status, requestId]
       properties:
-        type: { type: string, format: uri-reference, examples: ['https://docs.mathpath.uz/errors/daily-limit-reached'] }
+        type:
+          {
+            type: string,
+            format: uri-reference,
+            examples: ['https://docs.mathpath.uz/errors/daily-limit-reached'],
+          }
         title: { type: string }
         status: { type: integer }
         detail: { type: string }
@@ -2709,7 +3607,8 @@ components:
         policyVersion: { type: string }
         scopes:
           type: array
-          items: { type: string, enum: [learning, leaderboard, teacher_sharing, marketing_to_parent] }
+          items:
+            { type: string, enum: [learning, leaderboard, teacher_sharing, marketing_to_parent] }
         otpChallengeId: { $ref: '#/components/schemas/Id' }
         otpCode: { type: string, pattern: '^[0-9]{4,8}$' }
 
@@ -2798,12 +3697,23 @@ components:
             required: [index, type, completed]
             properties:
               index: { type: integer }
-              type: { type: string, enum: [video, activity, practice, mastery_test, review] }
+              type: { type: string, enum: [video, text, activity, practice, mastery_test, review] }
               completed: { type: boolean }
               mediaId: { $ref: '#/components/schemas/Id' }
-              activity: { type: string, enum: [drag_drop, number_line, fraction_model, step_solver] }
-              config: { type: object, description: Activity configuration (no answers for graded activities). }
+              activity:
+                { type: string, enum: [drag_drop, number_line, fraction_model, step_solver] }
+              config:
+                {
+                  type: object,
+                  description: Activity configuration (no answers for graded activities).,
+                }
               prompt: { type: string }
+              body:
+                {
+                  type: string,
+                  description: Reading text of a text step,
+                  plain text with blank lines between paragraphs.,
+                }
 
     LearningPath:
       type: object
@@ -2819,7 +3729,8 @@ components:
             properties:
               topicId: { $ref: '#/components/schemas/Id' }
               title: { type: string }
-              reason: { type: string, enum: [next_in_course, prerequisite_gap, review_due, assigned] }
+              reason:
+                { type: string, enum: [next_in_course, prerequisite_gap, review_due, assigned] }
               state: { $ref: '#/components/schemas/MasteryState' }
 
     Progress:
@@ -2875,6 +3786,17 @@ components:
         position: { type: integer }
         type: { $ref: '#/components/schemas/QuestionType' }
         stem: { type: string, description: Text with inline LaTeX delimited by `$...$`. }
+        visual:
+          type: object
+          description: |
+            A picture built from this question's own numbers. Only present when
+            interactive visuals are switched on and the question has a published picture.
+          required: [component, mode, caption, config]
+          properties:
+            component: { type: string }
+            mode: { type: string, enum: [display] }
+            caption: { type: string }
+            config: { type: object, additionalProperties: true }
         choices:
           type: array
           description: Shuffled per instance. IDs are opaque per instance.
@@ -2904,7 +3826,12 @@ components:
           type: array
           items: { type: string, format: uri }
         previousResponse: { $ref: '#/components/schemas/AnswerResponse' }
-        closed: { type: boolean, description: Practice only. The item is finished (right, or solution shown). }
+        closed:
+          {
+            type: boolean,
+            description: Practice only. The item is finished (right,
+            or solution shown).,
+          }
         lastFeedback: { $ref: '#/components/schemas/AnswerFeedback' }
 
     QuestionType:
@@ -2929,7 +3856,8 @@ components:
           required: [value]
           additionalProperties: false
           properties:
-            value: { type: string, maxLength: 200, description: Numeric or LaTeX/ASCII-math expression. }
+            value:
+              { type: string, maxLength: 200, description: Numeric or LaTeX/ASCII-math expression. }
         - type: object
           title: PairsResponse
           required: [pairs]
@@ -2957,7 +3885,8 @@ components:
       type: object
       required: [accepted]
       properties:
-        accepted: { type: boolean, description: false when the answer could not be read; no try is used. }
+        accepted:
+          { type: boolean, description: false when the answer could not be read; no try is used. }
         correct: { type: [boolean, 'null'], description: null in tests until submission. }
         reason:
           type: string
@@ -2965,7 +3894,11 @@ components:
           description: Why the answer was not right, so the screen can say "simplify the fraction".
         triesLeft: { type: integer }
         hint: { type: [string, 'null'] }
-        solution: { type: [string, 'null'], description: 'Full worked solution, shown per feedback policy.' }
+        solution:
+          {
+            type: [string, 'null'],
+            description: 'Full worked solution, shown per feedback policy.',
+          }
         correctAnswer:
           type: [string, 'null']
           description: The right answer (inline LaTeX allowed), once a practice item is finished without it.
@@ -3013,7 +3946,8 @@ components:
             reached and the parent is told in their report.
           required: [action, topicId]
           properties:
-            action: { type: string, enum: [continue, retry_practice, prerequisite_review, take_break] }
+            action:
+              { type: string, enum: [continue, retry_practice, prerequisite_review, take_break] }
             topicId: { type: ['string', 'null'], format: uuid }
             topicTitle: { type: ['string', 'null'] }
             reason:
@@ -3034,7 +3968,12 @@ components:
         learner's language.
       required: [xp, badges, questsCompleted]
       properties:
-        xp: { type: integer, minimum: 0, description: Includes XP from quests finished by this event. }
+        xp:
+          {
+            type: integer,
+            minimum: 0,
+            description: Includes XP from quests finished by this event.,
+          }
         badges: { type: array, items: { type: string } }
         questsCompleted:
           type: array
@@ -3086,7 +4025,8 @@ components:
       properties:
         xpTotal: { type: integer }
         level: { type: integer, minimum: 1 }
-        levelProgress: { type: number, minimum: 0, maximum: 1, description: Share of the way to the next level. }
+        levelProgress:
+          { type: number, minimum: 0, maximum: 1, description: Share of the way to the next level. }
         xpLeftToday:
           type: integer
           description: XP left before today's cap (Tashkent day). Mastery and quest XP are not capped.
@@ -3106,7 +4046,19 @@ components:
             properties:
               code:
                 type: string
-                enum: [first_correct, streak_3, streak_7, streak_30, mastery_1, mastery_5, mastery_10, level_5, level_10, quests_10]
+                enum:
+                  [
+                    first_correct,
+                    streak_3,
+                    streak_7,
+                    streak_30,
+                    mastery_1,
+                    mastery_5,
+                    mastery_10,
+                    level_5,
+                    level_10,
+                    quests_10,
+                  ]
               awardedAt: { type: string, format: date-time }
         quests:
           type: array
@@ -3183,7 +4135,8 @@ components:
 
     Refund:
       type: object
-      required: [refundId, paymentId, status, amount, reason, requestedBy, failure, createdAt, completedAt]
+      required:
+        [refundId, paymentId, status, amount, reason, requestedBy, failure, createdAt, completedAt]
       properties:
         refundId: { $ref: '#/components/schemas/Id' }
         paymentId: { $ref: '#/components/schemas/Id' }
@@ -3201,14 +4154,28 @@ components:
     AdminPayment:
       type: object
       required:
-        [id, orderId, provider, providerTxnId, amount, status, planCode, owner, createdAt, paidAt, cancelledAt, refunds]
+        [
+          id,
+          orderId,
+          provider,
+          providerTxnId,
+          amount,
+          status,
+          planCode,
+          owner,
+          createdAt,
+          paidAt,
+          cancelledAt,
+          refunds,
+        ]
       properties:
         id: { $ref: '#/components/schemas/Id' }
         orderId: { $ref: '#/components/schemas/Id' }
         provider: { type: string, enum: [payme, click] }
         providerTxnId: { type: string }
         amount: { $ref: '#/components/schemas/Money' }
-        status: { type: string, enum: [pending, paid, cancelled, refunded, partially_refunded, failed] }
+        status:
+          { type: string, enum: [pending, paid, cancelled, refunded, partially_refunded, failed] }
         planCode: { type: string }
         owner:
           type: object
@@ -3227,7 +4194,19 @@ components:
     PromoCode:
       type: object
       required:
-        [id, code, discountType, value, planCodes, maxRedemptions, perUserLimit, validFrom, validTo, isActive, redemptions]
+        [
+          id,
+          code,
+          discountType,
+          value,
+          planCodes,
+          maxRedemptions,
+          perUserLimit,
+          validFrom,
+          validTo,
+          isActive,
+          redemptions,
+        ]
       properties:
         id: { $ref: '#/components/schemas/Id' }
         code: { type: string }
@@ -3309,8 +4288,21 @@ components:
         questions (showing to answering, at most 5 minutes each); lesson videos
         are not counted yet.
       required:
-        [studentId, weekStart, weekEnd, minutesByDay, minutesActive, minutesLastWeek, daysActive,
-         questionsAnswered, rightFirstTime, xpEarned, streak, topicsMastered, concerns]
+        [
+          studentId,
+          weekStart,
+          weekEnd,
+          minutesByDay,
+          minutesActive,
+          minutesLastWeek,
+          daysActive,
+          questionsAnswered,
+          rightFirstTime,
+          xpEarned,
+          streak,
+          topicsMastered,
+          concerns,
+        ]
       properties:
         studentId: { $ref: '#/components/schemas/Id' }
         weekStart: { type: string, format: date }
@@ -3377,11 +4369,12 @@ components:
             type: object
             required: [type]
             properties:
-              type: { type: string, enum: [video, activity, practice, mastery_test, review] }
+              type: { type: string, enum: [video, text, activity, practice, mastery_test, review] }
               mediaId: { $ref: '#/components/schemas/Id' }
               activity: { type: string }
               config: { type: object }
               prompt: { $ref: '#/components/schemas/LocalizedText' }
+              body: { $ref: '#/components/schemas/LocalizedText' }
         questionPool:
           type: object
           properties:
@@ -3504,6 +4497,86 @@ components:
                 difficulty: { type: integer }
                 stem: { $ref: '#/components/schemas/LocalizedText' }
 
+    StudioNode:
+      type: object
+      required: [id, slug]
+      properties:
+        id: { $ref: '#/components/schemas/Id' }
+        slug: { type: string }
+    StructureSlug:
+      type: string
+      description: Short name used in links; lowercase letters, digits and hyphens, unique among siblings (409 `SLUG_TAKEN`).
+      pattern: '^[a-z0-9-]{2,60}$'
+    StructureTitle:
+      allOf:
+        - $ref: '#/components/schemas/LocalizedText'
+      description: Must include the Uzbek (`uz-Latn`) text.
+    TrackInput:
+      type: object
+      additionalProperties: false
+      required: [slug, title]
+      properties:
+        slug: { type: string, pattern: '^[a-z0-9-]{2,40}$' }
+        title: { $ref: '#/components/schemas/StructureTitle' }
+    TrackChange:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        title: { $ref: '#/components/schemas/StructureTitle' }
+        sort: { type: integer, minimum: 0, maximum: 32767 }
+        isActive: { type: boolean }
+    CourseInput:
+      type: object
+      additionalProperties: false
+      required: [trackId, slug, title]
+      properties:
+        trackId: { $ref: '#/components/schemas/Id' }
+        slug: { $ref: '#/components/schemas/StructureSlug' }
+        grade: { type: [integer, 'null'], minimum: 1, maximum: 11 }
+        title: { $ref: '#/components/schemas/StructureTitle' }
+        description: { $ref: '#/components/schemas/LocalizedText' }
+    CourseChange:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        title: { $ref: '#/components/schemas/StructureTitle' }
+        description: { $ref: '#/components/schemas/LocalizedText' }
+        grade: { type: [integer, 'null'], minimum: 1, maximum: 11 }
+        sort: { type: integer, minimum: 0, maximum: 32767 }
+        status: { type: string, enum: [draft, published, archived] }
+    ChapterInput:
+      type: object
+      additionalProperties: false
+      required: [courseId, slug, title]
+      properties:
+        courseId: { $ref: '#/components/schemas/Id' }
+        slug: { $ref: '#/components/schemas/StructureSlug' }
+        title: { $ref: '#/components/schemas/StructureTitle' }
+    ChapterChange:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        title: { $ref: '#/components/schemas/StructureTitle' }
+        sort: { type: integer, minimum: 0, maximum: 32767 }
+        status: { type: string, enum: [draft, published, archived] }
+    TopicInput:
+      type: object
+      additionalProperties: false
+      required: [chapterId, slug, title]
+      properties:
+        chapterId: { $ref: '#/components/schemas/Id' }
+        slug: { $ref: '#/components/schemas/StructureSlug' }
+        title: { $ref: '#/components/schemas/StructureTitle' }
+    TopicChange:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        isFree: { type: boolean }
+        sort: { type: integer, minimum: 0, maximum: 32767 }
     StudioTree:
       type: object
       required: [tracks]
@@ -3512,11 +4585,13 @@ components:
           type: array
           items:
             type: object
-            required: [id, slug, title, courses]
+            required: [id, slug, title, isActive, courses]
             properties:
               id: { $ref: '#/components/schemas/Id' }
               slug: { type: string }
               title: { $ref: '#/components/schemas/LocalizedText' }
+              isActive:
+                { type: boolean, description: Inactive tracks are hidden from the catalogue. }
               courses:
                 type: array
                 items:
@@ -3547,7 +4622,8 @@ components:
                                 id: { $ref: '#/components/schemas/Id' }
                                 slug: { type: string }
                                 isFree: { type: boolean }
-                                publishedVersionId: { oneOf: [{ $ref: '#/components/schemas/Id' }, { type: 'null' }] }
+                                publishedVersionId:
+                                  { oneOf: [{ $ref: '#/components/schemas/Id' }, { type: 'null' }] }
                                 title: { $ref: '#/components/schemas/LocalizedText' }
                                 latest:
                                   oneOf:
@@ -3561,7 +4637,20 @@ components:
 
     MediaAsset:
       type: object
-      required: [id, kind, status, contentType, sizeBytes, locale, videoId, durationS, renditions, error, previewUrl]
+      required:
+        [
+          id,
+          kind,
+          status,
+          contentType,
+          sizeBytes,
+          locale,
+          videoId,
+          durationS,
+          renditions,
+          error,
+          previewUrl,
+        ]
       properties:
         id: { $ref: '#/components/schemas/Id' }
         kind: { type: string, enum: [video, image, subtitle] }
@@ -3580,7 +4669,8 @@ components:
               name: { type: string, examples: ['360p', 'audio'] }
               height: { type: [integer, 'null'], description: null for the audio-only fallback }
               bandwidth: { type: integer }
-        error: { type: [string, 'null'], description: Why a failed upload or transcode was refused. }
+        error:
+          { type: [string, 'null'], description: Why a failed upload or transcode was refused. }
         previewUrl:
           type: [string, 'null']
           format: uri

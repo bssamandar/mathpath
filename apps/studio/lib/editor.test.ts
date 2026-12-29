@@ -36,6 +36,7 @@ const summary = (over: Partial<VersionSummary> = {}): VersionSummary => ({
 describe('steps', () => {
   it('creates each step type with defaults', () => {
     expect(newStep('video')).toEqual({ type: 'video', mediaId: '', required: true });
+    expect(newStep('text')).toEqual({ type: 'text', body: {} });
     expect(newStep('activity')).toMatchObject({ activity: 'fraction_model', config: {} });
     expect(newStep('practice')).toMatchObject({ minCorrect: 6 });
     expect(newStep('mastery_test')).toEqual({ type: 'mastery_test' });

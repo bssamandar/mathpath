@@ -1,15 +1,34 @@
 'use client';
 
 import Link from 'next/link';
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { useI18n } from '../components/i18n-provider';
-import { LinkButton, Screen } from '../components/ui';
+import { ErrorText, LinkButton, Screen } from '../components/ui';
+import { useLoad } from '../components/use-load';
+import { api } from '../lib/api';
 import { LOCALE_NAMES, LOCALES } from '../lib/i18n';
 
-/** S1: language and welcome. Parents come first: a child needs a parent account. */
+interface NewsPost {
+  id: string;
+  title: string;
+  body: string;
+  pinned: boolean;
+  publishedAt: string;
+}
+
+/**
+ * S1: language and welcome, then news and announcements. Parents come first:
+ * a child needs a parent account.
+ */
 export default function WelcomePage() {
   const { t, locale, setLocale } = useI18n();
+  const load = useCallback(
+    () => api<{ items: NewsPost[] }>(`/news?locale=${encodeURIComponent(locale)}`),
+    [locale],
+  );
+  const { data, error } = useLoad(load);
   const [teacherNote, setTeacherNote] = useState(false);
+
   return (
     <Screen languages={false}>
       <div className="welcome">
@@ -73,6 +92,28 @@ export default function WelcomePage() {
           </div>
           {teacherNote && <p role="status">{t('welcome.teacherSoon')}</p>}
         </div>
+
+        <section aria-labelledby="home-news" className="home-news">
+          <h2 id="home-news">{t('home.news')}</h2>
+          <ErrorText message={error} />
+          {data?.items.length === 0 && <p className="hint">{t('home.newsEmpty')}</p>}
+          {data?.items.map((post) => (
+            <article key={post.id} className={`news-post${post.pinned ? ' pinned' : ''}`}>
+              <h3>
+                {post.pinned && <span className="tag">{t('home.pinned')}</span>} {post.title}
+              </h3>
+              <time dateTime={post.publishedAt} className="hint">
+                {new Date(post.publishedAt).toLocaleDateString(
+                  locale === 'uz-Latn' ? 'uz' : locale,
+                )}
+              </time>
+              {post.body.split(/\n{2,}/).map((paragraph, i) => (
+                // Plain text only (C-13): never parsed as markup.
+                <p key={i}>{paragraph}</p>
+              ))}
+            </article>
+          ))}
+        </section>
       </div>
     </Screen>
   );

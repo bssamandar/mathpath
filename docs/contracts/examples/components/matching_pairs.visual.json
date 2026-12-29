@@ -1,0 +1,43 @@
+{
+  "handoffVersion": 1,
+  "trackSlug": "school-maths",
+  "courseSlug": "grade-5",
+  "chapterSlug": "components-demo",
+  "assets": [
+    {
+      "externalRef": "demo-matching-pairs",
+      "topicSlug": "demo-topic",
+      "component": "matching_pairs",
+      "placement": "topic_activity",
+      "prompt": {
+        "uz-Latn": "Savol matni.",
+        "ru": "Текст задания."
+      },
+      "config": {
+        "pairs": [
+          {
+            "left": {
+              "uz-Latn": "1/2",
+              "ru": "1/2"
+            },
+            "right": {
+              "uz-Latn": "0,5",
+              "ru": "0,5"
+            }
+          },
+          {
+            "left": {
+              "uz-Latn": "1/4",
+              "ru": "1/4"
+            },
+            "right": {
+              "uz-Latn": "0,25",
+              "ru": "0,25"
+            }
+          }
+        ]
+      },
+      "mode": "explore"
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "handoffVersion": 2,
+  "trackSlug": "school-maths",
+  "courseSlug": "grade-5",
+  "chapterSlug": "components-demo",
+  "assets": [
+    {
+      "externalRef": "demo-angle-relationships",
+      "topicSlug": "demo-topic",
+      "component": "angle_relationships",
+      "placement": "topic_activity",
+      "prompt": {
+        "uz-Latn": "Savol matni.",
+        "ru": "Текст задания."
+      },
+      "config": {
+        "relation": "supplementary",
+        "angle": 65,
+        "showMeasure": true
+      },
+      "mode": "answer",
+      "expectedAnswer": {
+        "value": 115,
+        "unit": "degree"
+      }
+    }
+  ]
+}

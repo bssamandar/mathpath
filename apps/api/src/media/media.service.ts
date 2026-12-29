@@ -31,6 +31,8 @@ import type { Entitlements } from '../content/catalogue.service';
 import { tooMany } from '../identity/otp.service';
 import { type Permission, permissionsFor } from '../identity/permissions';
 import { rewriteMaster, rewriteMedia } from './hls';
+import { imageSize, isWebp } from './image';
+import { sanitizeSvg } from './svg';
 import type { PlaybackTokens } from './playback-token';
 import type { TranscodeQueue } from './transcode-queue';
 
@@ -45,7 +47,7 @@ export interface MediaActor {
 /** Allowed content types per kind (docs/api/openapi.yaml `createMediaUpload`). */
 const CONTENT_TYPES: Record<MediaKind, readonly string[]> = {
   video: ['video/mp4'],
-  image: ['image/png', 'image/jpeg', 'image/svg+xml'],
+  image: ['image/png', 'image/jpeg', 'image/webp', 'image/svg+xml'],
   subtitle: ['text/vtt'],
 };
 
@@ -202,25 +204,47 @@ export class MediaService {
     if (!stored) {
       throw new ProblemException(409, 'UPLOAD_MISSING', 'The file has not arrived yet.');
     }
-    const problem =
-      stored.sizeBytes !== Number(row.size_bytes)
-        ? 'size differs from the upload request'
-        : stored.contentType !== row.content_type
-          ? 'content type differs from the upload request'
-          : sniff(
-              row.content_type,
-              // An SVG is read whole (at most maxImageBytes): script may sit anywhere in it.
-              await this.store.read(
-                row.source_key,
-                row.content_type === 'image/svg+xml' ? undefined : 4096,
-              ),
-            );
+    let problem: string | null = null;
+    let cleaned: { svg: Buffer; removed: string[] } | null = null;
+    if (stored.sizeBytes !== Number(row.size_bytes))
+      problem = 'size differs from the upload request';
+    else if (stored.contentType !== row.content_type)
+      problem = 'content type differs from the upload request';
+    else {
+      const isSvg = row.content_type === 'image/svg+xml';
+      // An SVG is read whole (at most maxImageBytes): script may sit anywhere in it.
+      // A raster image needs its header only; 64 KiB covers a JPEG's marker segments.
+      const head = await this.store.read(
+        row.source_key,
+        isSvg ? undefined : row.kind === 'image' ? 65536 : 4096,
+      );
+      problem = sniff(row.content_type, head);
+      if (!problem && isSvg) {
+        const result = sanitizeSvg(head, this.rules.media.maxImageBytes);
+        if (!result.ok) problem = result.reason;
+        else cleaned = { svg: Buffer.from(result.svg), removed: result.removed };
+      } else if (!problem && row.kind === 'image') {
+        const size = imageSize(row.content_type, head);
+        const side = this.rules.media.maxImageSide;
+        if (!size) problem = 'the image header cannot be read';
+        else if (size.width < 1 || size.height < 1 || size.width > side || size.height > side)
+          problem = `the image is ${size.width}x${size.height}; at most ${side}x${side}`;
+      }
+    }
+    // Only the rebuilt SVG is ever stored: the uploaded bytes are replaced.
+    if (!problem && cleaned) {
+      await this.store.write(row.source_key, cleaned.svg, 'image/svg+xml');
+    }
     const next = problem ? 'failed' : row.kind === 'video' ? 'uploaded' : 'ready';
 
     await this.db.transaction().execute(async (trx) => {
       const result = await trx
         .updateTable('media_assets')
-        .set({ status: next, error: problem })
+        .set({
+          status: next,
+          error: problem,
+          ...(cleaned ? { size_bytes: cleaned.svg.length } : {}),
+        })
         .where('id', '=', row.id)
         .where('status', '=', 'awaiting_upload')
         .executeTakeFirst();
@@ -234,7 +258,12 @@ export class MediaService {
           actorRoles: actor.roles,
           targetType: 'media_asset',
           targetId: row.id,
-          metadata: problem ? { reason: problem } : { kind: row.kind },
+          metadata: problem
+            ? { reason: problem }
+            : {
+                kind: row.kind,
+                ...(cleaned?.removed.length ? { removed: cleaned.removed.slice(0, 20) } : {}),
+              },
         },
         trx,
       );
@@ -418,6 +447,8 @@ export function sniff(contentType: string, head: Buffer): string | null {
         : 'not a PNG file';
     case 'image/jpeg':
       return head[0] === 0xff && head[1] === 0xd8 && head[2] === 0xff ? null : 'not a JPEG file';
+    case 'image/webp':
+      return isWebp(head) ? null : 'not a WebP file';
     case 'image/svg+xml': {
       // SVG can carry script. Storage is served from its own origin, and on
       // top of that anything scriptable is refused outright.

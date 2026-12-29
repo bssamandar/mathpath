@@ -3,7 +3,8 @@
  *
  * Learners in Uzbekistan write decimals with a comma ("2,5"), may use a
  * typographic minus, and write mixed numbers as "1 2/3". All of these are
- * accepted; a form the question does not allow is marked with a reason so
+ * accepted, and so are thousands written in groups ("500 000", also with a
+ * no-break or narrow no-break space). A form the question does not allow is marked with a reason so
  * the screen can say why ("write it as a fraction").
  */
 import { Rational } from './rational';
@@ -30,6 +31,14 @@ export function readNumber(input: string): ReadNumber | null {
     .replace(/\s+/g, ' ')
     .replace(/ ?\/ ?/g, '/');
   if (text.length === 0 || text.length > 40) return null;
+
+  // "5 938 263", with a space, a no-break space or a narrow no-break space
+  // between groups of three (the uz/ru way): read as one number. Groups of any
+  // other size ("50 0000") are refused rather than guessed.
+  const grouped = /^(-?\d{1,3}(?: \d{3})+)(?:[.,](\d{1,12}))?$/.exec(text);
+  if (grouped) {
+    return readNumber(`${grouped[1]!.replace(/ /g, '')}${grouped[2] ? `.${grouped[2]}` : ''}`);
+  }
 
   const mixed = /^(-?)(\d{1,12}) (\d{1,12})\/(\d{1,12})$/.exec(text);
   if (mixed) {

@@ -28,6 +28,7 @@ import {
 import { Logger } from '@nestjs/common';
 import { type Kysely, sql, type Transaction } from 'kysely';
 import type { Clock } from '../common/clock';
+import { questionVisual, type QuestionVisualView } from '../content/visual/runtime';
 import { ProblemException } from '../common/problem';
 import type { CatalogueService, Entitlements } from '../content/catalogue.service';
 import { pickText } from '../content/documents';
@@ -69,6 +70,8 @@ export interface Feedback {
 }
 
 export interface QuestionInstanceView {
+  /** A picture built from this question's own numbers (interactive visuals, when switched on). */
+  visual?: QuestionVisualView;
   position: number;
   type: string;
   stem: string;
@@ -313,6 +316,17 @@ export class AttemptsService {
     };
     if (presented.choices) {
       view.choices = presented.choices.map((c) => ({ id: c.id, label: this.text(c.text, locale) }));
+    }
+    if (this.rules.content.interactive.enabled) {
+      const visual = await questionVisual(
+        this.db,
+        item.template_version_id,
+        item.params,
+        locale,
+        this.rules.content.defaultLocale,
+        (error) => this.logger.warn(`question picture skipped: ${error.code}`),
+      );
+      if (visual) view.visual = visual;
     }
     if (item.response) view.previousResponse = toInput(item.response as Response);
     if (attempt.type === 'practice') {

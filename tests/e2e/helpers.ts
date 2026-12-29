@@ -1,8 +1,10 @@
 /** Shared steps for the browser tests. */
+import { spawnSync } from 'node:child_process';
 import { createHmac, randomInt } from 'node:crypto';
 import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import AxeBuilder from '@axe-core/playwright';
-import { expect, type Page } from '@playwright/test';
+import { type Browser, expect, type Page } from '@playwright/test';
 import pg from 'pg';
 
 export const WEB_URL = process.env.WEB_URL ?? 'http://localhost:3000';
@@ -164,4 +166,60 @@ export async function paidPaymeOrder(phone: string, amountTiyin = 9_900_000): Pr
   } finally {
     await client.end();
   }
+}
+
+/** A topic's id by its slug (read straight from the database; a browser has no use for it). */
+export async function topicIdOf(chapterSlug: string, slug: string): Promise<string> {
+  const client = new pg.Client({ connectionString: process.env.DATABASE_URL });
+  await client.connect();
+  try {
+    const r = await client.query(
+      `SELECT p.id FROM topics p JOIN chapters c ON c.id = p.chapter_id
+       WHERE c.slug = $1 AND p.slug = $2`,
+      [chapterSlug, slug],
+    );
+    if (r.rowCount !== 1) throw new Error(`no topic ${slug}`);
+    return r.rows[0].id as string;
+  } finally {
+    await client.end();
+  }
+}
+
+/**
+ * Loads a chapter file (and optional visual sidecar) with the real import CLI,
+ * as an admin would on the server. `dist` must be built.
+ */
+export function importContent(adminPhone: string, args: string[]): void {
+  const cli = fileURLToPath(new URL('../../apps/api/dist/cli/import-content.js', import.meta.url));
+  const out = spawnSync('node', [cli, '--actor', `+998${adminPhone}`, ...args], {
+    env: process.env,
+    encoding: 'utf8',
+  });
+  if (out.status !== 0) throw new Error(`import failed:\n${out.stderr}\n${out.stdout}`);
+}
+
+/** Signs a new admin up on the web app, grants the role, and signs in to the studio with 2FA. */
+export async function studioAdminSession(
+  browser: Browser,
+  password = 'studio-e2e-pass-2026',
+): Promise<{ page: Page; phone: string }> {
+  const phone = newPhone();
+  const context = await browser.newContext();
+  await signUpParent(await context.newPage(), phone, password, 'Admin');
+  await context.close();
+  await grantRole(phone, 'admin');
+  const page = await (await browser.newContext({ locale: 'uz-UZ' })).newPage();
+  await page.goto(`${STUDIO_URL}/login`);
+  await page.getByLabel('Telefon raqami').fill(`+998${phone}`);
+  await page.getByLabel('Parol').fill(password);
+  await passDevCaptcha(page);
+  await page.getByRole('button', { name: 'Kirish' }).click();
+  const secret = page.locator('code.secret');
+  await secret.waitFor();
+  await page
+    .getByLabel('Autentifikator ilovasidagi 6 xonali kod')
+    .fill(totp((await secret.textContent()) ?? ''));
+  await page.getByRole('button', { name: 'Tasdiqlash' }).click();
+  await page.getByRole('button', { name: 'Saqladim, davom etish' }).click();
+  return { page, phone };
 }

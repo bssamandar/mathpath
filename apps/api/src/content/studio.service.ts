@@ -24,7 +24,7 @@ import {
   type TopicVersionsTable,
   type VersionStatus,
 } from '@mathpath/db';
-import type { Kysely, Selectable } from 'kysely';
+import type { Kysely, Selectable, Transaction } from 'kysely';
 import type { AuditService } from '../audit/audit.service';
 import type { Clock } from '../common/clock';
 import { ProblemException } from '../common/problem';
@@ -72,6 +72,7 @@ export interface StudioTree {
     id: string;
     slug: string;
     title: LocalisedText;
+    isActive: boolean;
     courses: {
       id: string;
       slug: string;
@@ -120,7 +121,7 @@ export class StudioService {
     const [tracks, courses, chapters, topics, latest] = await Promise.all([
       this.db
         .selectFrom('tracks')
-        .select(['id', 'slug', 'title'])
+        .select(['id', 'slug', 'title', 'is_active'])
         .orderBy('sort')
         .orderBy('slug')
         .execute(),
@@ -156,6 +157,7 @@ export class StudioService {
         id: track.id,
         slug: track.slug,
         title: track.title,
+        isActive: track.is_active,
         courses: courses
           .filter((c) => c.track_id === track.id)
           .map((course) => ({
@@ -259,6 +261,46 @@ export class StudioService {
       );
     });
     return this.getVersion(id);
+  }
+
+  /**
+   * Version 1 of a topic created in the studio, with only its title, written
+   * in the caller's transaction (StructureService.createTopic).
+   */
+  async firstDraft(
+    trx: Transaction<Database>,
+    actor: StudioActor,
+    topicId: string,
+    title: LocalisedText,
+  ): Promise<string> {
+    const id = newId();
+    const content = { title, summary: {}, steps: [], question_pool: {} };
+    await trx
+      .insertInto('topic_versions')
+      .values({
+        id,
+        topic_id: topicId,
+        version_no: 1,
+        title: JSON.stringify(content.title),
+        summary: '{}',
+        steps: '[]',
+        question_pool: '{}',
+        author_id: actor.userId,
+        content_hash: contentHash(content),
+      })
+      .execute();
+    await this.audit.record(
+      {
+        action: 'content.draft_create',
+        actorId: actor.userId,
+        actorRoles: actor.roles,
+        targetType: 'topic_version',
+        targetId: id,
+        metadata: { topicId, basedOn: null },
+      },
+      trx,
+    );
+    return id;
   }
 
   async getVersion(versionId: string): Promise<VersionView> {

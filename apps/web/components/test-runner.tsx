@@ -15,6 +15,7 @@ import {
 } from '../lib/practice';
 import { RewardLine } from './gamification';
 import { useI18n } from './i18n-provider';
+import { QuestionPicture } from './activity-step';
 import { MathText } from './math-text';
 import { AnswerArea } from './question';
 import { Button, ErrorText } from './ui';
@@ -140,6 +141,7 @@ export function TestRunner({
         <span>{t('practice.item', { n, total: attempt.itemCount })}</span>
         <progress max={attempt.itemCount} value={answered.size} aria-hidden="true" />
       </div>
+      {question.visual && <QuestionPicture visual={question.visual} />}
       <MathText block text={question.stem} />
       <AnswerArea
         question={question}

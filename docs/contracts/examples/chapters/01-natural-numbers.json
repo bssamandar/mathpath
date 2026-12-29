@@ -1,0 +1,117 @@
+{
+  "schemaVersion": 1,
+  "track": {
+    "slug": "school-maths",
+    "title": {
+      "uz-Latn": "Maktab matematikasi",
+      "ru": "Школьная математика"
+    }
+  },
+  "course": {
+    "slug": "grade-5",
+    "grade": 5,
+    "title": {
+      "uz-Latn": "5-sinf matematika",
+      "ru": "Математика, 5 класс"
+    }
+  },
+  "chapter": {
+    "slug": "natural-numbers",
+    "title": {
+      "uz-Latn": "Natural sonlar",
+      "ru": "Натуральные числа"
+    }
+  },
+  "topics": [
+    {
+      "slug": "numbers-to-one-million",
+      "title": {
+        "uz-Latn": "1 milliongacha bo‘lgan sonlar",
+        "ru": "Числа до миллиона"
+      },
+      "isFree": true,
+      "summary": {
+        "uz-Latn": "Million ichidagi sonlarni o'qish va yozish.",
+        "ru": "Чтение и запись чисел до миллиона."
+      },
+      "explanation": {
+        "uz-Latn": "Ko'p xonali son sinflarga bo'linadi: birliklar va mingliklar. Har bir sinfda uch xona bor.",
+        "ru": "Многозначное число делится на классы: единиц и тысяч. В каждом классе три разряда."
+      },
+      "steps": [
+        {
+          "type": "video",
+          "mediaId": null,
+          "required": true
+        },
+        {
+          "type": "practice",
+          "minCorrect": 4,
+          "prompt": {}
+        },
+        {
+          "type": "mastery_test"
+        }
+      ],
+      "questions": [
+        {
+          "role": "practice",
+          "type": "numeric",
+          "difficulty": 2,
+          "skills": ["place_value"],
+          "externalRef": "g5-numbers-to-one-million-q-001",
+          "body": {
+            "variables": {
+              "th": {
+                "int": [100, 999]
+              },
+              "u": {
+                "int": [100, 999]
+              }
+            },
+            "stem": {
+              "uz-Latn": "{th} ming {u} sonini raqamlar bilan yozing.",
+              "ru": "Запишите цифрами число {th} тысяч {u}."
+            },
+            "answer": {
+              "kind": "number",
+              "expr": "th * 1000 + u"
+            },
+            "hints": [
+              {
+                "uz-Latn": "Mingliklar sinfi va birliklar sinfini alohida yozing.",
+                "ru": "Запишите отдельно класс тысяч и класс единиц."
+              }
+            ]
+          }
+        },
+        {
+          "role": "mastery",
+          "type": "single_choice",
+          "difficulty": 3,
+          "skills": ["place_value"],
+          "externalRef": "g5-numbers-to-one-million-q-002",
+          "body": {
+            "variables": {
+              "n": {
+                "int": [100000, 999999]
+              }
+            },
+            "stem": {
+              "uz-Latn": "{n} sonida nechta yuz minglik bor?",
+              "ru": "Сколько сотен тысяч в числе {n}?"
+            },
+            "answer": {
+              "kind": "choice",
+              "expr": "floor(n / 100000)",
+              "display": "number"
+            },
+            "distractors": ["floor(n / 10000)", "mod(floor(n / 1000), 10)", "mod(n, 10)"],
+            "hints": []
+          }
+        }
+      ],
+      "notes": "Namuna (sintaksis uchun), darslik 4-bet. To'liq mavzu uchun kamida 17 savol kerak (prompt v4)."
+    }
+  ]
+}

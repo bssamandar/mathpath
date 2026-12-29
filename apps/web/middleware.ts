@@ -18,7 +18,8 @@ export function middleware(request: NextRequest) {
     `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${dev ? " 'unsafe-eval'" : ''}`,
     // React sets style attributes; inline styles cannot run code.
     "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' data: blob:",
+    // topic pictures come from the media store through signed URLs
+    `img-src 'self' data: blob:${media}`,
     "font-src 'self'",
     `connect-src 'self'${media}`,
     // hls.js feeds the <video> through MediaSource (blob:) and may use a worker.

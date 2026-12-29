@@ -1,0 +1,47 @@
+{
+  "handoffVersion": 2,
+  "trackSlug": "school-maths",
+  "courseSlug": "grade-5",
+  "chapterSlug": "components-demo",
+  "assets": [
+    {
+      "externalRef": "demo-coordinate-plot",
+      "topicSlug": "demo-topic",
+      "component": "coordinate_plot",
+      "placement": "topic_activity",
+      "prompt": {
+        "uz-Latn": "Savol matni.",
+        "ru": "Текст задания."
+      },
+      "config": {
+        "xMin": -2,
+        "xMax": 8,
+        "yMin": -2,
+        "yMax": 8,
+        "showGrid": true,
+        "connect": false,
+        "points": [
+          {
+            "label": "A",
+            "x": 2,
+            "y": 3
+          },
+          {
+            "label": "B",
+            "x": 7,
+            "y": 3
+          }
+        ],
+        "ask": {
+          "type": "distance_x",
+          "point": 0,
+          "other": 1
+        }
+      },
+      "mode": "answer",
+      "expectedAnswer": {
+        "value": 5
+      }
+    }
+  ]
+}

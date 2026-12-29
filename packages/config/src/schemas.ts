@@ -303,11 +303,24 @@ export const contentSchema = z
         segmentUrlTtlSeconds: positiveInt,
         keyRequestsPerMinute: positiveInt,
         maxImageBytes: positiveInt,
+        maxImageSide: positiveInt,
         maxSubtitleBytes: positiveInt,
       })
       .strict(),
     // Four-eyes exception (C-18): an admin may approve their own version.
     adminSelfReview: z.boolean(),
+    // Interactive exercises (handoff format 1). Off until the learner screens
+    // are ready for a course; staff can still import and check them.
+    interactive: z
+      .object({
+        enabled: z.boolean(),
+        // Tries per learner and exercise in 24 hours (stops guessing by brute force).
+        maxTriesPerDay: positiveInt,
+        // A revision must be reviewed by a second person (or an admin while
+        // adminSelfReview is on) before it can be published.
+        requireReview: z.boolean().optional(),
+      })
+      .strict(),
   })
   .strict()
   .refine((c) => c.uiLocales.includes(c.defaultLocale), {

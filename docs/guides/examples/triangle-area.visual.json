@@ -1,0 +1,31 @@
+{
+  "handoffVersion": 1,
+  "trackSlug": "school-maths",
+  "courseSlug": "grade-5",
+  "chapterSlug": "triangle-area",
+  "assets": [
+    {
+      "externalRef": "g5-find-triangle-area-visual-001",
+      "topicSlug": "find-triangle-area",
+      "component": "triangle_area",
+      "placement": "topic_activity",
+      "prompt": {
+        "uz-Latn": "Uchburchakning yuzini toping.",
+        "ru": "Найдите площадь треугольника."
+      },
+      "config": {
+        "base": 8,
+        "height": 6,
+        "apexOffset": 3,
+        "showGrid": true,
+        "showAltitude": true,
+        "unit": "cm"
+      },
+      "mode": "answer",
+      "expectedAnswer": {
+        "value": 24,
+        "unit": "cm2"
+      }
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "handoffVersion": 1,
+  "trackSlug": "school-maths",
+  "courseSlug": "grade-5",
+  "chapterSlug": "components-demo",
+  "assets": [
+    {
+      "externalRef": "demo-quadrilateral-explorer",
+      "topicSlug": "demo-topic",
+      "component": "quadrilateral_explorer",
+      "placement": "topic_activity",
+      "prompt": {
+        "uz-Latn": "Savol matni.",
+        "ru": "Текст задания."
+      },
+      "config": {
+        "shape": "rhombus",
+        "base": 5,
+        "height": 4,
+        "offset": 3
+      },
+      "mode": "explore"
+    }
+  ]
+}

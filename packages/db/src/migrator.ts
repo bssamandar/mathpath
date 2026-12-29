@@ -14,6 +14,14 @@ import * as m2026111902 from './migrations/2026111902_leagues';
 import * as m2026112001 from './migrations/2026112001_admin';
 import * as m2026112101 from './migrations/2026112101_refunds';
 import * as m2026112201 from './migrations/2026112201_report_sms';
+import * as m2026120801 from './migrations/2026120801_news';
+import * as m2026120802 from './migrations/2026120802_visual_assets';
+import * as m2026120803 from './migrations/2026120803_activity_attempts';
+import * as m2026120804 from './migrations/2026120804_visual_bindings';
+import * as m2026120805 from './migrations/2026120805_parametric_activities';
+import * as m2026120806 from './migrations/2026120806_response_spec_types';
+import * as m2026120807 from './migrations/2026120807_parametric_explore';
+import * as m2026120808 from './migrations/2026120808_media_links';
 
 /**
  * The ordered list of migrations. Names sort chronologically; each module
@@ -38,6 +46,14 @@ export const migrations: Record<string, Migration> = {
   '2026112001_admin': m2026112001,
   '2026112101_refunds': m2026112101,
   '2026112201_report_sms': m2026112201,
+  '2026120801_news': m2026120801,
+  '2026120802_visual_assets': m2026120802,
+  '2026120803_activity_attempts': m2026120803,
+  '2026120804_visual_bindings': m2026120804,
+  '2026120805_parametric_activities': m2026120805,
+  '2026120806_response_spec_types': m2026120806,
+  '2026120807_parametric_explore': m2026120807,
+  '2026120808_media_links': m2026120808,
 };
 
 function migratorFor(db: Kysely<unknown>, list: Record<string, Migration>): Migrator {

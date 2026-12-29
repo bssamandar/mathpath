@@ -1,0 +1,52 @@
+{
+  "handoffVersion": 1,
+  "trackSlug": "school-maths",
+  "courseSlug": "grade-5",
+  "chapterSlug": "components-demo",
+  "assets": [
+    {
+      "externalRef": "demo-triangle-area",
+      "topicSlug": "demo-topic",
+      "component": "triangle_area",
+      "placement": "topic_activity",
+      "prompt": {
+        "uz-Latn": "Savol matni.",
+        "ru": "Текст задания."
+      },
+      "config": {
+        "base": 8,
+        "height": 6,
+        "apexOffset": 3,
+        "showGrid": true,
+        "showAltitude": true,
+        "unit": "cm"
+      },
+      "mode": "answer",
+      "expectedAnswer": {
+        "value": 24,
+        "unit": "cm2"
+      }
+    },
+    {
+      "externalRef": "demo-triangle-area-labels",
+      "topicSlug": "demo-topic",
+      "component": "triangle_area",
+      "placement": "topic_activity",
+      "prompt": {
+        "uz-Latn": "Savol matni.",
+        "ru": "Текст задания."
+      },
+      "config": {
+        "base": 2,
+        "height": 10,
+        "apexOffset": 15,
+        "showGrid": false,
+        "showAltitude": true,
+        "showBaseLabel": true,
+        "showHeightLabel": true,
+        "unit": "cm"
+      },
+      "mode": "display"
+    }
+  ]
+}

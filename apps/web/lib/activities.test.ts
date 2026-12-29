@@ -1,128 +1,118 @@
 import { describe, expect, it } from 'vitest';
 import {
-  checkShading,
-  checkSolverStep,
-  checkTick,
-  localText,
-  parseDragDrop,
-  parseFraction,
-  parseFractionModel,
-  parseNumberLine,
-  parseSolver,
-  solverForExpression,
-  tickValue,
-  wrongPlacements,
+  expandedForm,
+  formatNumber,
+  gridPointAt,
+  fractionOperationTex,
+  gridCells,
+  lineTicks,
+  mean,
+  placeDigits,
+  prettyExpression,
+  slicePath,
+  textWidth,
+  triangleLabels,
+  triangleLayout,
+  unitLabel,
 } from './activities';
 
-describe('fraction model', () => {
-  it('reads the demo configs and rejects broken ones', () => {
-    expect(parseFractionModel({ shape: 'circle', parts: 4, target: [1, 4] })).toEqual({
-      shape: 'circle',
-      parts: 4,
-      target: [1, 4],
-    });
-    expect(parseFractionModel({})).toEqual({ shape: 'bar', parts: 4, target: null });
-    expect(parseFractionModel({ parts: 1 })).toBeNull();
-    expect(parseFractionModel({ shape: 'star' })).toBeNull();
-    expect(parseFractionModel({ parts: 4, target: [5, 4] })).toBeNull();
-    // 1/3 cannot be shaded with quarters.
-    expect(parseFractionModel({ parts: 4, target: [1, 3] })).toBeNull();
-    expect(parseFractionModel('nonsense')).toBeNull();
+describe('activities', () => {
+  it('shows squared and cubed units', () => {
+    expect(unitLabel('cm2')).toBe('cm²');
+    expect(unitLabel('m3')).toBe('m³');
+    expect(unitLabel('degree')).toBe('°');
   });
-
-  it('accepts equivalent shading and says which way a miss is', () => {
-    const model = parseFractionModel({ parts: 8, target: [1, 2] })!;
-    expect(checkShading(model, 4)).toBe('correct');
-    expect(checkShading(model, 5)).toBe('too_many');
-    expect(checkShading(model, 3)).toBe('too_few');
-    expect(checkShading({ ...model, target: null }, 0)).toBe('correct');
+  it('names units the way each language writes them', () => {
+    expect(unitLabel('cm2', 'uz-Latn')).toBe('sm²');
+    expect(unitLabel('cm2', 'ru')).toBe('см²');
+    expect(unitLabel('ml', 'ru')).toBe('мл');
+    expect(unitLabel('km', 'uz-Latn')).toBe('km');
+    expect(unitLabel('degree', 'ru')).toBe('°');
+    expect(unitLabel('cm3', 'en')).toBe('cm³');
   });
-});
-
-describe('number line', () => {
-  it('finds the answer tick for a fraction or a number target', () => {
-    expect(parseNumberLine({ min: 0, max: 1, ticks: 8, target: [3, 8] })?.answer).toBe(3);
-    expect(parseNumberLine({ min: 0, max: 2, ticks: 8, target: [3, 4] })?.answer).toBe(3);
-    expect(parseNumberLine({ min: 0, max: 1, ticks: 4, target: 0.75 })?.answer).toBe(3);
-    // The demo config has no target: free exploration.
-    expect(parseNumberLine({ min: 0, max: 1, ticks: 8 })?.answer).toBeNull();
-    // 1/3 is not on a line of eighths.
-    expect(parseNumberLine({ ticks: 8, target: [1, 3] })).toBeNull();
-    expect(parseNumberLine({ min: 1, max: 1 })).toBeNull();
+  it('finds the grid point under a tap, with y growing upwards', () => {
+    // A 12-cell grid drawn with one cell of margin: 14 cells across.
+    expect(gridPointAt(1 / 14, 13 / 14, 12)).toEqual([0, 0]);
+    expect(gridPointAt(5 / 14, 10 / 14, 12)).toEqual([4, 3]);
+    expect(gridPointAt(13 / 14, 1 / 14, 12)).toEqual([12, 12]);
+    expect(gridPointAt(5.6 / 14, 9.2 / 14, 12)).toEqual([4.5, 4]);
+    expect(gridPointAt(0, 1, 12)).toEqual([0, 0]);
   });
-
-  it('labels ticks as reduced fractions and points to the answer', () => {
-    const line = parseNumberLine({ min: 0, max: 1, ticks: 8, target: [3, 8] })!;
-    expect(tickValue(line, 4)).toEqual([1, 2]);
-    expect(tickValue(line, 8)).toEqual([1, 1]);
-    expect(checkTick(line, 3)).toBe('correct');
-    expect(checkTick(line, 5)).toBe('left');
-    expect(checkTick(line, 1)).toBe('right');
+  it('writes decimals with a comma in Uzbek and Russian', () => {
+    expect(formatNumber(2.5, 'uz-Latn')).toBe('2,5');
+    expect(formatNumber(2.5, 'ru')).toBe('2,5');
+    expect(formatNumber(2.5, 'en')).toBe('2.5');
+    expect(formatNumber(0.1 + 0.2, 'ru')).toBe('0,3');
   });
-});
-
-describe('step solver', () => {
-  it('builds denominator and numerator steps for like fractions', () => {
-    const solver = solverForExpression('2/7 + 3/7')!;
-    expect(solver.steps.map((s) => s.answer)).toEqual([
-      [7, 1],
-      [5, 1],
+  it('spaces number line ticks evenly', () => {
+    const t = lineTicks(0, 1, 10);
+    expect(t).toHaveLength(11);
+    expect(t[3]).toEqual({ at: 0.3, value: 0.3 });
+    expect(lineTicks(-5, 5, 2).map((x) => x.value)).toEqual([-5, 0, 5]);
+  });
+  it('draws one closed slice per part', () => {
+    expect(slicePath(0, 4, 50, 60, 60)).toBe('M 60 60 L 60.00 10.00 A 50 50 0 0 1 110.00 60.00 Z');
+    expect(slicePath(0, 2, 50, 60, 60)).toContain(' 0 0 1 ');
+  });
+  it('keeps the triangle proportions and puts the apex outside for an obtuse one', () => {
+    const l = triangleLayout(8, 6, 3);
+    expect((l.b.x - l.a.x) / (l.a.y - l.apex.y)).toBeCloseTo(8 / 6);
+    const obtuse = triangleLayout(4, 3, 7);
+    expect(obtuse.apex.x).toBeGreaterThan(obtuse.b.x);
+    expect(obtuse.a.x).toBeGreaterThanOrEqual(30);
+  });
+  it('keeps every triangle label inside the drawing at the slider extremes (F-45)', () => {
+    for (const [b, h, d] of [
+      [2, 2, -3],
+      [2, 10, 15],
+      [12, 10, 0],
+      [2, 10, -15],
+      [8, 1, 4],
+    ] as const) {
+      for (const unit of ['sm', 'см']) {
+        const l = triangleLayout(b, h, d);
+        const baseText = `${b} ${unit}`;
+        const heightText = `${h} ${unit}`;
+        const out = triangleLabels(l, baseText, heightText);
+        const v = out.viewBox;
+        const inside = (x1: number, x2: number, y1: number, y2: number) =>
+          x1 >= v.x && x2 <= v.x + v.width && y1 >= v.y && y2 <= v.y + v.height;
+        const hw = textWidth(heightText, 12);
+        const hx = out.height!.anchor === 'start' ? out.height!.x : out.height!.x - hw;
+        expect(
+          inside(hx, hx + hw, out.height!.y - 12, out.height!.y),
+          `h ${b},${h},${d} ${unit}`,
+        ).toBe(true);
+        const bw = textWidth(baseText, 12);
+        expect(
+          inside(out.base!.x - bw / 2, out.base!.x + bw / 2, out.base!.y - 12, out.base!.y),
+          `b ${b},${h},${d}`,
+        ).toBe(true);
+        for (const p of [l.a, l.b, l.apex]) expect(inside(p.x, p.x, p.y, p.y)).toBe(true);
+      }
+    }
+  });
+  it('splits a number into places and writes its expanded form', () => {
+    expect(placeDigits(3405)).toEqual([
+      { digit: 3, place: 3 },
+      { digit: 4, place: 2 },
+      { digit: 0, place: 1 },
+      { digit: 5, place: 0 },
     ]);
-    expect(solver.summary).toBe('2/7 + 3/7 = 5/7');
+    expect(expandedForm(3405)).toBe('3000 + 400 + 5');
   });
-
-  it('adds a common denominator and a simplify step when needed', () => {
-    const solver = solverForExpression('1/4 + 1/12')!;
-    expect(solver.steps.map((s) => s.answer)).toEqual([
-      [12, 1],
-      [4, 1],
-      [1, 3],
-    ]);
-    expect(solver.summary).toBe('1/4 + 1/12 = 1/3');
-    const simplify = solver.steps[2]!;
-    expect(checkSolverStep(simplify, '1/3')).toBe(true);
-    // The right value, but not in lowest terms.
-    expect(checkSolverStep(simplify, '4/12')).toBe(false);
-    expect(checkSolverStep(solver.steps[0]!, ' 12 ')).toBe(true);
-    expect(checkSolverStep(solver.steps[0]!, 'abc')).toBe(false);
+  it('fills grids by cell, partly for thousandths', () => {
+    expect(gridCells(35, 100).filter((c) => c === 1)).toHaveLength(35);
+    expect(gridCells(3, 10)).toEqual([1, 1, 1, 0, 0, 0, 0, 0, 0, 0]);
+    const g = gridCells(15, 1000);
+    expect(g).toHaveLength(100);
+    expect(g[0]).toBe(1);
+    expect(g[1]).toBeCloseTo(0.5);
+    expect(g[2]).toBe(0);
   });
-
-  it('handles subtraction and authored steps', () => {
-    expect(solverForExpression('5/6 - 1/6')!.summary).toBe('5/6 - 1/6 = 2/3');
-    expect(solverForExpression('2x + 1')).toBeNull();
-    const authored = parseSolver(
-      { steps: [{ prompt: { 'uz-Latn': 'Yig‘indi?', ru: 'Сумма?' }, answer: '5/7' }] },
-      'ru',
-    )!;
-    expect(authored.steps[0]!.prompt).toEqual({ text: 'Сумма?' });
-    expect(parseSolver({ steps: [{ prompt: 'x', answer: 'oops' }] }, 'uz-Latn')).toBeNull();
-  });
-});
-
-describe('drag and drop', () => {
-  const config = {
-    targets: ['< 1/2', { 'uz-Latn': '> 1/2', ru: '> 1/2 (ru)' }],
-    items: [
-      { label: '1/3', target: 0 },
-      { label: '3/4', target: 1 },
-    ],
-  };
-
-  it('reads labels in the reader’s language and checks placements', () => {
-    const game = parseDragDrop(config, 'ru')!;
-    expect(game.targets).toEqual(['< 1/2', '> 1/2 (ru)']);
-    expect(wrongPlacements(game, [0, 1])).toEqual([]);
-    expect(wrongPlacements(game, [1, null])).toEqual([0, 1]);
-    expect(parseDragDrop({ ...config, items: [{ label: 'x', target: 5 }] }, 'uz-Latn')).toBeNull();
-  });
-});
-
-describe('helpers', () => {
-  it('parses fractions and picks localised text', () => {
-    expect(parseFraction('-3 / 4')).toEqual([-3, 4]);
-    expect(parseFraction('7')).toEqual([7, 1]);
-    expect(parseFraction('1/0')).toBeNull();
-    expect(localText({ ru: 'a' }, 'en')).toBe('a');
-    expect(localText(42, 'en')).toBeNull();
+  it('writes expressions for reading', () => {
+    expect(prettyExpression('12 + 3*4 - 6/2')).toBe('12 + 3×4 − 6÷2');
+    expect(fractionOperationTex(1, 4, 1, 2, 'divide')).toBe('\\frac{1}{4} \\div \\frac{1}{2}');
+    expect(mean([2, 4, 9])).toBe(5);
   });
 });

@@ -28,7 +28,16 @@ export interface Feedback {
   reward?: Reward;
 }
 
+/** A picture drawn from the numbers of this very question (interactive visuals). */
+export interface QuestionVisual {
+  component: string;
+  mode: 'display';
+  caption: string;
+  config: Record<string, unknown>;
+}
+
 export interface QuestionInstance {
+  visual?: QuestionVisual;
   position: number;
   stem: string;
   inputHint: 'number' | 'fraction' | 'single' | 'multiple';

@@ -1,0 +1,172 @@
+{
+  "handoffVersion": 2,
+  "trackSlug": "school-maths",
+  "courseSlug": "grade-5",
+  "chapterSlug": "triangle-area",
+  "assets": [
+    {
+      "externalRef": "g5-find-triangle-area-visual-001",
+      "topicSlug": "find-triangle-area",
+      "component": "triangle_area",
+      "placement": "topic_activity",
+      "mode": "answer",
+      "prompt": {
+        "uz-Latn": "Asosi {b} sm, balandligi {h} sm. Uchburchak yuzini toping.",
+        "ru": "Основание {b} см, высота {h} см. Найдите площадь треугольника."
+      },
+      "config": {
+        "base": 8,
+        "height": 6,
+        "apexOffset": 3,
+        "showGrid": false,
+        "showAltitude": true,
+        "unit": "cm"
+      },
+      "variables": {
+        "b": {
+          "int": [4, 12]
+        },
+        "h": {
+          "int": [3, 10]
+        }
+      },
+      "constraints": ["mod(b * h, 2) == 0"],
+      "bindings": [
+        {
+          "path": "/base",
+          "expr": "b"
+        },
+        {
+          "path": "/height",
+          "expr": "h"
+        }
+      ],
+      "responseSpec": {
+        "type": "numeric",
+        "expr": "b * h / 2",
+        "unit": "cm2"
+      }
+    },
+    {
+      "externalRef": "g5-find-triangle-area-visual-002",
+      "topicSlug": "find-triangle-area",
+      "component": "triangle_area",
+      "placement": "question_visual",
+      "mode": "display",
+      "questionRef": "g5-find-triangle-area-q-001",
+      "prompt": {
+        "uz-Latn": "Chizma",
+        "ru": "Чертёж"
+      },
+      "config": {
+        "base": 8,
+        "height": 6,
+        "apexOffset": 3,
+        "showGrid": false,
+        "showAltitude": true,
+        "unit": "cm"
+      },
+      "bindings": [
+        {
+          "path": "/base",
+          "expr": "b"
+        },
+        {
+          "path": "/height",
+          "expr": "h"
+        }
+      ]
+    },
+    {
+      "externalRef": "g5-find-triangle-area-visual-003",
+      "topicSlug": "find-triangle-area",
+      "component": "triangle_area",
+      "placement": "topic_activity",
+      "mode": "explore",
+      "prompt": {
+        "uz-Latn": "Asos va balandlikni o'zgartiring: yuza qanday o'zgaradi?",
+        "ru": "Меняйте основание и высоту: как меняется площадь?"
+      },
+      "config": {
+        "base": 8,
+        "height": 6,
+        "apexOffset": 3,
+        "showGrid": true,
+        "showAltitude": true,
+        "unit": "cm"
+      },
+      "bindings": [
+        {
+          "path": "/base",
+          "expr": "b"
+        },
+        {
+          "path": "/height",
+          "expr": "h"
+        }
+      ],
+      "explore": {
+        "parameters": [
+          {
+            "name": "b",
+            "label": {
+              "uz-Latn": "Asos",
+              "ru": "Основание"
+            },
+            "min": 2,
+            "max": 12,
+            "step": 1,
+            "initial": 8,
+            "unit": "cm"
+          },
+          {
+            "name": "h",
+            "label": {
+              "uz-Latn": "Balandlik",
+              "ru": "Высота"
+            },
+            "min": 2,
+            "max": 10,
+            "step": 1,
+            "initial": 6,
+            "unit": "cm"
+          }
+        ],
+        "readouts": [
+          {
+            "label": {
+              "uz-Latn": "Yuza",
+              "ru": "Площадь"
+            },
+            "expr": "b * h / 2",
+            "unit": "cm2",
+            "decimals": 1
+          }
+        ]
+      }
+    },
+    {
+      "externalRef": "g5-find-triangle-area-visual-004",
+      "topicSlug": "find-triangle-area",
+      "component": "geometry_constructor",
+      "placement": "topic_activity",
+      "mode": "explore",
+      "prompt": {
+        "uz-Latn": "Shu uchburchakni panjarada yasang.",
+        "ru": "Постройте этот треугольник на сетке."
+      },
+      "config": {
+        "shape": "triangle",
+        "points": [
+          [0, 0],
+          [6, 0],
+          [2, 4]
+        ],
+        "tolerance": 0.1
+      },
+      "responseSpec": {
+        "type": "geometry_construction"
+      }
+    }
+  ]
+}

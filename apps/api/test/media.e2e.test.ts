@@ -52,10 +52,25 @@ const MP4_HEAD = Buffer.concat([
   Buffer.from('ftypisom'),
   Buffer.alloc(100),
 ]);
-const PNG = Buffer.concat([
-  Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
-  Buffer.alloc(40),
-]);
+/** A PNG header (signature + IHDR) saying width x height; no pixel data is needed to be sniffed. */
+const pngOf = (width: number, height: number) => {
+  const b = Buffer.alloc(48);
+  Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]).copy(b);
+  b.write('IHDR', 12, 'latin1');
+  b.writeUInt32BE(width, 16);
+  b.writeUInt32BE(height, 20);
+  return b;
+};
+const PNG = pngOf(64, 64);
+const webpOf = (width: number, height: number) => {
+  const b = Buffer.alloc(40);
+  b.write('RIFF', 0, 'latin1');
+  b.write('WEBP', 8, 'latin1');
+  b.write('VP8X', 12, 'latin1');
+  b.writeUIntLE(width - 1, 24, 3);
+  b.writeUIntLE(height - 1, 27, 3);
+  return b;
+};
 
 async function upload(
   author: { auth: string },
@@ -362,6 +377,84 @@ describe('studio uploads', () => {
       .expect(200);
   });
 
+  it('accepts WebP, refuses oversized images and unreadable headers', async () => {
+    const author = await userWith(['author']);
+    const complete = async (body: Record<string, unknown>, file: Buffer, status: number) => {
+      const slot = await upload(author, body, file);
+      return http()
+        .post(`/api/v1/studio/media/${slot.mediaId}/complete`)
+        .set('Authorization', author.auth)
+        .expect(status);
+    };
+    const web = webpOf(800, 600);
+    const okRes = await complete(
+      { kind: 'image', contentType: 'image/webp', sizeBytes: web.length },
+      web,
+      200,
+    );
+    expect(okRes.body.status).toBe('ready');
+    const big = webpOf(5000, 100);
+    const bigRes = await complete(
+      { kind: 'image', contentType: 'image/webp', sizeBytes: big.length },
+      big,
+      422,
+    );
+    expect(bigRes.body.errors[0].message).toMatch(/5000x100; at most 4096/);
+    const tall = pngOf(100, 9000);
+    await complete({ kind: 'image', contentType: 'image/png', sizeBytes: tall.length }, tall, 422);
+    const fake = Buffer.concat([
+      Buffer.from('RIFF'),
+      Buffer.alloc(4),
+      Buffer.from('WAVE'),
+      Buffer.alloc(30),
+    ]);
+    const fakeRes = await complete(
+      { kind: 'image', contentType: 'image/webp', sizeBytes: fake.length },
+      fake,
+      422,
+    );
+    expect(fakeRes.body.errors[0].message).toMatch(/not a WebP/);
+  });
+
+  it('stores only the rebuilt SVG, with what was dropped in the audit log', async () => {
+    const author = await userWith(['author']);
+    const dirty = Buffer.from(
+      '<svg viewBox="0 0 4 4"><circle cx="2" cy="2" r="1" style="fill:red" fill="blue"/><image href="https://x.example/a.png"/></svg>',
+    );
+    const slot = await upload(
+      author,
+      { kind: 'image', contentType: 'image/svg+xml', sizeBytes: dirty.length },
+      dirty,
+    );
+    const done = await http()
+      .post(`/api/v1/studio/media/${slot.mediaId}/complete`)
+      .set('Authorization', author.auth)
+      .expect(200);
+    expect(done.body.status).toBe('ready');
+    const stored = (await store.read(`sources/${slot.mediaId}`)).toString();
+    expect(stored).toBe(
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 4 4"><circle cx="2" cy="2" r="1" fill="blue"/></svg>',
+    );
+    expect(done.body.sizeBytes).toBe(stored.length);
+    const audit = await t.db
+      .selectFrom('audit_log')
+      .select('metadata')
+      .where('action', '=', 'media.upload_complete')
+      .executeTakeFirstOrThrow();
+    expect(JSON.stringify(audit.metadata)).toContain('circle@style');
+    // a file that is not an SVG at all is refused
+    const html = Buffer.from('<html><svg></svg></html>');
+    const bad = await upload(
+      author,
+      { kind: 'image', contentType: 'image/svg+xml', sizeBytes: html.length },
+      html,
+    );
+    await http()
+      .post(`/api/v1/studio/media/${bad.mediaId}/complete`)
+      .set('Authorization', author.auth)
+      .expect(422);
+  });
+
   it('validates the upload request', async () => {
     const author = await userWith(['author']);
     const bad: [Record<string, unknown>, string][] = [
@@ -615,5 +708,156 @@ describe('protected playback (architecture §7.3)', () => {
       .set('Authorization', student.auth)
       .expect(429);
     expect(res.headers['retry-after']).toBeDefined();
+  });
+});
+
+describe('media links', () => {
+  const alt = { 'uz-Latn': 'Uchburchak rasmi', ru: 'Рисунок треугольника' };
+
+  async function readyImage(author: { auth: string }) {
+    const slot = await upload(
+      author,
+      { kind: 'image', contentType: 'image/png', sizeBytes: PNG.length },
+      PNG,
+    );
+    await http()
+      .post(`/api/v1/studio/media/${slot.mediaId}/complete`)
+      .set('Authorization', author.auth)
+      .expect(200);
+    return slot.mediaId;
+  }
+  const link = (author: { auth: string }, mediaId: string, body: object) =>
+    http()
+      .post(`/api/v1/studio/media/${mediaId}/links`)
+      .set('Authorization', author.auth)
+      .send(body);
+
+  it('ties a picture to a topic, a question and a video scene, and shows it with alt text', async () => {
+    const author = await userWith(['author']);
+    const video = await readyVideo(author.id);
+    const { topic } = await lessonWith(video.id, author.id);
+    const template = newId();
+    await t.db
+      .insertInto('question_templates')
+      .values({ id: template, topic_id: topic, external_ref: 'q-one', created_by: author.id })
+      .execute();
+    const image = await readyImage(author);
+
+    const onTopic = await link(author, image, {
+      target: { type: 'topic', topicId: topic },
+      alt,
+    }).expect(201);
+    expect(onTopic.body).toMatchObject({ targetType: 'topic', topicId: topic, alt });
+    await link(author, image, { target: { type: 'topic', topicId: topic }, alt }).expect(409);
+    await link(author, image, {
+      target: { type: 'question', questionTemplateId: template },
+      alt,
+    }).expect(201);
+    await link(author, image, {
+      target: { type: 'video_scene', videoId: video.id, sceneStartSecond: 42 },
+      alt,
+      caption: { ru: 'Подпись' },
+    }).expect(201);
+    // the video is linked to the topic too, so its scene pictures show with the topic
+    await link(author, video.id, { target: { type: 'topic', topicId: topic }, alt }).expect(201);
+
+    const mine = await http()
+      .get(`/api/v1/studio/media/${image}/links`)
+      .set('Authorization', author.auth)
+      .expect(200);
+    expect(mine.body.items.map((l: { targetType: string }) => l.targetType)).toEqual([
+      'topic',
+      'question',
+      'video_scene',
+    ]);
+
+    const student = await userWith(['student']);
+    const shown = await http()
+      .get(`/api/v1/topics/${topic}/media?locale=ru`)
+      .set('Authorization', student.auth)
+      .expect(200);
+    expect(shown.headers['cache-control']).toMatch(/no-store/);
+    const items = shown.body.items as Record<string, unknown>[];
+    expect(items.map((i) => i.targetType).sort()).toEqual([
+      'question',
+      'topic',
+      'topic',
+      'video_scene',
+    ]);
+    const pictures = items.filter((i) => i.kind === 'image');
+    expect(pictures).toHaveLength(3);
+    for (const p of pictures) {
+      expect(p.alt).toBe('Рисунок треугольника');
+      expect(String(p.url)).toContain(`sources/${image}`);
+    }
+    expect(items.find((i) => i.targetType === 'question')).toMatchObject({ questionRef: 'q-one' });
+    expect(items.find((i) => i.targetType === 'video_scene')).toMatchObject({
+      sceneStartSecond: 42,
+      caption: 'Подпись',
+    });
+    // a video never gets a direct URL: it plays through protected playback
+    expect(items.find((i) => i.kind === 'video')).toMatchObject({ url: null });
+    expect(JSON.stringify(items)).not.toContain('source_key');
+  });
+
+  it('refuses links that make no sense, and needs the right role', async () => {
+    const author = await userWith(['author']);
+    const video = await readyVideo(author.id);
+    const { topic } = await lessonWith(video.id, author.id);
+    const image = await readyImage(author);
+    const target = { type: 'topic', topicId: topic };
+    await link(author, image, { target, alt: { 'uz-Latn': 'x', ru: 'y' } }).expect(400);
+    await link(author, image, { target }).expect(400);
+    await link(author, image, { target: { type: 'topic', topicId: newId() }, alt }).expect(404);
+    await link(author, newId(), { target, alt }).expect(404);
+    await link(author, video.id, {
+      target: { type: 'video_scene', videoId: video.id, sceneStartSecond: 1 },
+      alt,
+    }).expect(422);
+    await link(author, image, {
+      target: { type: 'video_scene', videoId: video.id, sceneStartSecond: 999 },
+      alt,
+    }).expect(422);
+    await link(author, image, {
+      target: { type: 'video_scene', videoId: image, sceneStartSecond: 1 },
+      alt,
+    }).expect(422);
+    const slot = await upload(
+      author,
+      { kind: 'image', contentType: 'image/png', sizeBytes: PNG.length },
+      PNG,
+    );
+    await link(author, slot.mediaId, { target, alt }).expect(422); // not complete yet
+    const student = await userWith(['student']);
+    await link(student, image, { target, alt }).expect(403);
+  });
+
+  it('keeps pictures of a paid topic for learners who may open it, and removes links with an audit trail', async () => {
+    const author = await userWith(['author']);
+    const video = await readyVideo(author.id);
+    const { topic } = await lessonWith(video.id, author.id, true);
+    const image = await readyImage(author);
+    const made = await link(author, image, {
+      target: { type: 'topic', topicId: topic },
+      alt,
+    }).expect(201);
+    const student = await userWith(['student']);
+    await http()
+      .get(`/api/v1/topics/${topic}/media`)
+      .set('Authorization', student.auth)
+      .expect(402);
+    await http()
+      .delete(`/api/v1/studio/media-links/${made.body.id}`)
+      .set('Authorization', author.auth)
+      .expect(204);
+    await http()
+      .delete(`/api/v1/studio/media-links/${made.body.id}`)
+      .set('Authorization', author.auth)
+      .expect(404);
+    const actions = (await t.db.selectFrom('audit_log').select('action').execute()).map(
+      (a) => a.action,
+    );
+    expect(actions).toEqual(expect.arrayContaining(['media.link_create', 'media.link_delete']));
+    expect(await verifyAuditChain(t.db)).toMatchObject({ ok: true });
   });
 });
